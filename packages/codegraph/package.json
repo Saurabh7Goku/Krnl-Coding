@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@opencode/codegraph",
+  "version": "2.4.5",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "bun check --no-script"
+  },
+  "dependencies": {
+    "tree-sitter-wasms": "0.1.13",
+    "web-tree-sitter": "0.25.10"
+  },
+  "devDependencies": {
+    "@tsconfig/bun": "catalog:",
+    "@types/bun": "catalog:"
+  },
+  "imports": {
+    "#grammars": {
+      "bun": "./src/grammars.bun.ts",
+      "node": "./src/grammars.node.ts",
+      "default": "./src/grammars.node.ts"
+    },
+    "#open-database": {
+      "bun": "./src/open.bun.ts",
+      "node": "./src/open.node.ts",
+      "default": "./src/open.node.ts"
+    }
+  }
+}

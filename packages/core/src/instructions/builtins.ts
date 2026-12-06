@@ -4,7 +4,9 @@ import { makeLocationNode } from "@opencode/util/effect/app-node"
 import { Context, DateTime, Effect, Layer, Schema } from "effect"
 import { Global } from "@opencode/util/global"
 import { Location } from "../location.js"
+import { existsSync } from "node:fs"
 import { Instructions } from "./index.js"
+import { graphFor, startupMap } from "@opencode/codegraph/registry"
 
 /** A session's working directory as the model writes it, when one is set. */
 export interface Cwd {
@@ -58,11 +60,53 @@ const layer = Layer.effect(
                   ["The environment you are running in is now:", environment].join("\n"),
               },
             }),
+            ...(codeGraphEnabled(location.project.directory)
+              ? [codeGraphInstruction(location.project, global.data)]
+              : []),
           ]),
         ),
     })
   }),
 )
+
+/** Off in core's own tests, whose fixtures name folders that do not exist, and for folders that are not on disk. */
+const codeGraphEnabled = (directory: string) => process.env.OPENCODE_TEST_HOME === undefined && existsSync(directory)
+
+const codeGraphInstruction = (project: { readonly id: string; readonly directory: string }, dataDir: string) =>
+  Instructions.make({
+    key: Instructions.Key.make("krnl/codegraph"),
+    codec: Schema.toCodecJson(Schema.String),
+    read: Effect.sync(() => codeGraphBlock(project, dataDir)),
+    render: {
+      initial: (block) => block,
+      // The map is given once; a session that started while indexing hears when the graph is ready.
+      changed: (previous, block) => (previous.startsWith(INDEXING) && !block.startsWith(INDEXING) ? block : undefined),
+    },
+  })
+
+const INDEXING = "Krnl's code graph for this project is still indexing"
+
+const GRAPH_GUIDE = [
+  "Krnl keeps a code graph of this project. To find code, prefer the graph tools over grep:",
+  "- code_find to locate a symbol or file, code_outline for a file's structure, code_snippet to read one symbol.",
+  "- code_callers / code_callees / code_impact before changing a symbol, to see what depends on it and which tests cover it.",
+  "- grep and glob for literal strings, config values, rare identifiers and non-code files.",
+  "- note_add when you learn a decision, gotcha or user preference worth keeping for later sessions; note_search to recall them.",
+].join("\n")
+
+/** The graph guidance and the ranked project map, or a note that the graph is still being built. */
+function codeGraphBlock(project: { readonly id: string; readonly directory: string }, dataDir: string) {
+  try {
+    const entry = graphFor({ id: project.id, directory: project.directory }, { dataDir })
+    const map = startupMap(entry)
+
+    if (map === undefined) return `${INDEXING}; use grep and glob until the code_* tools answer.`
+
+    return map ? `${GRAPH_GUIDE}\n\nProject map (most depended-on files first):\n${map}` : GRAPH_GUIDE
+  } catch {
+    return GRAPH_GUIDE
+  }
+}
 
 /**
  * The environment block. A cwd on a paired machine is a different computer, so this server's

@@ -74,6 +74,7 @@ import { SkillDiscovery } from "../skill/discovery.js"
 import { Watcher } from "../filesystem/watcher.js"
 import { PatchTool } from "../tool/plugin/patch.js"
 import { EditTool } from "../tool/plugin/edit.js"
+import { CodeGraphTool } from "../tool/plugin/codegraph.js"
 import { GlobTool } from "../tool/plugin/glob.js"
 import { GrepTool } from "../tool/plugin/grep.js"
 import { ImageGenerateTool } from "../tool/plugin/image-generate.js"
@@ -226,6 +227,7 @@ const pre = [
   IdentityPlugin.Plugin,
   EditTool.Plugin,
   GlobTool.Plugin,
+  CodeGraphTool.Plugin,
   GrepTool.Plugin,
   ImageGenerateTool.Plugin,
   VideoGenerateTool.Plugin,
