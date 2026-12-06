@@ -2,6 +2,8 @@ import type { StatusItem } from "./model"
 
 export const BEDROCK_INTEGRATION = "amazon-bedrock"
 
+const KIND = { oauth: "AWS SSO", key: "Bedrock key", external: "AWS profile" } as const
+
 type Connection =
   | { type: "credential"; label: string; method: "key" | "oauth" | "external"; status?: { message: string } }
   | { type: "env"; name: string; status?: { message: string } }
@@ -16,6 +18,7 @@ export function awsStatusItem(
 ): Omit<StatusItem, "id"> {
   const base = { order: 10, onClick } as const
   const connection = connections?.[0]
+
   if (!connection) return { ...base, text: "AWS · sign in", tone: "muted", title: "Sign in to AWS for Bedrock models" }
 
   if (connection.status)
@@ -24,7 +27,8 @@ export function awsStatusItem(
   if (connection.type === "env")
     return { ...base, text: `AWS · ${connection.name}`, tone: "ok", title: "Bedrock uses AWS credentials from the environment" }
 
-  const kind = connection.method === "oauth" ? "AWS SSO" : connection.method === "key" ? "Bedrock key" : "AWS profile"
+  const kind = KIND[connection.method]
+
   return {
     ...base,
     text: connection.label ? `${kind} · ${connection.label}` : kind,

@@ -13,6 +13,7 @@ function Item(props: { item: StatusItem }) {
       <span>{props.item.text}</span>
     </>
   )
+
   return (
     <Show
       when={props.item.onClick}

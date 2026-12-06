@@ -56,6 +56,7 @@ test.each(channels)("channel identity for $channel", ({ channel, appId, productN
   expect(config.publish).toBeNull()
   expect(config.artifactName).toBe("krnl-desktop-${os}-${arch}.${ext}")
   expect(config.protocols).toMatchObject({ schemes: ["krnl"] })
+  // SAFETY: the config above declares extraResources as an array of { from, to, filter } entries.
   expect((config.extraResources as Array<{ filter: string[] }>)[0].filter).toEqual([
     "krnl-server",
     "krnl-server.exe",
