@@ -18,7 +18,7 @@
   flex-direction: column;
   box-sizing: border-box;
   border: 1px solid var(--v2-border-border-muted);
-  border-radius: 8px;
+  border-radius: 2px;
   background-color: var(--v2-background-bg-base);
   cursor: pointer;
   transition: border-color 120ms ease;

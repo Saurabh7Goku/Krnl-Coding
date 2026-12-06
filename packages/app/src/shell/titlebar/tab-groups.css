@@ -214,7 +214,7 @@
 /* Join existing group header: same neutral gray as the dragged tab fill while transient */
 [data-tab-group-header][data-drop-over="true"] {
   background: var(--v2-overlay-simple-overlay-pressed);
-  border-radius: 6px;
+  border-radius: 2px;
 }
 
 /* Combine target: transient neutral gray left rail (same gray as tab fill) until committed */

@@ -52,7 +52,7 @@ file-tree-container.opencode-pierre-file-tree {
   padding-inline-end: 8px;
   overflow: clip;
   border: none;
-  border-radius: 6px;
+  border-radius: 2px;
   background-color: transparent;
   color: var(--v2-text-text-muted);
   text-align: start;

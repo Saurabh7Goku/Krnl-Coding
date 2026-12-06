@@ -45,7 +45,7 @@
   min-height: 36px;
   padding-block: 0;
   padding-inline: 12px 40px;
-  border-radius: 6px;
+  border-radius: 2px;
 }
 
 .settings-manage-models-dialog .provider-model-group-header:has(:focus-visible) .provider-model-group-trigger {
@@ -87,7 +87,7 @@
 .manage-models-rows .search-list-row {
   height: 36px;
   padding-inline: 8px;
-  border-radius: 6px;
+  border-radius: 2px;
 }
 
 @media (hover: hover) {

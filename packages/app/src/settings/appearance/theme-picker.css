@@ -9,7 +9,7 @@
   gap: 8px;
   padding-inline: 8px 4px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 2px;
   background: transparent;
   color: var(--v2-text-text-base);
   font-size: 13px;
@@ -107,7 +107,7 @@
   width: min(304px, calc(100vw - 32px));
   flex-direction: column;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: 2px;
   background: var(--v2-background-bg-layer-01);
   box-shadow: var(--v2-elevation-floating);
   color: var(--v2-text-text-base);
@@ -151,7 +151,7 @@
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 4px;
+  border-radius: 2px;
   background: transparent;
   color: var(--v2-icon-icon-faint);
   cursor: pointer;
@@ -186,7 +186,7 @@
   justify-content: space-between;
   gap: 8px;
   padding-inline: 8px;
-  border-radius: 4px;
+  border-radius: 2px;
   color: var(--v2-text-text-base);
   user-select: none;
   cursor: default;

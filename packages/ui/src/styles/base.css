@@ -209,7 +209,7 @@ table {
   radius wins. Focusable regions keep theirs, since rounding a scroll container would clip its content.
 */
 a:focus-visible {
-  border-radius: 4px;
+  border-radius: 2px;
 }
 
 /*

@@ -91,7 +91,7 @@
 /* Top tabs outline a group around its marker and sessions, so its sessions read as one set. The outline is drawn
    above the tabs, whose backgrounds would otherwise cover it. */
 [data-component="pinned-group"][data-orientation="horizontal"] {
-  border-radius: 8px;
+  border-radius: 2px;
 }
 
 [data-component="pinned-group"][data-orientation="horizontal"]::after {

@@ -259,7 +259,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  border-radius: 6px;
+  border-radius: 2px;
   border: 0.5px solid var(--v2-border-border-base);
   background: color-mix(in srgb, var(--background-base) 92%, transparent);
   transition:
@@ -370,7 +370,7 @@
     [data-component="task-tool-surface"] {
       padding: 8px 12px;
       gap: 0;
-      border-radius: 8px;
+      border-radius: 2px;
       background: var(--v2-background-bg-layer-02);
     }
 
@@ -473,7 +473,7 @@
   &:focus-visible {
     outline: 2px solid var(--v2-border-border-focus);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 2px;
 
     [data-slot="webfetch-link-text"] {
       text-decoration: underline;
