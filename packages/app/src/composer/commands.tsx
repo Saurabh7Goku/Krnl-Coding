@@ -13,6 +13,8 @@ import { toaster } from "@opencode/ui/toast"
 import { statusBar } from "@/shell/status-bar/model"
 import { DialogMemoryGraph } from "@/graph/dialog"
 import { compact } from "@/graph/model"
+import { useCodeEditor } from "@/editor/dialog"
+import { dirtyCount } from "@/editor/store"
 import { createEffect, onCleanup } from "solid-js"
 import { createConfigReloadState, transitionConfigReload, type ConfigReloadEvent } from "@/composer/reload-machine"
 
@@ -110,6 +112,23 @@ export const useComposerCommands = (input: { model?: ModelSelection } = {}) => {
 
   const openGraph = () => void dialog.show(() => <DialogMemoryGraph />)
 
+  const openEditor = useCodeEditor()
+
+  // The status bar shows the editor, with how many files have unsaved changes.
+  createEffect(() => {
+    const unsaved = dirtyCount()
+    statusBar.set({
+      id: "editor",
+      align: "right",
+      order: 25,
+      tone: unsaved > 0 ? "warn" : "muted",
+      text: unsaved > 0 ? `editor · ${unsaved} unsaved` : "editor",
+      title: "Code editor · Ctrl+E",
+      onClick: () => openEditor(),
+    })
+  })
+  onCleanup(() => statusBar.remove("editor"))
+
   // The status bar shows the project's graph: indexing progress, or its size and that it is fresh.
   createEffect(() => {
     const directory = workspace().directory
@@ -193,6 +212,13 @@ export const useComposerCommands = (input: { model?: ModelSelection } = {}) => {
           }),
         ]
       : []),
+    viewCommand({
+      id: "editor.open",
+      title: "Code editor",
+      description: "Open files in Krnl's editor, with language-server completion and diagnostics",
+      keybind: "mod+e",
+      onSelect: () => openEditor(),
+    }),
     viewCommand({
       id: "graph.open",
       title: "Memory graph",

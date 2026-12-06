@@ -16,6 +16,7 @@ import {
 import { createStore } from "solid-js/store"
 import { useServerSDK } from "@/runtime/server/client"
 import { useWorkspaceLocation } from "@/workspaces/location"
+import { useCodeEditor } from "@/editor/dialog"
 import { GraphCanvas, type CanvasHandle } from "./canvas"
 import {
   ago,
@@ -538,6 +539,7 @@ function Inspector(props: {
   const [draft, setDraft] = createSignal("")
   const [copied, setCopied] = createSignal(false)
   const symbol = () => props.detail().symbol
+  const openInEditor = useCodeEditor()
   const reference = () => `${symbol().path}:${symbol().start_line}`
   const target = () => (symbol().kind === "file" ? symbol().path : `${symbol().path}#${symbol().qualified}`)
 
@@ -631,8 +633,8 @@ function Inspector(props: {
         <button
           type="button"
           data-slot="krnl-btn-ghost"
-          disabled
-          title="Opens in Krnl's code editor, which arrives in the next part"
+          title="Open this symbol in Krnl's editor (Ctrl+E)"
+          onClick={() => openInEditor(symbol().path, { line: Math.max(0, symbol().start_line - 1) })}
         >
           Open in editor
         </button>
@@ -839,6 +841,15 @@ function ArchitectureTab(props: { api: Api; location: { directory: string } }) {
 
 function HealthTab(props: { api: Api; location: { directory: string }; status?: Status; onReindex: () => void }) {
   const [health, { refetch }] = createResource(() => props.api.health({ location: props.location }))
+  const sdk = useServerSDK()
+
+  const [servers] = createResource(() =>
+    sdk.api.lsp
+      .status({ location: props.location })
+      .then((result) => result.servers)
+      .catch(() => []),
+  )
+
   const [busy, setBusy] = createSignal(false)
 
   const reindex = async () => {
@@ -879,14 +890,25 @@ function HealthTab(props: { api: Api; location: { directory: string }; status?: 
                 </For>
                 <div data-slot="krnl-label">Links</div>
                 <div data-slot="krnl-row">
-                  <span>Exact links (language server)</span>
-                  <b data-slot="krnl-muted">{value().exactLinks ? "on" : "off — arrives with the code editor"}</b>
+                  <span>Matching</span>
+                  <b data-slot="krnl-muted">by name · exact via editor F12</b>
                 </div>
                 <For each={value().edgeKinds}>
                   {(entry) => (
                     <div data-slot="krnl-row">
                       <span>{entry.kind}</span>
                       <b>{compact(entry.count)}</b>
+                    </div>
+                  )}
+                </For>
+                <div data-slot="krnl-label">Language servers</div>
+                <For each={servers() ?? []}>
+                  {(server) => (
+                    <div data-slot="krnl-row" title={server.reason ?? server.command}>
+                      <span>{server.name}</span>
+                      <b data-slot={server.state === "running" ? undefined : "krnl-muted"}>
+                        {server.state === "missing" ? `not installed — ${server.install}` : server.state}
+                      </b>
                     </div>
                   )}
                 </For>
