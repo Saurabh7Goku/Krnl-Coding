@@ -365,6 +365,28 @@ import type {
   VcsBranchListOutput,
   VcsDiffInput,
   VcsDiffOutput,
+  GraphStatusInput,
+  GraphStatusOutput,
+  GraphReindexInput,
+  GraphReindexOutput,
+  GraphSearchInput,
+  GraphSearchOutput,
+  GraphViewInput,
+  GraphViewOutput,
+  GraphNodeInput,
+  GraphNodeOutput,
+  GraphMapInput,
+  GraphMapOutput,
+  GraphHealthInput,
+  GraphHealthOutput,
+  GraphNotesInput,
+  GraphNotesOutput,
+  GraphNoteAddInput,
+  GraphNoteAddOutput,
+  GraphNoteUpdateInput,
+  GraphNoteUpdateOutput,
+  GraphNoteDeleteInput,
+  GraphNoteDeleteOutput,
   DebugHeapDumpInput,
   DebugHeapDumpOutput,
   DebugLocationListOutput,
@@ -3106,6 +3128,154 @@ export function make(options: ClientOptions) {
           },
           requestOptions,
         ),
+    },
+    graph: {
+      status: (input?: GraphStatusInput, requestOptions?: RequestOptions) =>
+        request<GraphStatusOutput>(
+          {
+            method: "GET",
+            path: `/api/graph/status`,
+            query: { location: input?.["location"] },
+            successStatus: 200,
+            declaredStatuses: [400, 401, 404],
+            empty: false,
+          },
+          requestOptions,
+        ),
+      reindex: (input?: GraphReindexInput, requestOptions?: RequestOptions) =>
+        request<GraphReindexOutput>(
+          {
+            method: "POST",
+            path: `/api/graph/reindex`,
+            query: { location: input?.["location"] },
+            successStatus: 204,
+            declaredStatuses: [400, 401, 404],
+            empty: true,
+          },
+          requestOptions,
+        ),
+      search: (input: GraphSearchInput, requestOptions?: RequestOptions) =>
+        request<GraphSearchOutput>(
+          {
+            method: "GET",
+            path: `/api/graph/search`,
+            query: { location: input["location"], q: input["q"], kind: input["kind"], limit: input["limit"] },
+            successStatus: 200,
+            declaredStatuses: [400, 401, 404],
+            empty: false,
+          },
+          requestOptions,
+        ),
+      view: (input?: GraphViewInput, requestOptions?: RequestOptions) =>
+        request<GraphViewOutput>(
+          {
+            method: "GET",
+            path: `/api/graph/view`,
+            query: {
+              location: input?.["location"],
+              focus: input?.["focus"],
+              depth: input?.["depth"],
+              limit: input?.["limit"],
+            },
+            successStatus: 200,
+            declaredStatuses: [400, 401, 404],
+            empty: false,
+          },
+          requestOptions,
+        ),
+      node: (input: GraphNodeInput, requestOptions?: RequestOptions) =>
+        request<GraphNodeOutput>(
+          {
+            method: "GET",
+            path: `/api/graph/node`,
+            query: { location: input["location"], id: input["id"] },
+            successStatus: 200,
+            declaredStatuses: [400, 401, 404],
+            empty: false,
+          },
+          requestOptions,
+        ),
+      map: (input?: GraphMapInput, requestOptions?: RequestOptions) =>
+        request<GraphMapOutput>(
+          {
+            method: "GET",
+            path: `/api/graph/map`,
+            query: { location: input?.["location"], budget: input?.["budget"] },
+            successStatus: 200,
+            declaredStatuses: [400, 401, 404],
+            empty: false,
+          },
+          requestOptions,
+        ),
+      health: (input?: GraphHealthInput, requestOptions?: RequestOptions) =>
+        request<GraphHealthOutput>(
+          {
+            method: "GET",
+            path: `/api/graph/health`,
+            query: { location: input?.["location"] },
+            successStatus: 200,
+            declaredStatuses: [400, 401, 404],
+            empty: false,
+          },
+          requestOptions,
+        ),
+      notes: (input?: GraphNotesInput, requestOptions?: RequestOptions) =>
+        request<GraphNotesOutput>(
+          {
+            method: "GET",
+            path: `/api/graph/notes`,
+            query: {
+              location: input?.["location"],
+              q: input?.["q"],
+              target: input?.["target"],
+              stale: input?.["stale"],
+            },
+            successStatus: 200,
+            declaredStatuses: [400, 401, 404],
+            empty: false,
+          },
+          requestOptions,
+        ),
+      note: {
+        add: (input: GraphNoteAddInput, requestOptions?: RequestOptions) =>
+          request<GraphNoteAddOutput>(
+            {
+              method: "POST",
+              path: `/api/graph/notes`,
+              query: { location: input["location"] },
+              body: { target: input["target"], text: input["text"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 404],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        update: (input: GraphNoteUpdateInput, requestOptions?: RequestOptions) =>
+          request<GraphNoteUpdateOutput>(
+            {
+              method: "PATCH",
+              path: `/api/graph/notes/${encodeURIComponent(input.noteID)}`,
+              query: { location: input["location"] },
+              body: { text: input["text"] },
+              successStatus: 204,
+              declaredStatuses: [400, 401, 404],
+              empty: true,
+            },
+            requestOptions,
+          ),
+        delete: (input: GraphNoteDeleteInput, requestOptions?: RequestOptions) =>
+          request<GraphNoteDeleteOutput>(
+            {
+              method: "DELETE",
+              path: `/api/graph/notes/${encodeURIComponent(input.noteID)}`,
+              query: { location: input["location"] },
+              successStatus: 204,
+              declaredStatuses: [400, 401, 404],
+              empty: true,
+            },
+            requestOptions,
+          ),
+      },
     },
     debug: {
       heapDump: (input?: DebugHeapDumpInput, requestOptions?: RequestOptions) =>

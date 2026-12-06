@@ -30,6 +30,7 @@ import { CredentialHandler } from "./handlers/credential"
 import { ProjectHandler } from "./handlers/project"
 import { WorktreeHandler } from "./handlers/worktree"
 import { VcsHandler } from "./handlers/vcs"
+import { GraphHandler } from "./handlers/graph"
 import { EventFeed } from "./event-feed"
 import { SpaceStore } from "./space-store"
 import { MigrationHandler } from "./handlers/migration"
@@ -68,5 +69,6 @@ export const handlers = Layer.mergeAll(
   ReferenceHandler,
   WorktreeHandler,
   VcsHandler,
+  GraphHandler,
   ConfigHandler,
 )

@@ -3083,6 +3083,210 @@ export interface VcsApi<E = never> {
   readonly diff: VcsDiffOperation<E>
 }
 
+export type GraphStatusInput = { readonly location?: { readonly directory?: string | undefined } | undefined }
+export type GraphStatusOutput = {
+  readonly projectID: string
+  readonly directory: string
+  readonly status: "idle" | "indexing" | "ready" | "error"
+  readonly done: number
+  readonly total: number
+  readonly parsed: number
+  readonly message?: string | undefined
+  readonly files: number
+  readonly symbols: number
+  readonly links: number
+  readonly notes: number
+  readonly staleNotes: number
+  readonly parseErrors: number
+  readonly skipped: number
+  readonly indexedAt: number
+  readonly queries: number
+  readonly tokensSaved: number
+}
+export type GraphStatusOperation<E = never> = (input?: GraphStatusInput) => Effect.Effect<GraphStatusOutput, E>
+
+export type GraphReindexInput = { readonly location?: { readonly directory?: string | undefined } | undefined }
+export type GraphReindexOutput = void
+export type GraphReindexOperation<E = never> = (input?: GraphReindexInput) => Effect.Effect<GraphReindexOutput, E>
+
+export type GraphSearchInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly q: string
+  readonly kind?: string | undefined
+  readonly limit?: number | undefined
+}
+export type GraphSearchOutput = ReadonlyArray<{
+  readonly id: number
+  readonly kind: string
+  readonly name: string
+  readonly qualified: string
+  readonly path: string
+  readonly start_line: number
+  readonly end_line: number
+  readonly signature: string
+}>
+export type GraphSearchOperation<E = never> = (input: GraphSearchInput) => Effect.Effect<GraphSearchOutput, E>
+
+export type GraphViewInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly focus?: string | undefined
+  readonly depth?: number | undefined
+  readonly limit?: number | undefined
+}
+export type GraphViewOutput = {
+  readonly nodes: ReadonlyArray<{
+    readonly id: number
+    readonly kind: string
+    readonly name: string
+    readonly qualified: string
+    readonly path: string
+    readonly start_line: number
+    readonly end_line: number
+    readonly signature: string
+  }>
+  readonly edges: ReadonlyArray<{
+    readonly src: number
+    readonly dst: number
+    readonly kind: string
+    readonly confidence: string
+  }>
+  readonly folders: ReadonlyArray<{ readonly id: string; readonly files: number; readonly symbols: number }>
+  readonly folderLinks: ReadonlyArray<{ readonly src: string; readonly dst: string; readonly weight: number }>
+}
+export type GraphViewOperation<E = never> = (input?: GraphViewInput) => Effect.Effect<GraphViewOutput, E>
+
+export type GraphNodeInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly id: number
+}
+export type GraphNodeOutput = {
+  readonly symbol: {
+    readonly id: number
+    readonly kind: string
+    readonly name: string
+    readonly qualified: string
+    readonly path: string
+    readonly start_line: number
+    readonly end_line: number
+    readonly signature: string
+  }
+  readonly callers: ReadonlyArray<{
+    readonly id: number
+    readonly kind: string
+    readonly name: string
+    readonly qualified: string
+    readonly path: string
+    readonly start_line: number
+    readonly end_line: number
+    readonly signature: string
+  }>
+  readonly callees: ReadonlyArray<{
+    readonly id: number
+    readonly kind: string
+    readonly name: string
+    readonly qualified: string
+    readonly path: string
+    readonly start_line: number
+    readonly end_line: number
+    readonly signature: string
+  }>
+  readonly impactFiles: ReadonlyArray<string>
+  readonly tests: ReadonlyArray<string>
+  readonly notes: ReadonlyArray<{
+    readonly id: number
+    readonly target: string
+    readonly text: string
+    readonly author: string
+    readonly session: string | null
+    readonly created: number
+    readonly updated: number
+    readonly stale: boolean
+  }>
+}
+export type GraphNodeOperation<E = never> = (input: GraphNodeInput) => Effect.Effect<GraphNodeOutput, E>
+
+export type GraphMapInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly budget?: number | undefined
+}
+export type GraphMapOutput = {
+  readonly text: string
+  readonly files: ReadonlyArray<{ readonly path: string; readonly rank: number }>
+}
+export type GraphMapOperation<E = never> = (input?: GraphMapInput) => Effect.Effect<GraphMapOutput, E>
+
+export type GraphHealthInput = { readonly location?: { readonly directory?: string | undefined } | undefined }
+export type GraphHealthOutput = {
+  readonly languages: ReadonlyArray<{ readonly grammar: string; readonly files: number }>
+  readonly kinds: ReadonlyArray<{ readonly kind: string; readonly count: number }>
+  readonly edgeKinds: ReadonlyArray<{ readonly kind: string; readonly count: number }>
+  readonly skipped: ReadonlyArray<{ readonly path: string; readonly reason: string }>
+  readonly errors: ReadonlyArray<{ readonly path: string; readonly error: string }>
+  readonly exactLinks: boolean
+}
+export type GraphHealthOperation<E = never> = (input?: GraphHealthInput) => Effect.Effect<GraphHealthOutput, E>
+
+export type GraphNotesInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly q?: string | undefined
+  readonly target?: string | undefined
+  readonly stale?: "true" | "false" | undefined
+}
+export type GraphNotesOutput = ReadonlyArray<{
+  readonly id: number
+  readonly target: string
+  readonly text: string
+  readonly author: string
+  readonly session: string | null
+  readonly created: number
+  readonly updated: number
+  readonly stale: boolean
+}>
+export type GraphNotesOperation<E = never> = (input?: GraphNotesInput) => Effect.Effect<GraphNotesOutput, E>
+
+export type GraphNoteAddInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly target: string
+  readonly text: string
+}
+export type GraphNoteAddOutput = { readonly id: number }
+export type GraphNoteAddOperation<E = never> = (input: GraphNoteAddInput) => Effect.Effect<GraphNoteAddOutput, E>
+
+export type GraphNoteUpdateInput = {
+  readonly noteID: number
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly text: string
+}
+export type GraphNoteUpdateOutput = void
+export type GraphNoteUpdateOperation<E = never> = (
+  input: GraphNoteUpdateInput,
+) => Effect.Effect<GraphNoteUpdateOutput, E>
+
+export type GraphNoteDeleteInput = {
+  readonly noteID: number
+  readonly location?: { readonly directory?: string | undefined } | undefined
+}
+export type GraphNoteDeleteOutput = void
+export type GraphNoteDeleteOperation<E = never> = (
+  input: GraphNoteDeleteInput,
+) => Effect.Effect<GraphNoteDeleteOutput, E>
+
+export interface GraphApi<E = never> {
+  readonly status: GraphStatusOperation<E>
+  readonly reindex: GraphReindexOperation<E>
+  readonly search: GraphSearchOperation<E>
+  readonly view: GraphViewOperation<E>
+  readonly node: GraphNodeOperation<E>
+  readonly map: GraphMapOperation<E>
+  readonly health: GraphHealthOperation<E>
+  readonly notes: GraphNotesOperation<E>
+  readonly note: {
+    readonly add: GraphNoteAddOperation<E>
+    readonly update: GraphNoteUpdateOperation<E>
+    readonly delete: GraphNoteDeleteOperation<E>
+  }
+}
+
 export type DebugHeapDumpInput = { readonly directory?: string | undefined }
 export type DebugHeapDumpOutput = {
   readonly path: string
@@ -3481,6 +3685,7 @@ export interface AppApi<E = never> {
   readonly reference: ReferenceApi<E>
   readonly worktree: WorktreeApi<E>
   readonly vcs: VcsApi<E>
+  readonly graph: GraphApi<E>
   readonly debug: DebugApi<E>
   readonly websearch: WebsearchApi<E>
   readonly config: ConfigApi<E>

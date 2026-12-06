@@ -84,7 +84,11 @@
     "@tanstack/solid-virtual": "catalog:",
     "effect": "catalog:",
     "fuzzysort": "catalog:",
+    "graphology": "0.26.0",
+    "graphology-layout-forceatlas2": "0.10.1",
+    "graphology-types": "0.24.8",
     "qr-scanner": "1.4.2",
+    "sigma": "3.0.3",
     "solid-js": "catalog:"
   }
 }

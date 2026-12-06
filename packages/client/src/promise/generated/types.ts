@@ -426,6 +426,61 @@ export type VcsFileStatus = {
 
 export type VcsBranchList = Array<string>
 
+export type GraphStatus = {
+  projectID: string
+  directory: string
+  status: "idle" | "indexing" | "ready" | "error"
+  done: number
+  total: number
+  parsed: number
+  message?: string | undefined
+  files: number
+  symbols: number
+  links: number
+  notes: number
+  staleNotes: number
+  parseErrors: number
+  skipped: number
+  indexedAt: number
+  queries: number
+  tokensSaved: number
+}
+
+export type GraphSymbol = {
+  id: number
+  kind: string
+  name: string
+  qualified: string
+  path: string
+  start_line: number
+  end_line: number
+  signature: string
+}
+
+export type GraphEdge = { src: number; dst: number; kind: string; confidence: string }
+
+export type GraphNote = {
+  id: number
+  target: string
+  text: string
+  author: string
+  session: string | null
+  created: number
+  updated: number
+  stale: boolean
+}
+
+export type GraphMap = { text: string; files: Array<{ path: string; rank: number }> }
+
+export type GraphHealth = {
+  languages: Array<{ grammar: string; files: number }>
+  kinds: Array<{ kind: string; count: number }>
+  edgeKinds: Array<{ kind: string; count: number }>
+  skipped: Array<{ path: string; reason: string }>
+  errors: Array<{ path: string; error: string }>
+  exactLinks: boolean
+}
+
 export type WebSearchID = string
 
 export type WebSearchResult = { url: string; title?: string; content?: string; time: { published?: number } }
@@ -1159,6 +1214,22 @@ export type PushDeviceSettings = { default: PushLevel }
 export type PushBell = { level: PushLevel; until?: number }
 
 export type VcsInfo = { provider?: string; branch: VcsBranch }
+
+export type GraphView = {
+  nodes: Array<GraphSymbol>
+  edges: Array<GraphEdge>
+  folders: Array<{ id: string; files: number; symbols: number }>
+  folderLinks: Array<{ src: string; dst: string; weight: number }>
+}
+
+export type GraphNodeDetail = {
+  symbol: GraphSymbol
+  callers: Array<GraphSymbol>
+  callees: Array<GraphSymbol>
+  impactFiles: Array<string>
+  tests: Array<string>
+  notes: Array<GraphNote>
+}
 
 export type WebSearchProvider = { id: WebSearchID; name: string }
 
@@ -5370,6 +5441,82 @@ export type VcsDiffInput = {
 }
 
 export type VcsDiffOutput = { location: LocationPublicRef; data: Array<FileDiffInfo> }
+
+export type GraphStatusInput = { readonly location?: { readonly directory?: string | undefined } | undefined }
+
+export type GraphStatusOutput = GraphStatus
+
+export type GraphReindexInput = { readonly location?: { readonly directory?: string | undefined } | undefined }
+
+export type GraphReindexOutput = void
+
+export type GraphSearchInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly q: string
+  readonly kind?: string | undefined
+  readonly limit?: number | undefined
+}
+
+export type GraphSearchOutput = Array<GraphSymbol>
+
+export type GraphViewInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly focus?: string | undefined
+  readonly depth?: number | undefined
+  readonly limit?: number | undefined
+}
+
+export type GraphViewOutput = GraphView
+
+export type GraphNodeInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly id: number
+}
+
+export type GraphNodeOutput = GraphNodeDetail
+
+export type GraphMapInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly budget?: number | undefined
+}
+
+export type GraphMapOutput = GraphMap
+
+export type GraphHealthInput = { readonly location?: { readonly directory?: string | undefined } | undefined }
+
+export type GraphHealthOutput = GraphHealth
+
+export type GraphNotesInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly q?: string | undefined
+  readonly target?: string | undefined
+  readonly stale?: "true" | "false" | undefined
+}
+
+export type GraphNotesOutput = Array<GraphNote>
+
+export type GraphNoteAddInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly target: string
+  readonly text: string
+}
+
+export type GraphNoteAddOutput = { id: number }
+
+export type GraphNoteUpdateInput = {
+  readonly noteID: string
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly text: string
+}
+
+export type GraphNoteUpdateOutput = void
+
+export type GraphNoteDeleteInput = {
+  readonly noteID: string
+  readonly location?: { readonly directory?: string | undefined } | undefined
+}
+
+export type GraphNoteDeleteOutput = void
 
 export type DebugHeapDumpInput = { readonly directory?: string | undefined }
 

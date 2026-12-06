@@ -11,6 +11,8 @@ import { formatServerError } from "@/runtime/server/errors"
 import { showToast } from "@/shell/notifications/toast"
 import { toaster } from "@opencode/ui/toast"
 import { statusBar } from "@/shell/status-bar/model"
+import { DialogMemoryGraph } from "@/graph/dialog"
+import { compact } from "@/graph/model"
 import { createEffect, onCleanup } from "solid-js"
 import { createConfigReloadState, transitionConfigReload, type ConfigReloadEvent } from "@/composer/reload-machine"
 
@@ -106,6 +108,44 @@ export const useComposerCommands = (input: { model?: ModelSelection } = {}) => {
   })
   onCleanup(() => statusBar.remove("model"))
 
+  const openGraph = () => void dialog.show(() => <DialogMemoryGraph />)
+
+  // The status bar shows the project's graph: indexing progress, or its size and that it is fresh.
+  createEffect(() => {
+    const directory = workspace().directory
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let stopped = false
+
+    const poll = async () => {
+      const status = await sdk.api.graph.status({ location: { directory } }).catch(() => undefined)
+
+      if (stopped) return
+
+      if (status) {
+        const indexing = status.status === "indexing"
+        const progress = status.total > 0 ? ` ${Math.floor((status.done / status.total) * 100)}%` : "…"
+        statusBar.set({
+          id: "graph",
+          align: "right",
+          order: 30,
+          tone: indexing ? "warn" : status.status === "error" ? "error" : "muted",
+          text: indexing ? `graph · indexing${progress}` : `graph · ${compact(status.symbols)} symbols`,
+          title: status.message ?? `${status.files} files, ${status.links} links, ${status.notes} notes · Ctrl+G to explore`,
+          onClick: openGraph,
+        })
+      }
+
+      timer = setTimeout(() => void poll(), status?.status === "indexing" ? 2000 : 15000)
+    }
+
+    void poll()
+    onCleanup(() => {
+      stopped = true
+      clearTimeout(timer)
+      statusBar.remove("graph")
+    })
+  })
+
   const viewUsage = async () => {
     const { DialogUsage } = await import("@/usage/dialog")
     const current = model.current()
@@ -153,6 +193,13 @@ export const useComposerCommands = (input: { model?: ModelSelection } = {}) => {
           }),
         ]
       : []),
+    viewCommand({
+      id: "graph.open",
+      title: "Memory graph",
+      description: "Explore this project's code graph and the agent's notes",
+      keybind: "mod+g",
+      onSelect: openGraph,
+    }),
     viewCommand({
       id: "usage.view",
       title: language.t("command.usage.view"),

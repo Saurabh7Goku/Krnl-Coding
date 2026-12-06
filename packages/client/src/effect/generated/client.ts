@@ -361,6 +361,28 @@ import type {
   VcsBranchListOutput,
   VcsDiffInput,
   VcsDiffOutput,
+  GraphStatusInput,
+  GraphStatusOutput,
+  GraphReindexInput,
+  GraphReindexOutput,
+  GraphSearchInput,
+  GraphSearchOutput,
+  GraphViewInput,
+  GraphViewOutput,
+  GraphNodeInput,
+  GraphNodeOutput,
+  GraphMapInput,
+  GraphMapOutput,
+  GraphHealthInput,
+  GraphHealthOutput,
+  GraphNotesInput,
+  GraphNotesOutput,
+  GraphNoteAddInput,
+  GraphNoteAddOutput,
+  GraphNoteUpdateInput,
+  GraphNoteUpdateOutput,
+  GraphNoteDeleteInput,
+  GraphNoteDeleteOutput,
   DebugHeapDumpInput,
   DebugHeapDumpOutput,
   DebugLocationListOutput,
@@ -2280,6 +2302,97 @@ const adaptGroupVcs = (raw: RawClient["server.vcs"]) => ({
   diff: EndpointVcsDiff(raw),
 })
 
+const EndpointGraphStatus = (raw: RawClient["server.graph"]) => (input?: GraphStatusInput) =>
+  preserveEffect<GraphStatusOutput>()(
+    raw["graph.status"]({ query: { location: input?.["location"] } }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointGraphReindex = (raw: RawClient["server.graph"]) => (input?: GraphReindexInput) =>
+  preserveEffect<GraphReindexOutput>()(
+    raw["graph.reindex"]({ query: { location: input?.["location"] } }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointGraphSearch = (raw: RawClient["server.graph"]) => (input: GraphSearchInput) =>
+  preserveEffect<GraphSearchOutput>()(
+    raw["graph.search"]({
+      query: { location: input["location"], q: input["q"], kind: input["kind"], limit: input["limit"] },
+    }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointGraphView = (raw: RawClient["server.graph"]) => (input?: GraphViewInput) =>
+  preserveEffect<GraphViewOutput>()(
+    raw["graph.view"]({
+      query: {
+        location: input?.["location"],
+        focus: input?.["focus"],
+        depth: input?.["depth"],
+        limit: input?.["limit"],
+      },
+    }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointGraphNode = (raw: RawClient["server.graph"]) => (input: GraphNodeInput) =>
+  preserveEffect<GraphNodeOutput>()(
+    raw["graph.node"]({ query: { location: input["location"], id: input["id"] } }).pipe(
+      Effect.mapError(mapClientError),
+    ),
+  )
+
+const EndpointGraphMap = (raw: RawClient["server.graph"]) => (input?: GraphMapInput) =>
+  preserveEffect<GraphMapOutput>()(
+    raw["graph.map"]({ query: { location: input?.["location"], budget: input?.["budget"] } }).pipe(
+      Effect.mapError(mapClientError),
+    ),
+  )
+
+const EndpointGraphHealth = (raw: RawClient["server.graph"]) => (input?: GraphHealthInput) =>
+  preserveEffect<GraphHealthOutput>()(
+    raw["graph.health"]({ query: { location: input?.["location"] } }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointGraphNotes = (raw: RawClient["server.graph"]) => (input?: GraphNotesInput) =>
+  preserveEffect<GraphNotesOutput>()(
+    raw["graph.notes"]({
+      query: { location: input?.["location"], q: input?.["q"], target: input?.["target"], stale: input?.["stale"] },
+    }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointGraphNoteAdd = (raw: RawClient["server.graph"]) => (input: GraphNoteAddInput) =>
+  preserveEffect<GraphNoteAddOutput>()(
+    raw["graph.note.add"]({
+      query: { location: input["location"] },
+      payload: { target: input["target"], text: input["text"] },
+    }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointGraphNoteUpdate = (raw: RawClient["server.graph"]) => (input: GraphNoteUpdateInput) =>
+  preserveEffect<GraphNoteUpdateOutput>()(
+    raw["graph.note.update"]({
+      params: { noteID: input["noteID"] },
+      query: { location: input["location"] },
+      payload: { text: input["text"] },
+    }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointGraphNoteDelete = (raw: RawClient["server.graph"]) => (input: GraphNoteDeleteInput) =>
+  preserveEffect<GraphNoteDeleteOutput>()(
+    raw["graph.note.delete"]({ params: { noteID: input["noteID"] }, query: { location: input["location"] } }).pipe(
+      Effect.mapError(mapClientError),
+    ),
+  )
+
+const adaptGroupGraph = (raw: RawClient["server.graph"]) => ({
+  status: EndpointGraphStatus(raw),
+  reindex: EndpointGraphReindex(raw),
+  search: EndpointGraphSearch(raw),
+  view: EndpointGraphView(raw),
+  node: EndpointGraphNode(raw),
+  map: EndpointGraphMap(raw),
+  health: EndpointGraphHealth(raw),
+  notes: EndpointGraphNotes(raw),
+  note: { add: EndpointGraphNoteAdd(raw), update: EndpointGraphNoteUpdate(raw), delete: EndpointGraphNoteDelete(raw) },
+})
+
 const EndpointDebugHeapDump = (raw: RawClient["server.debug"]) => (input?: DebugHeapDumpInput) =>
   preserveEffect<DebugHeapDumpOutput>()(
     raw["debug.heapDump"]({ query: { directory: input?.["directory"] } }).pipe(Effect.mapError(mapClientError)),
@@ -2404,6 +2517,7 @@ const adaptClient = (raw: RawClient) => {
     reference: adaptGroupReference(raw["server.reference"]),
     worktree: adaptGroupWorktree(raw["server.worktree"]),
     vcs: adaptGroupVcs(raw["server.vcs"]),
+    graph: adaptGroupGraph(raw["server.graph"]),
     debug: adaptGroupDebug(raw["server.debug"]),
     websearch: adaptGroupWebsearch(raw["server.websearch"]),
     config: adaptGroupConfig(raw["server.config"]),
