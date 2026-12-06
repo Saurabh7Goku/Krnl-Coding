@@ -387,6 +387,22 @@ import type {
   GraphNoteUpdateOutput,
   GraphNoteDeleteInput,
   GraphNoteDeleteOutput,
+  LspStatusInput,
+  LspStatusOutput,
+  LspSyncInput,
+  LspSyncOutput,
+  LspCompletionInput,
+  LspCompletionOutput,
+  LspHoverInput,
+  LspHoverOutput,
+  LspSignatureInput,
+  LspSignatureOutput,
+  LspDefinitionInput,
+  LspDefinitionOutput,
+  LspReferencesInput,
+  LspReferencesOutput,
+  LspDiagnosticsInput,
+  LspDiagnosticsOutput,
   DebugHeapDumpInput,
   DebugHeapDumpOutput,
   DebugLocationListOutput,
@@ -3276,6 +3292,111 @@ export function make(options: ClientOptions) {
             requestOptions,
           ),
       },
+    },
+    lsp: {
+      status: (input?: LspStatusInput, requestOptions?: RequestOptions) =>
+        request<LspStatusOutput>(
+          {
+            method: "GET",
+            path: `/api/lsp/status`,
+            query: { location: input?.["location"] },
+            successStatus: 200,
+            declaredStatuses: [400, 401, 404],
+            empty: false,
+          },
+          requestOptions,
+        ),
+      sync: (input: LspSyncInput, requestOptions?: RequestOptions) =>
+        request<LspSyncOutput>(
+          {
+            method: "POST",
+            path: `/api/lsp/sync`,
+            query: { location: input["location"] },
+            body: { path: input["path"], text: input["text"] },
+            successStatus: 204,
+            declaredStatuses: [400, 401, 404],
+            empty: true,
+          },
+          requestOptions,
+        ),
+      completion: (input: LspCompletionInput, requestOptions?: RequestOptions) =>
+        request<LspCompletionOutput>(
+          {
+            method: "POST",
+            path: `/api/lsp/completion`,
+            query: { location: input["location"] },
+            body: { path: input["path"], line: input["line"], character: input["character"], text: input["text"] },
+            successStatus: 200,
+            declaredStatuses: [400, 401, 404],
+            empty: false,
+          },
+          requestOptions,
+        ),
+      hover: (input: LspHoverInput, requestOptions?: RequestOptions) =>
+        request<LspHoverOutput>(
+          {
+            method: "POST",
+            path: `/api/lsp/hover`,
+            query: { location: input["location"] },
+            body: { path: input["path"], line: input["line"], character: input["character"], text: input["text"] },
+            successStatus: 200,
+            declaredStatuses: [400, 401, 404],
+            empty: false,
+          },
+          requestOptions,
+        ),
+      signature: (input: LspSignatureInput, requestOptions?: RequestOptions) =>
+        request<LspSignatureOutput>(
+          {
+            method: "POST",
+            path: `/api/lsp/signature`,
+            query: { location: input["location"] },
+            body: { path: input["path"], line: input["line"], character: input["character"], text: input["text"] },
+            successStatus: 200,
+            declaredStatuses: [400, 401, 404],
+            empty: false,
+          },
+          requestOptions,
+        ),
+      definition: (input: LspDefinitionInput, requestOptions?: RequestOptions) =>
+        request<LspDefinitionOutput>(
+          {
+            method: "POST",
+            path: `/api/lsp/definition`,
+            query: { location: input["location"] },
+            body: { path: input["path"], line: input["line"], character: input["character"], text: input["text"] },
+            successStatus: 200,
+            declaredStatuses: [400, 401, 404],
+            empty: false,
+          },
+          requestOptions,
+        ),
+      references: (input: LspReferencesInput, requestOptions?: RequestOptions) =>
+        request<LspReferencesOutput>(
+          {
+            method: "POST",
+            path: `/api/lsp/references`,
+            query: { location: input["location"] },
+            body: { path: input["path"], line: input["line"], character: input["character"], text: input["text"] },
+            successStatus: 200,
+            declaredStatuses: [400, 401, 404],
+            empty: false,
+          },
+          requestOptions,
+        ),
+      diagnostics: (input: LspDiagnosticsInput, requestOptions?: RequestOptions) =>
+        request<LspDiagnosticsOutput>(
+          {
+            method: "POST",
+            path: `/api/lsp/diagnostics`,
+            query: { location: input["location"] },
+            body: { path: input["path"], text: input["text"] },
+            successStatus: 200,
+            declaredStatuses: [400, 401, 404],
+            empty: false,
+          },
+          requestOptions,
+        ),
     },
     debug: {
       heapDump: (input?: DebugHeapDumpInput, requestOptions?: RequestOptions) =>

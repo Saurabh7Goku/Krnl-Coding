@@ -15,6 +15,7 @@ import { FileMutation } from "../../file-mutation.js"
 import { FileWrite } from "../../file-write.js"
 import { Permission } from "../../permission.js"
 import { fileDiff } from "./file-diff.js"
+import { makeDiagnosticsFeedback } from "./lsp-feedback.js"
 
 export const name = "edit"
 
@@ -251,7 +252,6 @@ const countBefore = (positions: number[], offset: number) => {
 /** Deferred edit behavior and UX integrations remain visible at the model-facing seam. */
 // TODO: Publish watcher/file-edit events after watcher integration exists.
 // TODO: Add snapshots / undo after design exists.
-// TODO: Add LSP notification and diagnostics after LSP runtime exists.
 
 export const Plugin = {
   id: "opencode.tool.edit",
@@ -260,6 +260,7 @@ export const Plugin = {
     const fileWrite = yield* FileWrite.Service
     const permission = yield* Permission.Service
     const flags = yield* Flag.Service
+    const feedback = yield* makeDiagnosticsFeedback
 
     yield* ctx.tool
       .transform((editor) =>
@@ -356,8 +357,9 @@ export const Plugin = {
               const result = yield* fileWrite.commit(target, replaced)
               const formatted =
                 result.formatted ?? (yield* FileMutation.readText(target.environment.files, target.absolute)).text
+              const diagnostics = yield* feedback(target.absolute)
               return {
-                output: `Edited ${result.resource} (${replacements} replacement${replacements === 1 ? "" : "s"})`,
+                output: `Edited ${result.resource} (${replacements} replacement${replacements === 1 ? "" : "s"})${diagnostics}`,
                 metadata: { files: [fileDiff(result.resource, source, formatted)] },
               }
             }).pipe(fileMutation.withLock([input.path]), Effect.mapError(toolFailure(`Unable to edit ${input.path}`)))

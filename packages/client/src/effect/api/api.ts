@@ -3287,6 +3287,130 @@ export interface GraphApi<E = never> {
   }
 }
 
+export type LspStatusInput = { readonly location?: { readonly directory?: string | undefined } | undefined }
+export type LspStatusOutput = {
+  readonly servers: ReadonlyArray<{
+    readonly id: string
+    readonly name: string
+    readonly extensions: ReadonlyArray<string>
+    readonly command: string
+    readonly install: string
+    readonly state: "idle" | "starting" | "running" | "missing" | "disabled" | "failed"
+    readonly reason?: string | undefined
+  }>
+}
+export type LspStatusOperation<E = never> = (input?: LspStatusInput) => Effect.Effect<LspStatusOutput, E>
+
+export type LspSyncInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly path: string
+  readonly text: string
+}
+export type LspSyncOutput = void
+export type LspSyncOperation<E = never> = (input: LspSyncInput) => Effect.Effect<LspSyncOutput, E>
+
+export type LspCompletionInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly path: string
+  readonly line: number
+  readonly character: number
+  readonly text?: string | undefined
+}
+export type LspCompletionOutput = ReadonlyArray<{
+  readonly label: string
+  readonly kind?: number | undefined
+  readonly detail?: string | undefined
+  readonly documentation?: string | undefined
+  readonly insertText?: string | undefined
+  readonly sortText?: string | undefined
+  readonly filterText?: string | undefined
+}>
+export type LspCompletionOperation<E = never> = (input: LspCompletionInput) => Effect.Effect<LspCompletionOutput, E>
+
+export type LspHoverInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly path: string
+  readonly line: number
+  readonly character: number
+  readonly text?: string | undefined
+}
+export type LspHoverOutput = { readonly contents: string } | null
+export type LspHoverOperation<E = never> = (input: LspHoverInput) => Effect.Effect<LspHoverOutput, E>
+
+export type LspSignatureInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly path: string
+  readonly line: number
+  readonly character: number
+  readonly text?: string | undefined
+}
+export type LspSignatureOutput = {
+  readonly label: string
+  readonly documentation?: string | undefined
+  readonly activeParameter?: number | undefined
+  readonly parameters: ReadonlyArray<string>
+} | null
+export type LspSignatureOperation<E = never> = (input: LspSignatureInput) => Effect.Effect<LspSignatureOutput, E>
+
+export type LspDefinitionInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly path: string
+  readonly line: number
+  readonly character: number
+  readonly text?: string | undefined
+}
+export type LspDefinitionOutput = ReadonlyArray<{
+  readonly path: string
+  readonly line: number
+  readonly character: number
+  readonly endLine: number
+  readonly endCharacter: number
+}>
+export type LspDefinitionOperation<E = never> = (input: LspDefinitionInput) => Effect.Effect<LspDefinitionOutput, E>
+
+export type LspReferencesInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly path: string
+  readonly line: number
+  readonly character: number
+  readonly text?: string | undefined
+}
+export type LspReferencesOutput = ReadonlyArray<{
+  readonly path: string
+  readonly line: number
+  readonly character: number
+  readonly endLine: number
+  readonly endCharacter: number
+}>
+export type LspReferencesOperation<E = never> = (input: LspReferencesInput) => Effect.Effect<LspReferencesOutput, E>
+
+export type LspDiagnosticsInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly path: string
+  readonly text?: string | undefined
+}
+export type LspDiagnosticsOutput = ReadonlyArray<{
+  readonly line: number
+  readonly character: number
+  readonly endLine: number
+  readonly endCharacter: number
+  readonly severity: "error" | "warning" | "info" | "hint"
+  readonly message: string
+  readonly source?: string | undefined
+}>
+export type LspDiagnosticsOperation<E = never> = (input: LspDiagnosticsInput) => Effect.Effect<LspDiagnosticsOutput, E>
+
+export interface LspApi<E = never> {
+  readonly status: LspStatusOperation<E>
+  readonly sync: LspSyncOperation<E>
+  readonly completion: LspCompletionOperation<E>
+  readonly hover: LspHoverOperation<E>
+  readonly signature: LspSignatureOperation<E>
+  readonly definition: LspDefinitionOperation<E>
+  readonly references: LspReferencesOperation<E>
+  readonly diagnostics: LspDiagnosticsOperation<E>
+}
+
 export type DebugHeapDumpInput = { readonly directory?: string | undefined }
 export type DebugHeapDumpOutput = {
   readonly path: string
@@ -3686,6 +3810,7 @@ export interface AppApi<E = never> {
   readonly worktree: WorktreeApi<E>
   readonly vcs: VcsApi<E>
   readonly graph: GraphApi<E>
+  readonly lsp: LspApi<E>
   readonly debug: DebugApi<E>
   readonly websearch: WebsearchApi<E>
   readonly config: ConfigApi<E>

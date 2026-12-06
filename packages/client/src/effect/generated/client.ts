@@ -383,6 +383,22 @@ import type {
   GraphNoteUpdateOutput,
   GraphNoteDeleteInput,
   GraphNoteDeleteOutput,
+  LspStatusInput,
+  LspStatusOutput,
+  LspSyncInput,
+  LspSyncOutput,
+  LspCompletionInput,
+  LspCompletionOutput,
+  LspHoverInput,
+  LspHoverOutput,
+  LspSignatureInput,
+  LspSignatureOutput,
+  LspDefinitionInput,
+  LspDefinitionOutput,
+  LspReferencesInput,
+  LspReferencesOutput,
+  LspDiagnosticsInput,
+  LspDiagnosticsOutput,
   DebugHeapDumpInput,
   DebugHeapDumpOutput,
   DebugLocationListOutput,
@@ -2393,6 +2409,78 @@ const adaptGroupGraph = (raw: RawClient["server.graph"]) => ({
   note: { add: EndpointGraphNoteAdd(raw), update: EndpointGraphNoteUpdate(raw), delete: EndpointGraphNoteDelete(raw) },
 })
 
+const EndpointLspStatus = (raw: RawClient["server.lsp"]) => (input?: LspStatusInput) =>
+  preserveEffect<LspStatusOutput>()(
+    raw["lsp.status"]({ query: { location: input?.["location"] } }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointLspSync = (raw: RawClient["server.lsp"]) => (input: LspSyncInput) =>
+  preserveEffect<LspSyncOutput>()(
+    raw["lsp.sync"]({
+      query: { location: input["location"] },
+      payload: { path: input["path"], text: input["text"] },
+    }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointLspCompletion = (raw: RawClient["server.lsp"]) => (input: LspCompletionInput) =>
+  preserveEffect<LspCompletionOutput>()(
+    raw["lsp.completion"]({
+      query: { location: input["location"] },
+      payload: { path: input["path"], line: input["line"], character: input["character"], text: input["text"] },
+    }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointLspHover = (raw: RawClient["server.lsp"]) => (input: LspHoverInput) =>
+  preserveEffect<LspHoverOutput>()(
+    raw["lsp.hover"]({
+      query: { location: input["location"] },
+      payload: { path: input["path"], line: input["line"], character: input["character"], text: input["text"] },
+    }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointLspSignature = (raw: RawClient["server.lsp"]) => (input: LspSignatureInput) =>
+  preserveEffect<LspSignatureOutput>()(
+    raw["lsp.signature"]({
+      query: { location: input["location"] },
+      payload: { path: input["path"], line: input["line"], character: input["character"], text: input["text"] },
+    }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointLspDefinition = (raw: RawClient["server.lsp"]) => (input: LspDefinitionInput) =>
+  preserveEffect<LspDefinitionOutput>()(
+    raw["lsp.definition"]({
+      query: { location: input["location"] },
+      payload: { path: input["path"], line: input["line"], character: input["character"], text: input["text"] },
+    }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointLspReferences = (raw: RawClient["server.lsp"]) => (input: LspReferencesInput) =>
+  preserveEffect<LspReferencesOutput>()(
+    raw["lsp.references"]({
+      query: { location: input["location"] },
+      payload: { path: input["path"], line: input["line"], character: input["character"], text: input["text"] },
+    }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointLspDiagnostics = (raw: RawClient["server.lsp"]) => (input: LspDiagnosticsInput) =>
+  preserveEffect<LspDiagnosticsOutput>()(
+    raw["lsp.diagnostics"]({
+      query: { location: input["location"] },
+      payload: { path: input["path"], text: input["text"] },
+    }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const adaptGroupLsp = (raw: RawClient["server.lsp"]) => ({
+  status: EndpointLspStatus(raw),
+  sync: EndpointLspSync(raw),
+  completion: EndpointLspCompletion(raw),
+  hover: EndpointLspHover(raw),
+  signature: EndpointLspSignature(raw),
+  definition: EndpointLspDefinition(raw),
+  references: EndpointLspReferences(raw),
+  diagnostics: EndpointLspDiagnostics(raw),
+})
+
 const EndpointDebugHeapDump = (raw: RawClient["server.debug"]) => (input?: DebugHeapDumpInput) =>
   preserveEffect<DebugHeapDumpOutput>()(
     raw["debug.heapDump"]({ query: { directory: input?.["directory"] } }).pipe(Effect.mapError(mapClientError)),
@@ -2518,6 +2606,7 @@ const adaptClient = (raw: RawClient) => {
     worktree: adaptGroupWorktree(raw["server.worktree"]),
     vcs: adaptGroupVcs(raw["server.vcs"]),
     graph: adaptGroupGraph(raw["server.graph"]),
+    lsp: adaptGroupLsp(raw["server.lsp"]),
     debug: adaptGroupDebug(raw["server.debug"]),
     websearch: adaptGroupWebsearch(raw["server.websearch"]),
     config: adaptGroupConfig(raw["server.config"]),

@@ -481,6 +481,45 @@ export type GraphHealth = {
   exactLinks: boolean
 }
 
+export type LspServerStatus = {
+  id: string
+  name: string
+  extensions: Array<string>
+  command: string
+  install: string
+  state: "idle" | "starting" | "running" | "missing" | "disabled" | "failed"
+  reason?: string | undefined
+}
+
+export type LspCompletionItem = {
+  label: string
+  kind?: number | undefined
+  detail?: string | undefined
+  documentation?: string | undefined
+  insertText?: string | undefined
+  sortText?: string | undefined
+  filterText?: string | undefined
+}
+
+export type LspSignature = {
+  label: string
+  documentation?: string | undefined
+  activeParameter?: number | undefined
+  parameters: Array<string>
+}
+
+export type LspLocation = { path: string; line: number; character: number; endLine: number; endCharacter: number }
+
+export type LspDiagnostic = {
+  line: number
+  character: number
+  endLine: number
+  endCharacter: number
+  severity: "error" | "warning" | "info" | "hint"
+  message: string
+  source?: string | undefined
+}
+
 export type WebSearchID = string
 
 export type WebSearchResult = { url: string; title?: string; content?: string; time: { published?: number } }
@@ -5517,6 +5556,76 @@ export type GraphNoteDeleteInput = {
 }
 
 export type GraphNoteDeleteOutput = void
+
+export type LspStatusInput = { readonly location?: { readonly directory?: string | undefined } | undefined }
+
+export type LspStatusOutput = { servers: Array<LspServerStatus> }
+
+export type LspSyncInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly path: string
+  readonly text: string
+}
+
+export type LspSyncOutput = void
+
+export type LspCompletionInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly path: string
+  readonly line: number
+  readonly character: number
+  readonly text?: string | undefined
+}
+
+export type LspCompletionOutput = Array<LspCompletionItem>
+
+export type LspHoverInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly path: string
+  readonly line: number
+  readonly character: number
+  readonly text?: string | undefined
+}
+
+export type LspHoverOutput = { contents: string } | null
+
+export type LspSignatureInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly path: string
+  readonly line: number
+  readonly character: number
+  readonly text?: string | undefined
+}
+
+export type LspSignatureOutput = LspSignature | null
+
+export type LspDefinitionInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly path: string
+  readonly line: number
+  readonly character: number
+  readonly text?: string | undefined
+}
+
+export type LspDefinitionOutput = Array<LspLocation>
+
+export type LspReferencesInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly path: string
+  readonly line: number
+  readonly character: number
+  readonly text?: string | undefined
+}
+
+export type LspReferencesOutput = Array<LspLocation>
+
+export type LspDiagnosticsInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly path: string
+  readonly text?: string | undefined
+}
+
+export type LspDiagnosticsOutput = Array<LspDiagnostic>
 
 export type DebugHeapDumpInput = { readonly directory?: string | undefined }
 

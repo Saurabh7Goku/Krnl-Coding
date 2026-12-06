@@ -11,6 +11,7 @@ import { ToolFailure } from "@opencode/ai/effect"
 import { Effect, Schema } from "effect"
 import { FileWrite } from "../../file-write.js"
 import { Flag } from "../../flag.js"
+import { makeDiagnosticsFeedback } from "./lsp-feedback.js"
 
 export const name = "write"
 
@@ -35,6 +36,7 @@ export const Plugin = {
   effect: Effect.fn("WriteTool.Plugin")(function* (ctx: Context) {
     const fileWrite = yield* FileWrite.Service
     const flags = yield* Flag.Service
+    const feedback = yield* makeDiagnosticsFeedback
 
     yield* ctx.tool
       .transform((editor) =>
@@ -56,9 +58,13 @@ export const Plugin = {
           output: Output,
           execute: (input, context) =>
             fileWrite.write(input, context).pipe(
-              Effect.map((written) => ({
-                output: `${written.existed ? "Wrote" : "Created"} file successfully: ${written.resource}`,
-              })),
+              Effect.flatMap((written) =>
+                feedback(input.path).pipe(
+                  Effect.map((diagnostics) => ({
+                    output: `${written.existed ? "Wrote" : "Created"} file successfully: ${written.resource}${diagnostics}`,
+                  })),
+                ),
+              ),
               Effect.mapError((error) => new ToolFailure({ message: `Unable to write ${input.path}`, error })),
             ),
         }),

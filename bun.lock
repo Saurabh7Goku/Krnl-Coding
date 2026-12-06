@@ -264,6 +264,7 @@
         "@opencode/ai": "workspace:*",
         "@opencode/codegraph": "workspace:*",
         "@opencode/codemode": "workspace:*",
+        "@opencode/lsp": "workspace:*",
         "@opencode/plugin": "workspace:*",
         "@opencode/plugin-browser": "workspace:*",
         "@opencode/pty": "0.6.0",
@@ -561,6 +562,14 @@
         "typescript": "catalog:",
       },
     },
+    "packages/lsp": {
+      "name": "@opencode/lsp",
+      "version": "2.4.5",
+      "devDependencies": {
+        "@tsconfig/bun": "catalog:",
+        "@types/bun": "catalog:",
+      },
+    },
     "packages/merman": {
       "name": "@opencode/merman",
       "version": "2.4.5",
@@ -744,6 +753,7 @@
         "@effect/platform-node-shared": "catalog:",
         "@opencode/codegraph": "workspace:*",
         "@opencode/core": "workspace:*",
+        "@opencode/lsp": "workspace:*",
         "@opencode/protocol": "workspace:*",
         "@opencode/schema": "workspace:*",
         "@opencode/simulation": "workspace:*",
@@ -1926,6 +1936,8 @@
     "@opencode/legacy": ["@opencode/legacy@workspace:services/legacy"],
 
     "@opencode/locale": ["@opencode/locale@workspace:packages/locale"],
+
+    "@opencode/lsp": ["@opencode/lsp@workspace:packages/lsp"],
 
     "@opencode/merman": ["@opencode/merman@workspace:packages/merman"],
 
