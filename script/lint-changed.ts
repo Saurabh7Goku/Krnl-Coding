@@ -69,13 +69,14 @@ process.exit(report.diagnostics.length > 0 ? 1 : 0)
 
 async function resolveBase(explicit: string | undefined) {
   if (explicit) return (await $`git rev-parse ${explicit}`.text()).trim()
-  const refs = ["upstream/dev", "origin/dev", "dev"]
+  // Krnl: the fork is re-rooted, so compare against its own pushed main first; OpenCode refs share no history.
+  const refs = ["origin/main", "upstream/dev", "origin/dev", "dev"]
   const found = await Promise.all(
     refs.map(async (ref) => (await $`git rev-parse --verify --quiet ${ref}`.nothrow().quiet()).exitCode === 0),
   )
   const ref = refs.find((_, index) => found[index])
   if (!ref && committed) {
-    console.warn("lint:changed: no upstream/dev, origin/dev or dev ref found; skipping")
+    console.warn("lint:changed: no origin/main, upstream/dev, origin/dev or dev ref found; skipping")
     process.exit(0)
   }
   if (!ref) throw new Error("lint:changed: no v2 ref found; pass a base ref")
