@@ -107,7 +107,7 @@ const surfaces: Surface[] = [
         source: "app/src/shell/titlebar/titlebar.tsx",
         fix: "Draw the shared ring inside the button instead of suppressing the outline.",
         render: () => (
-          <button class="h-7 w-48 rounded-[6px] px-2 text-start focus-visible:-outline-offset-2">Tabs</button>
+          <button class="h-7 w-48 rounded-[2px] px-2 text-start focus-visible:-outline-offset-2">Tabs</button>
         ),
       },
       {
@@ -152,7 +152,7 @@ const surfaces: Surface[] = [
             <IconButton variant="ghost-muted" icon={<Icon name="magnifying-glass" />} aria-label="Search sessions" />
             <div
               data-slot="titlebar-tab-item"
-              class="flex h-7 min-w-0 items-center gap-1.5 overflow-hidden rounded-[6px] bg-v2-background-bg-layer-02 px-1.5"
+              class="flex h-7 min-w-0 items-center gap-1.5 overflow-hidden rounded-[2px] bg-v2-background-bg-layer-02 px-1.5"
             >
               <a data-titlebar-tab-link href="#review-focus-visibility" class="flex h-full items-center gap-1.5">
                 <ProjectAvatar fallback="O" variant="blue" class="!size-4" />
@@ -177,7 +177,7 @@ const surfaces: Surface[] = [
         sizing: "The breadcrumb has space for the default outset ring.",
         source: "app/src/session/session-identity-header.tsx",
         fix: "Use the shared outset ring for the parent breadcrumb and preserve hover styling.",
-        render: () => <button class="h-7 rounded-[6px] px-1.5 text-13-medium">Parent session</button>,
+        render: () => <button class="h-7 rounded-[2px] px-1.5 text-13-medium">Parent session</button>,
       },
       {
         name: "Project button: keyboard focus only changes the background",
@@ -191,7 +191,7 @@ const surfaces: Surface[] = [
           <button
             type="button"
             data-slot="session-location-trigger"
-            class="flex h-7 items-center gap-2 rounded-[6px] px-1.5 text-13-regular text-v2-text-text-muted hover:bg-v2-overlay-simple-overlay-hover"
+            class="flex h-7 items-center gap-2 rounded-[2px] px-1.5 text-13-regular text-v2-text-text-muted hover:bg-v2-overlay-simple-overlay-hover"
           >
             <ProjectAvatar fallback="O" variant="blue" class="!size-4" />
             opencode
@@ -208,7 +208,7 @@ const surfaces: Surface[] = [
         fix: "A native button inside the heading makes rename reachable with Tab and gives it the shared outset ring.",
         render: () => (
           <div class="flex items-center gap-2">
-            <button type="button" class="h-7 rounded-[6px] px-1.5 text-13-regular">
+            <button type="button" class="h-7 rounded-[2px] px-1.5 text-13-regular">
               opencode
             </button>
             <Icon name="chevron-right" />
@@ -618,7 +618,7 @@ const surfaces: Surface[] = [
         source: "ui/src/components/scroll-view.tsx, scroll-view.css",
         fix: "Keep the viewport out of the Tab order. A click still focuses it so the keyboard can scroll it.",
         render: () => (
-          <ScrollView class="h-[90px] w-[300px] rounded-[6px] bg-v2-background-bg-layer-01">
+          <ScrollView class="h-[90px] w-[300px] rounded-[2px] bg-v2-background-bg-layer-01">
             <div class="grid gap-3 p-3 text-13-regular">
               <span>Recent sessions</span>
               <span>Review focus states</span>
@@ -638,7 +638,7 @@ const surfaces: Surface[] = [
           source: "app/src/shell/titlebar/sidebar-organized.tsx, sidebar-customized.tsx, tab-nav.css",
           fix: "Draw the inset ring around the whole row when its main button has keyboard focus. The trailing button keeps its own ring.",
           render: () => (
-            <div data-slot="sidebar-project-row" class="flex h-7 w-[250px] items-center rounded-[6px] pe-1">
+            <div data-slot="sidebar-project-row" class="flex h-7 w-[250px] items-center rounded-[2px] pe-1">
               <button
                 type="button"
                 class="flex h-full flex-1 items-center gap-2 px-2 text-13-regular focus-visible:outline-none"
@@ -669,7 +669,7 @@ const surfaces: Surface[] = [
             <button
               type="button"
               data-component="home-session-row"
-              class="flex h-10 w-full items-center gap-1.5 rounded-[6px] px-3 text-start text-13-medium hover:bg-v2-overlay-simple-overlay-hover"
+              class="flex h-10 w-full items-center gap-1.5 rounded-[2px] px-3 text-start text-13-medium hover:bg-v2-overlay-simple-overlay-hover"
             >
               <ProjectAvatar fallback="O" variant="blue" class="!size-4" />
               <span>Test message</span>
@@ -688,12 +688,12 @@ const surfaces: Surface[] = [
         fix: "Replace the faint shadow with a 2px inset ring around the selected or unselected row. Paint it above the hover actions without blocking clicks.",
         render: () => (
           <div class="w-[260px] overflow-hidden">
-            <div data-home-row data-selected class="relative flex h-7 items-center rounded-[6px]">
+            <div data-home-row data-selected class="relative flex h-7 items-center rounded-[2px]">
               <button
                 type="button"
                 data-component="home-project-row"
                 data-slot="home-project-nav-button"
-                class="flex h-7 w-full items-center gap-2 rounded-[6px] px-1.5 text-13-regular"
+                class="flex h-7 w-full items-center gap-2 rounded-[2px] px-1.5 text-13-regular"
               >
                 <ProjectAvatar fallback="O" variant="blue" class="!size-4" />
                 opencode
@@ -723,7 +723,7 @@ const surfaces: Surface[] = [
             <button
               type="button"
               data-slot="home-project-nav-button"
-              class="flex h-7 w-[260px] items-center gap-2 rounded-[6px] px-1.5 text-13-regular text-v2-text-text-faint"
+              class="flex h-7 w-[260px] items-center gap-2 rounded-[2px] px-1.5 text-13-regular text-v2-text-text-faint"
             >
               <Icon name={action === "Settings" ? "settings-gear" : "help"} />
               {action}
@@ -751,7 +751,7 @@ const surfaces: Surface[] = [
           data-resizable
           style={{ "grid-template": "100px / 220px", width: "234px", height: "118px", "box-sizing": "border-box" }}
         >
-          <div class="rounded-[6px] bg-v2-background-bg-base" aria-hidden="true" />
+          <div class="rounded-[2px] bg-v2-background-bg-base" aria-hidden="true" />
           <div
             data-slot="browser-viewport-grip"
             data-axis="width"
@@ -1071,7 +1071,7 @@ const surfaces: Surface[] = [
                         <ProjectAvatar
                           fallback=""
                           variant={color}
-                          class="!size-5 [&_[data-slot=project-avatar-surface]]:!rounded-[6px]"
+                          class="!size-5 [&_[data-slot=project-avatar-surface]]:!rounded-[2px]"
                         />
                         <Show when={color === "cyan"}>
                           <Icon name="check" size="small" class="project-settings-color-check" />
@@ -1181,7 +1181,7 @@ const surfaces: Surface[] = [
                   type="button"
                   data-titlebar-tab-action
                   data-action={action}
-                  class="group flex h-7 w-full items-center gap-2 rounded-[6px] px-2 text-[13px] leading-[var(--line-height-compact)] text-v2-text-text-faint hover:text-v2-text-text-base"
+                  class="group flex h-7 w-full items-center gap-2 rounded-[2px] px-2 text-[13px] leading-[var(--line-height-compact)] text-v2-text-text-faint hover:text-v2-text-text-base"
                 >
                   <Icon name={icon} class="shrink-0" />
                   <span class="min-w-0 truncate">{label}</span>
@@ -1244,14 +1244,14 @@ const surfaces: Surface[] = [
             <button
               type="button"
               aria-expanded="true"
-              class="flex h-6 w-full items-center rounded-[6px] px-2 text-start text-[13px] leading-4 font-medium text-v2-text-text-muted focus-visible:-outline-offset-2"
+              class="flex h-6 w-full items-center rounded-[2px] px-2 text-start text-[13px] leading-4 font-medium text-v2-text-text-muted focus-visible:-outline-offset-2"
             >
               Needs attention
             </button>
             <button
               type="button"
               data-slot="sidebar-inbox-item"
-              class="flex h-[54px] w-full flex-col gap-1.5 rounded-[6px] p-2 text-start text-13-regular hover:bg-v2-overlay-simple-overlay-hover focus-visible:-outline-offset-2"
+              class="flex h-[54px] w-full flex-col gap-1.5 rounded-[2px] p-2 text-start text-13-regular hover:bg-v2-overlay-simple-overlay-hover focus-visible:-outline-offset-2"
             >
               Refactor the session store
             </button>
@@ -1271,7 +1271,7 @@ const surfaces: Surface[] = [
             <button
               type="button"
               aria-expanded="true"
-              class="flex h-full min-w-0 flex-1 items-center gap-1.5 rounded-[6px] px-1 text-start text-13-medium focus-visible:-outline-offset-2"
+              class="flex h-full min-w-0 flex-1 items-center gap-1.5 rounded-[2px] px-1 text-start text-13-medium focus-visible:-outline-offset-2"
             >
               Release
             </button>
@@ -1297,7 +1297,7 @@ const surfaces: Surface[] = [
           <button
             type="button"
             data-action="mobile-tabs-new-session"
-            class="flex h-7 w-[260px] items-center gap-2 rounded-[6px] px-2 text-[13px] leading-4 hover:bg-v2-background-bg-layer-02 focus-visible:-outline-offset-2"
+            class="flex h-7 w-[260px] items-center gap-2 rounded-[2px] px-2 text-[13px] leading-4 hover:bg-v2-background-bg-layer-02 focus-visible:-outline-offset-2"
           >
             <Icon name="plus" />
             New session
@@ -1342,7 +1342,7 @@ const surfaces: Surface[] = [
               type="button"
               data-slot="pinned-group-trigger"
               aria-label="Release"
-              class="flex size-7 shrink-0 items-center justify-center rounded-[6px] hover:bg-v2-overlay-simple-overlay-hover focus-visible:-outline-offset-2"
+              class="flex size-7 shrink-0 items-center justify-center rounded-[2px] hover:bg-v2-overlay-simple-overlay-hover focus-visible:-outline-offset-2"
             >
               <span class="size-3 rounded-[3px] bg-v2-background-bg-accent" />
             </button>
@@ -1362,7 +1362,7 @@ const surfaces: Surface[] = [
             type="button"
             data-slot="pinned-group-trigger"
             aria-label="Release"
-            class="flex size-7 items-center justify-center rounded-[6px] focus-visible:-outline-offset-2"
+            class="flex size-7 items-center justify-center rounded-[2px] focus-visible:-outline-offset-2"
           >
             <span class="size-3 rounded-[3px] bg-v2-background-bg-accent" />
           </button>
@@ -1381,7 +1381,7 @@ const surfaces: Surface[] = [
             <button
               type="button"
               aria-expanded="true"
-              class="flex h-6 w-full items-center gap-1 rounded-[6px] ps-2 pe-8 text-start text-[13px] leading-4 font-medium text-v2-text-text-muted focus-visible:-outline-offset-2"
+              class="flex h-6 w-full items-center gap-1 rounded-[2px] ps-2 pe-8 text-start text-[13px] leading-4 font-medium text-v2-text-text-muted focus-visible:-outline-offset-2"
             >
               Today
             </button>
@@ -1457,7 +1457,7 @@ const surfaces: Surface[] = [
           <button
             type="button"
             data-component="home-session-row"
-            class="flex h-10 w-[420px] items-center rounded-[6px] px-3 text-start"
+            class="flex h-10 w-[420px] items-center rounded-[2px] px-3 text-start"
           >
             Refactor the session store
           </button>
@@ -2272,7 +2272,7 @@ function TabStrip() {
   return (
     <aside
       id="review-panel"
-      class="relative flex overflow-hidden bg-v2-background-bg-base rounded-[10px] shadow-[var(--v2-elevation-raised)]"
+      class="relative flex overflow-hidden bg-v2-background-bg-base rounded-[2px] shadow-[var(--v2-elevation-raised)]"
       style={{ width: "360px", height: "96px" }}
     >
       <Tabs defaultValue="changes" class="flex-1 min-w-0">
@@ -2353,7 +2353,7 @@ function OverlayPopover(props: { component: string; label: string; width?: strin
       <Popover.Trigger
         ref={trigger}
         data-component={props.component}
-        class="flex h-8 items-center gap-2 rounded-[6px] px-2 text-start text-13-regular hover:bg-v2-background-bg-layer-01 focus-visible:-outline-offset-2"
+        class="flex h-8 items-center gap-2 rounded-[2px] px-2 text-start text-13-regular hover:bg-v2-background-bg-layer-01 focus-visible:-outline-offset-2"
         style={{ width: props.width }}
       >
         {props.label}
@@ -2361,7 +2361,7 @@ function OverlayPopover(props: { component: string; label: string; width?: strin
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
-          class="z-50 rounded-[10px] bg-v2-background-bg-base p-3 text-13-regular shadow-[var(--v2-elevation-floating)] outline-none"
+          class="z-50 rounded-[2px] bg-v2-background-bg-base p-3 text-13-regular shadow-[var(--v2-elevation-floating)] outline-none"
           onCloseAutoFocus={(event) => overlayFocus.restore(event, trigger)}
         >
           Popover content
@@ -2376,10 +2376,10 @@ function RemovalTabs() {
 
   return (
     <div class="flex flex-col items-start gap-3">
-      <div data-focus-scope class="flex items-center gap-1 rounded-[8px] bg-v2-background-bg-deep p-1">
+      <div data-focus-scope class="flex items-center gap-1 rounded-[2px] bg-v2-background-bg-deep p-1">
         <For each={tabs()}>
           {(tab) => (
-            <div class="flex h-7 items-center rounded-[6px] bg-v2-background-bg-base ps-2">
+            <div class="flex h-7 items-center rounded-[2px] bg-v2-background-bg-base ps-2">
               <a href="#" class="rounded-[4px] text-13-regular" onClick={(event) => event.preventDefault()}>
                 {tab}
               </a>
@@ -2462,11 +2462,11 @@ function RemovalChips() {
   const [chips, setChips] = createSignal(initial)
 
   return (
-    <div data-focus-scope class="flex w-[420px] flex-col gap-2 rounded-[12px] border border-v2-border-border-base p-2">
+    <div data-focus-scope class="flex w-[420px] flex-col gap-2 rounded-[2px] border border-v2-border-border-base p-2">
       <div data-focus-scope class="flex gap-1.5">
         <For each={chips()}>
           {(chip) => (
-            <span class="flex h-6 items-center gap-1 rounded-[6px] bg-v2-background-bg-layer-02 ps-2 text-12-regular">
+            <span class="flex h-6 items-center gap-1 rounded-[2px] bg-v2-background-bg-layer-02 ps-2 text-12-regular">
               {chip}
               <IconButton
                 variant="ghost-muted"
@@ -2503,7 +2503,7 @@ function RemovalToast() {
         <Show when={shown()}>
           <div
             tabindex="0"
-            class="flex items-center justify-between gap-2 rounded-[10px] bg-v2-background-bg-base p-3 text-13-regular shadow-[var(--v2-elevation-floating)]"
+            class="flex items-center justify-between gap-2 rounded-[2px] bg-v2-background-bg-base p-3 text-13-regular shadow-[var(--v2-elevation-floating)]"
           >
             Session archived
             <IconButton
@@ -2526,7 +2526,7 @@ function RemovalRename() {
     <div data-focus-scope class="flex items-center gap-2">
       <a
         href="#"
-        class="flex h-7 items-center rounded-[6px] bg-v2-background-bg-base px-2 text-13-regular"
+        class="flex h-7 items-center rounded-[2px] bg-v2-background-bg-base px-2 text-13-regular"
         onClick={(event) => event.preventDefault()}
       >
         <span
@@ -2573,7 +2573,7 @@ function RemovalRowMenu() {
       <div data-focus-scope class="flex w-full flex-col">
         <For each={rows()}>
           {(row) => (
-            <div class="flex h-8 items-center justify-between rounded-[6px] ps-2 text-13-regular">
+            <div class="flex h-8 items-center justify-between rounded-[2px] ps-2 text-13-regular">
               {row}
               <Menu gutter={4} placement="bottom-end">
                 <Menu.Trigger

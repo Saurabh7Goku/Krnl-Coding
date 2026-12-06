@@ -108,7 +108,7 @@ export function SignInOffer(props: { variant: "bar" | "card"; imported: () => vo
             class="flex shrink-0 items-center gap-3 bg-v2-background-bg-layer-01 px-3 py-2"
             classList={{
               "border-b-[0.5px] border-v2-border-border-muted": props.variant === "bar",
-              "rounded-[8px] shadow-[inset_0_0_0_0.5px_var(--v2-border-border-muted)]": props.variant === "card",
+              "rounded-[2px] shadow-[inset_0_0_0_0.5px_var(--v2-border-border-muted)]": props.variant === "card",
             }}
           >
             <Glyph image={done().choice?.source.icon} fallback="outline-globe" />
@@ -144,7 +144,7 @@ export function SignInOffer(props: { variant: "bar" | "card"; imported: () => vo
             <div class="text-[13px] font-[530] leading-[var(--line-height-compact)] text-v2-text-text-base">
               {ctx.t("signins.title")}
             </div>
-            <div class="flex flex-col rounded-[8px] bg-v2-background-bg-layer-01 px-3 shadow-[inset_0_0_0_0.5px_var(--v2-border-border-muted)]">
+            <div class="flex flex-col rounded-[2px] bg-v2-background-bg-layer-01 px-3 shadow-[inset_0_0_0_0.5px_var(--v2-border-border-muted)]">
               <For each={choices()}>
                 {(choice) => (
                   <div class="flex h-11 items-center gap-3 border-b-[0.5px] border-v2-border-border-base last:border-b-0">

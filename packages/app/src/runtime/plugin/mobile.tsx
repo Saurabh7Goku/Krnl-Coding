@@ -139,7 +139,7 @@ export function MobileViewTabs(props: {
               fallback={
                 <div
                   data-slot="session-mobile-view-options"
-                  class="flex flex-col gap-0.5 rounded-[6px] bg-v2-background-bg-base p-0.5 shadow-[var(--v2-elevation-raised)] [[data-color-scheme=dark]_&]:bg-v2-background-bg-layer-01"
+                  class="flex flex-col gap-0.5 rounded-[2px] bg-v2-background-bg-base p-0.5 shadow-[var(--v2-elevation-raised)] [[data-color-scheme=dark]_&]:bg-v2-background-bg-layer-01"
                 >
                   <For each={props.views.menu().filter((entry) => entry.mobile.kind === "menu")}>
                     {(entry) => (

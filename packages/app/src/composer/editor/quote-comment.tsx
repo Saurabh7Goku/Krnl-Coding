@@ -146,7 +146,7 @@ export function QuoteCommentEditor(props: {
         }}
       >
         <MenuScroll
-          class="rounded-[8px] shadow-[var(--v2-elevation-floating)]"
+          class="rounded-[2px] shadow-[var(--v2-elevation-floating)]"
           style={{ "max-height": `${availableHeight()}px` }}
         >
           <LineCommentEditor

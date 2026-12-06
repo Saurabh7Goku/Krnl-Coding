@@ -597,7 +597,7 @@ function SectionHeader(props: {
           type="button"
           id={props.id}
           aria-expanded={!props.collapsed}
-          class="group/toggle flex h-6 min-w-0 flex-1 items-center gap-1 rounded-[6px] ps-2 pe-8 text-start text-[13px] leading-4 font-medium text-v2-text-text-muted hover:text-v2-text-text-base focus-visible:-outline-offset-2"
+          class="group/toggle flex h-6 min-w-0 flex-1 items-center gap-1 rounded-[2px] ps-2 pe-8 text-start text-[13px] leading-4 font-medium text-v2-text-text-muted hover:text-v2-text-text-base focus-visible:-outline-offset-2"
           onClick={() => props.onToggle()}
         >
           {leading()}
@@ -810,7 +810,7 @@ function ListAction(props: { action: string; icon: string; label: string; keybin
       type="button"
       data-titlebar-tab-action
       data-action={props.action}
-      class="group flex h-7 w-full shrink-0 items-center gap-2 rounded-[6px] px-2 text-[13px] leading-[var(--line-height-compact)] text-v2-text-text-faint hover:text-v2-text-text-base"
+      class="group flex h-7 w-full shrink-0 items-center gap-2 rounded-[2px] px-2 text-[13px] leading-[var(--line-height-compact)] text-v2-text-text-faint hover:text-v2-text-text-base"
       aria-label={props.label}
       onClick={() => props.onClick()}
     >

@@ -65,3 +65,31 @@ test("no hard-coded OpenCode wording in UI source", async () => {
 
   expect(offenders).toEqual([])
 })
+
+test("the client finds the server's registration in the Krnl state folder", async () => {
+  const { fallback } = await import("../../packages/client/src/service-probe.ts")
+  const { Global } = await import("../../packages/util/src/global.ts")
+  const { Brand } = await import("../../packages/util/src/brand.ts")
+  const saved = process.env.XDG_STATE_HOME
+  delete process.env.XDG_STATE_HOME
+  try {
+    expect(path.basename(path.dirname(fallback()))).toBe(Brand.slug)
+    expect(path.dirname(fallback())).toBe(Global.Path.state)
+  } finally {
+    if (saved !== undefined) process.env.XDG_STATE_HOME = saved
+  }
+})
+
+test("no hard-coded opencode state, data or cache folder in runtime source", async () => {
+  const files = await scan(
+    ["packages/client/src/**/*.ts", "packages/desktop/src/**/*.ts", "packages/cli/src/**/*.ts"],
+    (file) => /\.(test|spec)\.ts$/.test(file),
+  )
+  const offenders: string[] = []
+  for (const file of files) {
+    const code = await read(file)
+    if (/["']\.local["'],\s*["'](state|share)["']\)?,\s*["']opencode["']/.test(code) || /\.local["'], ["']state["']\),\s*\n?\s*["']opencode["']/.test(code))
+      offenders.push(file)
+  }
+  expect(offenders).toEqual([])
+})

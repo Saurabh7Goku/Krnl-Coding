@@ -513,7 +513,7 @@ export function SiteChooser(props: {
                     }}
                     class="mt-1 w-full shrink-0"
                   />
-                  <div class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[8px] bg-v2-background-bg-layer-01 shadow-[inset_0_0_0_0.5px_var(--v2-border-border-muted)]">
+                  <div class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[2px] bg-v2-background-bg-layer-01 shadow-[inset_0_0_0_0.5px_var(--v2-border-border-muted)]">
                     <div
                       class="flex h-9 shrink-0 items-center border-b-[0.5px] border-v2-border-border-muted px-3"
                       classList={{ invisible: !ready() }}
@@ -592,7 +592,7 @@ export function SiteChooser(props: {
                                         data-site={site}
                                         data-active={active() ? "" : undefined}
                                         // The active row shows the ring only while the list has keyboard focus, not after a click.
-                                        class="absolute inset-x-0 top-0 flex cursor-default select-none items-center gap-2 rounded-[6px] px-2 outline-[var(--v2-border-border-focus)] hover:bg-[var(--v2-overlay-simple-overlay-hover)] group-focus-visible/list:data-[active]:bg-[var(--v2-overlay-simple-overlay-hover)] group-focus-visible/list:data-[active]:outline-2 group-focus-visible/list:data-[active]:-outline-offset-2"
+                                        class="absolute inset-x-0 top-0 flex cursor-default select-none items-center gap-2 rounded-[2px] px-2 outline-[var(--v2-border-border-focus)] hover:bg-[var(--v2-overlay-simple-overlay-hover)] group-focus-visible/list:data-[active]:bg-[var(--v2-overlay-simple-overlay-hover)] group-focus-visible/list:data-[active]:outline-2 group-focus-visible/list:data-[active]:-outline-offset-2"
                                         style={{
                                           height: `${ROW_HEIGHT}px`,
                                           transform: `translateY(${row().start}px)`,

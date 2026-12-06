@@ -36,7 +36,7 @@ export function HighlightedCode(props: { code: string; lang: string; class?: str
  */
 export function CodeSurface(props: { copyText: string; children: JSX.Element }) {
   return (
-    <div class="group/block relative overflow-hidden rounded-[6px] border-[0.5px] border-v2-border-border-muted bg-v2-background-bg-layer-01">
+    <div class="group/block relative overflow-hidden rounded-[2px] border-[0.5px] border-v2-border-border-muted bg-v2-background-bg-layer-01">
       <CopyButton
         text={props.copyText}
         class="absolute top-2 end-2 z-10 bg-v2-background-bg-layer-01/85 opacity-60 backdrop-blur-[2px] transition-opacity group-hover/block:opacity-100 hover:opacity-100 focus-visible:opacity-100"

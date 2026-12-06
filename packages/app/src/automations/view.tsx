@@ -41,7 +41,7 @@ export function AutomationListRow(props: {
       aria-pressed={props.selected}
       data-state={props.selected ? "active" : undefined}
       onClick={props.onSelect}
-      class="group flex w-full shrink-0 items-start gap-2 rounded-[6px] px-1.5 py-1.5 text-start text-v2-text-text-muted transition-colors hover:bg-v2-background-bg-layer-01 hover:text-v2-text-text-base focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-v2-border-border-focus data-[state=active]:bg-v2-background-bg-layer-03 data-[state=active]:text-v2-text-text-base"
+      class="group flex w-full shrink-0 items-start gap-2 rounded-[2px] px-1.5 py-1.5 text-start text-v2-text-text-muted transition-colors hover:bg-v2-background-bg-layer-01 hover:text-v2-text-text-base focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-v2-border-border-focus data-[state=active]:bg-v2-background-bg-layer-03 data-[state=active]:text-v2-text-text-base"
     >
       <span class="relative inline-flex size-4 shrink-0 items-center justify-center">
         <Icon
@@ -290,7 +290,7 @@ export function AutomationInspector(props: {
       <Show when={failed()}>
         <div
           role="alert"
-          class="flex items-start justify-between gap-4 rounded-[8px] bg-v2-background-bg-layer-01 px-4 py-3.5 shadow-[inset_0_0_0_0.5px_var(--v2-border-border-muted)]"
+          class="flex items-start justify-between gap-4 rounded-[2px] bg-v2-background-bg-layer-01 px-4 py-3.5 shadow-[inset_0_0_0_0.5px_var(--v2-border-border-muted)]"
         >
           <div class="min-w-0 flex-1 text-[13px] leading-5 tracking-[-0.04px]">
               <div class="font-[530] text-v2-state-fg-danger">

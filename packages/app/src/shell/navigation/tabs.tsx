@@ -333,7 +333,7 @@ export function NavigationTabs(props: {
                 data-orientation={side() ? "vertical" : "horizontal"}
                 data-group-key={`group:${headerProps.id}`}
                 data-group-color={item().color}
-                class="group/group-row relative flex min-w-0 shrink-0 select-none items-center gap-1.5 rounded-[6px]"
+                class="group/group-row relative flex min-w-0 shrink-0 select-none items-center gap-1.5 rounded-[2px]"
                 classList={{ "w-full": side() }}
               >
                 <Menu.Context.Trigger
@@ -341,7 +341,7 @@ export function NavigationTabs(props: {
                   type="button"
                   aria-expanded={!collapsed(headerProps.id)}
                   onClick={() => toggle(headerProps.id)}
-                  class="flex h-full min-w-0 flex-1 items-center gap-1.5 rounded-[6px] text-start focus-visible:-outline-offset-2"
+                  class="flex h-full min-w-0 flex-1 items-center gap-1.5 rounded-[2px] text-start focus-visible:-outline-offset-2"
                 >
                   <Show
                     when={side()}

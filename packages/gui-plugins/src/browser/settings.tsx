@@ -676,7 +676,7 @@ function AddExtension(props: { sources: readonly ProfileSource[]; close: () => v
                     <div
                       role="group"
                       aria-label={ctx.t("settings.extensions.browser.list", { browser: choiceLabel(choice()) })}
-                      class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[8px] bg-v2-background-bg-layer-01 shadow-[inset_0_0_0_0.5px_var(--v2-border-border-muted)]"
+                      class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[2px] bg-v2-background-bg-layer-01 shadow-[inset_0_0_0_0.5px_var(--v2-border-border-muted)]"
                     >
                       <div class="flex h-9 shrink-0 items-center gap-1 border-b-[0.5px] border-v2-border-border-muted px-3 text-[13px] font-[440] leading-[var(--line-height-compact)] text-v2-text-text-muted">
                         <span>{ctx.t("settings.extensions.browser.from")}</span>

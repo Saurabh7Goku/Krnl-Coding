@@ -53,7 +53,7 @@ export const Editor = {
       <div style={{ height: "360px", display: "flex", "flex-direction": "column", "justify-content": "flex-end" }}>
         <div
           ref={setAnchor}
-          class="w-[240px] truncate rounded-[6px] bg-v2-background-bg-layer-01 px-2 py-1 text-[12px] leading-[var(--line-height-compact)] text-v2-text-text-base"
+          class="w-[240px] truncate rounded-[2px] bg-v2-background-bg-layer-01 px-2 py-1 text-[12px] leading-[var(--line-height-compact)] text-v2-text-text-base"
         >
           {args.text}
         </div>

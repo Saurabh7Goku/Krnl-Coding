@@ -205,9 +205,9 @@ export function NavigationLayoutDialog(props: { layout: RowLayout; onSave: (layo
                     when={block !== "tool" && block !== "user" ? block : undefined}
                     fallback={
                       block === "user" ? (
-                        <span class="h-7 w-2/5 self-end rounded-[8px] bg-v2-background-bg-layer-02" />
+                        <span class="h-7 w-2/5 self-end rounded-[2px] bg-v2-background-bg-layer-02" />
                       ) : (
-                        <span class="h-8 w-full rounded-[6px] border border-v2-border-border-muted" />
+                        <span class="h-8 w-full rounded-[2px] border border-v2-border-border-muted" />
                       )
                     }
                   >
@@ -337,7 +337,7 @@ function LaneView(props: ChipActions & { lane: Lane; layout: RowLayout; dragging
         role="list"
         aria-label={props.laneLabel(props.lane)}
         data-drop-target={droppable.isDropTarget() ? "" : undefined}
-        class="flex min-h-9 min-w-0 flex-1 flex-wrap items-center gap-1.5 rounded-[8px] border border-dashed border-v2-border-border-base p-1.5 data-[drop-target]:border-v2-background-bg-accent data-[drop-target]:bg-v2-overlay-simple-overlay-hover"
+        class="flex min-h-9 min-w-0 flex-1 flex-wrap items-center gap-1.5 rounded-[2px] border border-dashed border-v2-border-border-base p-1.5 data-[drop-target]:border-v2-background-bg-accent data-[drop-target]:bg-v2-overlay-simple-overlay-hover"
         classList={{ "border-solid bg-v2-background-bg-base": props.lane !== "hidden" }}
       >
         <For
@@ -407,7 +407,7 @@ function Chip(
       data-item={props.item}
       data-dragging={draggable.isDragSource() ? "" : undefined}
       data-drop-target={droppable.isDropTarget() ? "" : undefined}
-      class="relative flex h-6 shrink-0 touch-none items-center gap-1 rounded-[6px] border border-v2-border-border-base bg-v2-background-bg-raised ps-1 pe-0.5 text-[12px] leading-4 font-medium text-v2-text-text-base shadow-xs select-none data-[dragging]:z-20 data-[dragging]:shadow-md"
+      class="relative flex h-6 shrink-0 touch-none items-center gap-1 rounded-[2px] border border-v2-border-border-base bg-v2-background-bg-raised ps-1 pe-0.5 text-[12px] leading-4 font-medium text-v2-text-text-base shadow-xs select-none data-[dragging]:z-20 data-[dragging]:shadow-md"
     >
       <Show when={droppable.isDropTarget()}>
         <span

@@ -76,7 +76,7 @@ export function TerminalTab(props: {
             </span>
           </Tabs.Trigger>
           <Show when={rename.editing()}>
-            <div class="absolute inset-0 flex items-center bg-v2-background-bg-layer-01 z-10 pointer-events-auto rounded-[6px] shadow-[inset_0_0_0_0.5px_var(--v2-border-border-muted)] px-2">
+            <div class="absolute inset-0 flex items-center bg-v2-background-bg-layer-01 z-10 pointer-events-auto rounded-[2px] shadow-[inset_0_0_0_0.5px_var(--v2-border-border-muted)] px-2">
               <input
                 ref={rename.ref}
                 type="text"

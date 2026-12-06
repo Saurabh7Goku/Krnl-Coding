@@ -679,7 +679,7 @@ function Example(props: { case: Case; args: Args }) {
       </header>
       {/* Only the timeline area takes the direction; the page's headings stay put. */}
       <div
-        class="flex shrink-0 flex-col gap-1 rounded-[8px] px-4 py-4"
+        class="flex shrink-0 flex-col gap-1 rounded-[2px] px-4 py-4"
         style={{ width: `${props.args.width}px` }}
         data-lab-surface
         dir={props.args.direction}

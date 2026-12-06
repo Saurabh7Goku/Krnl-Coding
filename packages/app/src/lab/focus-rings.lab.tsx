@@ -116,7 +116,7 @@ const groups: Group[] = [
         source: "app/src/session/session-identity-header.tsx",
         note: "Was background only. Keyboard focus now uses the default ring; the background still indicates hover and an open menu.",
         render: () => (
-          <button type="button" class="h-7 rounded-[6px] px-1.5 text-13-regular">
+          <button type="button" class="h-7 rounded-[2px] px-1.5 text-13-regular">
             opencode
           </button>
         ),
@@ -127,7 +127,7 @@ const groups: Group[] = [
         note: "Was a clickable heading outside the tab order. The heading now contains a native button with the default ring.",
         render: () => (
           <h1 class="text-13-medium">
-            <button type="button" class="h-7 rounded-[6px] px-1">
+            <button type="button" class="h-7 rounded-[2px] px-1">
               Test message
             </button>
           </h1>
@@ -345,7 +345,7 @@ const groups: Group[] = [
         source: "app/src/shell/titlebar/titlebar.css",
         note: "The rounded tab wrapper rings when its link has keyboard focus.",
         render: () => (
-          <div data-slot="titlebar-tab-item" class="overflow-hidden rounded-[6px] bg-v2-background-bg-layer-02">
+          <div data-slot="titlebar-tab-item" class="overflow-hidden rounded-[2px] bg-v2-background-bg-layer-02">
             <a data-titlebar-tab-link href="#focus-rings" class="block px-2 py-1.5 text-13-medium">
               Test message
             </a>

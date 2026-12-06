@@ -1304,7 +1304,7 @@ export default function SessionBrowserPane(props: {
                     }
                     data-slot="browser-comment-editor"
                     data-prevent-autofocus
-                    class="absolute flex flex-col overflow-hidden rounded-[8px] shadow-[var(--v2-elevation-floating)]"
+                    class="absolute flex flex-col overflow-hidden rounded-[2px] shadow-[var(--v2-elevation-floating)]"
                     style={{
                       left: `${position().left}px`,
                       top: `${position().top}px`,
@@ -1385,7 +1385,7 @@ export default function SessionBrowserPane(props: {
               <div
                 data-slot="browser-comment-editor"
                 data-prevent-autofocus
-                class="absolute end-2 top-2 flex flex-col overflow-hidden rounded-[6px] shadow-[var(--v2-elevation-raised)]"
+                class="absolute end-2 top-2 flex flex-col overflow-hidden rounded-[2px] shadow-[var(--v2-elevation-raised)]"
                 style={{
                   width: "min(400px, calc(100% - 16px))",
                   "max-height": "calc(100% - 16px)",

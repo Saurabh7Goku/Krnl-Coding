@@ -1,3 +1,4 @@
+import { Brand } from "@opencode/util/brand"
 import type { DesktopNativeKey } from "@/runtime/i18n/desktop-native"
 
 export type DesktopMenuPlatform = "macos" | "windows"
@@ -272,7 +273,7 @@ export const DESKTOP_MENU: DesktopMenu[] = [
     id: "help",
     labelKey: "desktop.menu.help",
     items: [
-      { type: "item", labelKey: "desktop.menu.documentation", href: "https://opencode.ai/docs" },
+      { type: "item", labelKey: "desktop.menu.documentation", href: Brand.urls.docs },
       { type: "item", labelKey: "desktop.menu.supportForum", href: "https://discord.com/invite/opencode" },
       { type: "item", labelKey: "desktop.menu.exportLogs", command: "logs.export" },
       { type: "separator" },

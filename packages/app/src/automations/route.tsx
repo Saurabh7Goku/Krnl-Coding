@@ -48,7 +48,7 @@ export function AutomationsScreen() {
   return (
     <div
       data-slot="automations-panel"
-      class="automations-screen mx-[var(--shell-inline-inset,8px)] mb-[var(--shell-bottom-inset,8px)] mt-[var(--shell-top-inset,8px)] flex min-h-0 flex-1 flex-col self-stretch overflow-hidden rounded-[10px] bg-v2-background-bg-base shadow-[var(--v2-elevation-raised)]"
+      class="automations-screen mx-[var(--shell-inline-inset,8px)] mb-[var(--shell-bottom-inset,8px)] mt-[var(--shell-top-inset,8px)] flex min-h-0 flex-1 flex-col self-stretch overflow-hidden rounded-[2px] bg-v2-background-bg-base shadow-[var(--v2-elevation-raised)]"
     >
       <Show
         when={controller.entries().length > 0}
@@ -170,7 +170,7 @@ export function AutomationsScreen() {
                               type="button"
                               aria-expanded={open()}
                               onClick={controller.toggleDone}
-                              class="flex h-6 w-full items-center gap-1.5 rounded-[6px] px-1.5 text-start text-[12px] leading-4 font-medium tracking-[-0.04px] text-v2-text-text-muted hover:text-v2-text-text-base"
+                              class="flex h-6 w-full items-center gap-1.5 rounded-[2px] px-1.5 text-start text-[12px] leading-4 font-medium tracking-[-0.04px] text-v2-text-text-muted hover:text-v2-text-text-base"
                             >
                               <span>{language.t("automations.status.done")}</span>
                               <Icon

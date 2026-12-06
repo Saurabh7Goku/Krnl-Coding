@@ -7,6 +7,11 @@ export const Brand = Object.freeze({
   slug: "krnl",
   scheme: "krnl",
   sidecar: "krnl-server",
+  urls: Object.freeze({
+    repo: "https://github.com/Saurabh7Goku/Krnl-Coding",
+    issues: "https://github.com/Saurabh7Goku/Krnl-Coding/issues",
+    docs: "https://github.com/Saurabh7Goku/Krnl-Coding#readme",
+  }),
   appId: Object.freeze({
     prod: "dev.krnl.app",
     beta: "dev.krnl.app.beta",

@@ -28,7 +28,7 @@ function Cell(props: { dim?: boolean; inline?: boolean; label: string; tip: stri
         "flex min-w-0 items-center": true,
         "min-h-[20px] w-fit justify-start px-1.5 py-0.5 text-left": !!props.inline,
         "justify-center text-center": !props.inline,
-        "min-h-[42px] w-full flex-col rounded-[8px] px-0.5 py-1": !props.inline,
+        "min-h-[42px] w-full flex-col rounded-[2px] px-0.5 py-1": !props.inline,
       }}
     >
       <div
@@ -84,7 +84,7 @@ function ToggleCell(props: {
       classList={{
         "flex min-w-0 items-center font-mono uppercase hover:bg-surface-raised-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-v2-border-border-focus": true,
         "min-h-[20px] w-fit justify-start rounded px-1.5 py-0.5 text-left": !!props.inline,
-        "min-h-[42px] w-full flex-col justify-center rounded-[8px] px-0.5 py-1 text-center": !props.inline,
+        "min-h-[42px] w-full flex-col justify-center rounded-[2px] px-0.5 py-1 text-center": !props.inline,
         "bg-surface-raised-base text-text-strong": props.active,
       }}
       onClick={props.onClick}
@@ -122,7 +122,7 @@ function CopyCell(props: { inline?: boolean; label: string; onClick?: () => void
       classList={{
         "flex min-w-0 items-center font-mono enabled:hover:bg-surface-raised-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-v2-border-border-focus": true,
         "min-h-[20px] w-fit justify-start rounded px-1.5 py-0.5 text-left": !!props.inline,
-        "min-h-[42px] w-full flex-col justify-center rounded-[8px] px-0.5 py-1 text-center": !props.inline,
+        "min-h-[42px] w-full flex-col justify-center rounded-[2px] px-0.5 py-1 text-center": !props.inline,
       }}
       onClick={() => props.onClick?.()}
     >

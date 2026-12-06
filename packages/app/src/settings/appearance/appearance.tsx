@@ -1,3 +1,4 @@
+import { Brand } from "@opencode/util/brand"
 import { Component, Show } from "solid-js"
 import { Select } from "@opencode/ui/select"
 import { TextInput } from "@opencode/ui/text-input"
@@ -114,7 +115,7 @@ export const SettingsAppearance: Component = () => {
               description={
                 <>
                   {language.t("settings.general.row.theme.description")}{" "}
-                  <ExternalLink class="settings-link" href="https://opencode.ai/docs/themes">
+                  <ExternalLink class="settings-link" href={Brand.urls.docs}>
                     {language.t("common.learnMore")}
                   </ExternalLink>
                 </>

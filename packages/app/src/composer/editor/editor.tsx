@@ -939,12 +939,12 @@ function ComposerAttachments(props: {
                           <img
                             src={value()}
                             alt={attachment.filename}
-                            class="w-[78px] h-[52px] rounded-[6px] object-cover"
+                            class="w-[78px] h-[52px] rounded-[2px] object-cover"
                             onClick={(event) => props.onAttachmentClick?.(attachment, event.currentTarget)}
                           />
                         )}
                       </Show>
-                      <div class="absolute inset-0 rounded-[6px] shadow-[inset_0_0_0_0.5px_var(--v2-border-border-base)] pointer-events-none" />
+                      <div class="absolute inset-0 rounded-[2px] shadow-[inset_0_0_0_0.5px_var(--v2-border-border-base)] pointer-events-none" />
                     </Show>
                   </Tooltip>
                   <button

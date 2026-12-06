@@ -54,7 +54,7 @@ function SessionCardLab(props: {
 
   return (
     <div class="flex flex-col gap-3" style={{ width: `${props.width}px` }}>
-      <div class="rounded-[6px] bg-v2-background-bg-deep p-1">
+      <div class="rounded-[2px] bg-v2-background-bg-deep p-1">
         <Show
           when={!state.removed}
           fallback={<span class="text-[13px] leading-4 text-v2-text-text-muted">Session deleted</span>}

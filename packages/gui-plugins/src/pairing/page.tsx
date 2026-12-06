@@ -470,7 +470,7 @@ function DialogPairing(props: {
 
   // The QR code's frame, which also holds the setup progress and its failure, so the dialog keeps its size.
   // It spans the dialog's content width, inset as the header is, and shrinks only to fit a short window.
-  const frame = "mx-auto aspect-square w-full max-w-[calc(100dvh-360px)] shrink-0 rounded-[6px]"
+  const frame = "mx-auto aspect-square w-full max-w-[calc(100dvh-360px)] shrink-0 rounded-[2px]"
 
   return (
     <Dialog fit>
