@@ -1,0 +1,196 @@
+<style>
+  .kwrap { display:flex; flex-direction:column; gap:28px; margin-top:12px; }
+  .kopt { border-radius:12px; padding:14px; cursor:pointer; border:2px solid transparent; transition:border-color .15s; background:rgba(127,127,127,.06); }
+  .kopt.selected { border-color:#4c8dff; }
+  .kopt h3 { margin:0 0 4px; }
+  .kopt p.kdesc { margin:0 0 12px; opacity:.75; font-size:14px; }
+
+  .kwin { --bg:#000; --panel:#111; --line:#222; --text:#eee; --muted:#888; --accent:#fff; --accent-ink:#000; --radius:6px; --ui:"Segoe UI",system-ui,sans-serif; --mono:"Cascadia Code","JetBrains Mono",Consolas,monospace;
+    --kw:#c792ea; --fn:#82aaff; --str:#c3e88d; --num:#f78c6c; --cm:#666;
+    background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:calc(var(--radius) + 4px); overflow:hidden; font-family:var(--ui); font-size:12.5px; line-height:1.45; box-shadow:0 10px 30px rgba(0,0,0,.25); }
+  .ktitle { display:flex; align-items:center; gap:12px; height:36px; padding:0 12px; border-bottom:1px solid var(--line); background:var(--panel); }
+  .kdots { display:flex; gap:6px; } .kdots i { width:10px; height:10px; border-radius:50%; background:var(--line); display:block; }
+  .kmark { font-weight:700; letter-spacing:.02em; font-size:14px; }
+  .kproj { color:var(--muted); }
+  .kcmd { margin-left:auto; color:var(--muted); border:1px solid var(--line); border-radius:var(--radius); padding:2px 10px; font-size:11.5px; min-width:220px; }
+  .kbody { display:grid; grid-template-columns:180px 1fr 1.15fr; height:330px; }
+  .kside { border-right:1px solid var(--line); padding:10px 8px; background:var(--panel); overflow:hidden; }
+  .klabel { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:6px 6px 6px; }
+  .kitem { padding:5px 8px; border-radius:var(--radius); color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .kitem.on { background:var(--line); color:var(--text); }
+  .kfile { font-family:var(--mono); font-size:11.5px; padding:3px 8px; color:var(--muted); }
+  .kfile.on { color:var(--accent); }
+  .kchat { padding:14px; display:flex; flex-direction:column; gap:10px; border-right:1px solid var(--line); overflow:hidden; }
+  .kuser { align-self:flex-end; background:var(--line); padding:7px 11px; border-radius:var(--radius); max-width:85%; }
+  .ktool { border:1px solid var(--line); border-radius:var(--radius); font-family:var(--mono); font-size:11px; overflow:hidden; }
+  .ktool .h { display:flex; justify-content:space-between; padding:5px 9px; background:var(--panel); }
+  .ktool .h b { color:var(--accent); font-weight:600; }
+  .ktool .b { padding:6px 9px; color:var(--muted); }
+  .kans { color:var(--text); }
+  .kans code { font-family:var(--mono); font-size:11.5px; color:var(--accent); }
+  .kinput { margin-top:auto; border:1px solid var(--line); border-radius:var(--radius); padding:8px 10px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; }
+  .kbtn { background:var(--accent); color:var(--accent-ink); border-radius:var(--radius); padding:3px 10px; font-weight:600; font-size:11px; }
+  .kedit { display:flex; flex-direction:column; overflow:hidden; position:relative; }
+  .ktabs { display:flex; border-bottom:1px solid var(--line); background:var(--panel); }
+  .ktab { padding:7px 12px; font-family:var(--mono); font-size:11px; color:var(--muted); border-right:1px solid var(--line); }
+  .ktab.on { color:var(--text); background:var(--bg); box-shadow:inset 0 -2px 0 var(--accent); }
+  pre.kcode { margin:0; padding:10px 0; font-family:var(--mono); font-size:11.5px; line-height:1.65; background:transparent; color:var(--text); border:0; }
+  .ln { display:inline-block; width:34px; text-align:right; padding-right:12px; color:var(--cm); user-select:none; }
+  .kw{color:var(--kw)} .fn{color:var(--fn)} .st{color:var(--str)} .nu{color:var(--num)} .cm{color:var(--cm);font-style:italic}
+  .hl { background:color-mix(in srgb, var(--accent) 10%, transparent); display:block; }
+  .kpop { position:absolute; left:120px; top:178px; width:230px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); font-family:var(--mono); font-size:11px; box-shadow:0 8px 20px rgba(0,0,0,.35); }
+  .kpop div { padding:4px 9px; display:flex; justify-content:space-between; color:var(--muted); }
+  .kpop div.on { background:var(--line); color:var(--text); }
+  .kpop small { opacity:.7; }
+  .kstatus { display:flex; gap:16px; align-items:center; height:26px; padding:0 12px; border-top:1px solid var(--line); background:var(--panel); color:var(--muted); font-size:11px; }
+  .kstatus .ok { color:var(--accent); }
+  .kstatus .r { margin-left:auto; }
+
+  /* A — Kernel: monochrome graphite + acid lime, sharp, mono-forward */
+  .tA { --bg:#0b0c0d; --panel:#111314; --line:#23272a; --text:#e6e8e6; --muted:#7d8580; --accent:#c6f432; --accent-ink:#0b0c0d; --radius:2px;
+        --ui:"Cascadia Code","JetBrains Mono",Consolas,monospace; --kw:#c6f432; --fn:#e6e8e6; --str:#9fb4a6; --num:#c6f432; --cm:#4f5652; }
+  .tA .kmark::before { content:"▍"; color:#c6f432; }
+  /* B — Ember: warm near-black + amber, soft radius, sans UI */
+  .tB { --bg:#141110; --panel:#1b1716; --line:#2d2624; --text:#f1e9e4; --muted:#9a8c84; --accent:#ff9a3c; --accent-ink:#1b1110; --radius:9px;
+        --kw:#ff9a3c; --fn:#f3c98b; --str:#b8d48a; --num:#ff7a6b; --cm:#6b5e57; }
+  .tB .kmark { color:#ff9a3c; }
+  /* C — Paper: light, ink black, cobalt accent, editorial */
+  .tC { --bg:#fbfaf7; --panel:#f3f1ec; --line:#e2ded5; --text:#1b1b1a; --muted:#77736b; --accent:#2b4eff; --accent-ink:#fff; --radius:6px;
+        --kw:#2b4eff; --fn:#1b1b1a; --str:#1f7a4d; --num:#b4471f; --cm:#a29d93; box-shadow:0 10px 30px rgba(0,0,0,.08); }
+  .tC .kmark { font-family:Georgia,"Times New Roman",serif; font-size:16px; font-weight:700; }
+  .tC .kpop { box-shadow:0 8px 20px rgba(0,0,0,.12); }
+</style>
+
+<h2>Which direction feels like Krnl?</h2>
+<p class="subtitle">The same screen in three looks: agent chat in the middle, the code graph answering a question, the editor with language autocomplete on the right, and your AWS sign-in in the status bar. Click one, or tell me what to mix.</p>
+
+<div class="kwrap">
+
+<!-- Template repeated per theme -->
+<div class="kopt" data-choice="kernel" onclick="toggleSelect(this)">
+  <h3>A · Kernel</h3>
+  <p class="kdesc">Graphite black, one acid-lime accent, sharp corners, monospace everywhere. Feels like a systems tool. Dense and fast.</p>
+  <div class="kwin tA">
+    <div class="ktitle"><div class="kdots"><i></i><i></i><i></i></div><span class="kmark">krnl</span><span class="kproj">payments-api / main</span><span class="kcmd">Search or run a command…  Ctrl K</span></div>
+    <div class="kbody">
+      <aside class="kside">
+        <div class="klabel">Sessions</div>
+        <div class="kitem on">Why do refunds retry twice?</div>
+        <div class="kitem">Add webhook tests</div>
+        <div class="kitem">Bump stripe SDK</div>
+        <div class="klabel" style="margin-top:14px">Files</div>
+        <div class="kfile">▾ src/</div>
+        <div class="kfile">&nbsp;&nbsp;▾ refunds/</div>
+        <div class="kfile on">&nbsp;&nbsp;&nbsp;&nbsp;retry.ts</div>
+        <div class="kfile">&nbsp;&nbsp;&nbsp;&nbsp;queue.ts</div>
+        <div class="kfile">&nbsp;&nbsp;▸ webhooks/</div>
+      </aside>
+      <main class="kchat">
+        <div class="kuser">Why do refunds retry twice?</div>
+        <div class="ktool"><div class="h"><b>graph.callers</b><span>retryRefund · 2 callers · 290 tok</span></div><div class="b">queue.ts:41 processFailed()<br>webhooks/stripe.ts:88 onRefundFailed()</div></div>
+        <div class="kans">Both the queue and the Stripe webhook call <code>retryRefund</code> for the same failure. I'll guard it with the idempotency key.</div>
+        <div class="kinput"><span>Ask Krnl…</span><span class="kbtn">Send</span></div>
+      </main>
+      <section class="kedit">
+        <div class="ktabs"><div class="ktab on">retry.ts</div><div class="ktab">queue.ts</div></div>
+<pre class="kcode"><span class="ln">12</span><span class="kw">export async function</span> <span class="fn">retryRefund</span>(id: <span class="fn">string</span>) {
+<span class="ln">13</span>  <span class="kw">const</span> refund = <span class="kw">await</span> db.refunds.<span class="fn">get</span>(id)
+<span class="ln">14</span>  <span class="cm">// skip if already retried</span>
+<span class="hl"><span class="ln">15</span>  <span class="kw">if</span> (refund.idem</span><span class="ln">16</span>  <span class="kw">await</span> stripe.refunds.<span class="fn">create</span>({
+<span class="ln">17</span>    amount: refund.amount,
+<span class="ln">18</span>    reason: <span class="st">"requested_by_customer"</span>,
+<span class="ln">19</span>    max: <span class="nu">3</span>,
+<span class="ln">20</span>  })
+<span class="ln">21</span>}</pre>
+        <div class="kpop"><div class="on">idempotencyKey <small>string</small></div><div>idempotentAt <small>Date</small></div><div>id <small>string</small></div></div>
+      </section>
+    </div>
+    <div class="kstatus"><span class="ok">● AWS SSO</span><span>dev-admin · us-east-1</span><span>Claude · Bedrock</span><span class="r">graph 4,812 symbols · fresh</span></div>
+  </div>
+</div>
+
+<div class="kopt" data-choice="ember" onclick="toggleSelect(this)">
+  <h3>B · Ember</h3>
+  <p class="kdesc">Warm near-black, amber accent, soft rounded corners, clean sans-serif UI with monospace only for code. Calm and premium.</p>
+  <div class="kwin tB">
+    <div class="ktitle"><div class="kdots"><i></i><i></i><i></i></div><span class="kmark">krnl</span><span class="kproj">payments-api / main</span><span class="kcmd">Search or run a command…  Ctrl K</span></div>
+    <div class="kbody">
+      <aside class="kside">
+        <div class="klabel">Sessions</div>
+        <div class="kitem on">Why do refunds retry twice?</div>
+        <div class="kitem">Add webhook tests</div>
+        <div class="kitem">Bump stripe SDK</div>
+        <div class="klabel" style="margin-top:14px">Files</div>
+        <div class="kfile">▾ src/</div>
+        <div class="kfile">&nbsp;&nbsp;▾ refunds/</div>
+        <div class="kfile on">&nbsp;&nbsp;&nbsp;&nbsp;retry.ts</div>
+        <div class="kfile">&nbsp;&nbsp;&nbsp;&nbsp;queue.ts</div>
+        <div class="kfile">&nbsp;&nbsp;▸ webhooks/</div>
+      </aside>
+      <main class="kchat">
+        <div class="kuser">Why do refunds retry twice?</div>
+        <div class="ktool"><div class="h"><b>graph.callers</b><span>retryRefund · 2 callers · 290 tok</span></div><div class="b">queue.ts:41 processFailed()<br>webhooks/stripe.ts:88 onRefundFailed()</div></div>
+        <div class="kans">Both the queue and the Stripe webhook call <code>retryRefund</code> for the same failure. I'll guard it with the idempotency key.</div>
+        <div class="kinput"><span>Ask Krnl…</span><span class="kbtn">Send</span></div>
+      </main>
+      <section class="kedit">
+        <div class="ktabs"><div class="ktab on">retry.ts</div><div class="ktab">queue.ts</div></div>
+<pre class="kcode"><span class="ln">12</span><span class="kw">export async function</span> <span class="fn">retryRefund</span>(id: <span class="fn">string</span>) {
+<span class="ln">13</span>  <span class="kw">const</span> refund = <span class="kw">await</span> db.refunds.<span class="fn">get</span>(id)
+<span class="ln">14</span>  <span class="cm">// skip if already retried</span>
+<span class="hl"><span class="ln">15</span>  <span class="kw">if</span> (refund.idem</span><span class="ln">16</span>  <span class="kw">await</span> stripe.refunds.<span class="fn">create</span>({
+<span class="ln">17</span>    amount: refund.amount,
+<span class="ln">18</span>    reason: <span class="st">"requested_by_customer"</span>,
+<span class="ln">19</span>    max: <span class="nu">3</span>,
+<span class="ln">20</span>  })
+<span class="ln">21</span>}</pre>
+        <div class="kpop"><div class="on">idempotencyKey <small>string</small></div><div>idempotentAt <small>Date</small></div><div>id <small>string</small></div></div>
+      </section>
+    </div>
+    <div class="kstatus"><span class="ok">● AWS SSO</span><span>dev-admin · us-east-1</span><span>Claude · Bedrock</span><span class="r">graph 4,812 symbols · fresh</span></div>
+  </div>
+</div>
+
+<div class="kopt" data-choice="paper" onclick="toggleSelect(this)">
+  <h3>C · Paper</h3>
+  <p class="kdesc">Light off-white, ink-black text, one cobalt accent, serif wordmark. Editorial and bright, built for daylight. (A dark mode would follow the same rules.)</p>
+  <div class="kwin tC">
+    <div class="ktitle"><div class="kdots"><i></i><i></i><i></i></div><span class="kmark">krnl</span><span class="kproj">payments-api / main</span><span class="kcmd">Search or run a command…  Ctrl K</span></div>
+    <div class="kbody">
+      <aside class="kside">
+        <div class="klabel">Sessions</div>
+        <div class="kitem on">Why do refunds retry twice?</div>
+        <div class="kitem">Add webhook tests</div>
+        <div class="kitem">Bump stripe SDK</div>
+        <div class="klabel" style="margin-top:14px">Files</div>
+        <div class="kfile">▾ src/</div>
+        <div class="kfile">&nbsp;&nbsp;▾ refunds/</div>
+        <div class="kfile on">&nbsp;&nbsp;&nbsp;&nbsp;retry.ts</div>
+        <div class="kfile">&nbsp;&nbsp;&nbsp;&nbsp;queue.ts</div>
+        <div class="kfile">&nbsp;&nbsp;▸ webhooks/</div>
+      </aside>
+      <main class="kchat">
+        <div class="kuser">Why do refunds retry twice?</div>
+        <div class="ktool"><div class="h"><b>graph.callers</b><span>retryRefund · 2 callers · 290 tok</span></div><div class="b">queue.ts:41 processFailed()<br>webhooks/stripe.ts:88 onRefundFailed()</div></div>
+        <div class="kans">Both the queue and the Stripe webhook call <code>retryRefund</code> for the same failure. I'll guard it with the idempotency key.</div>
+        <div class="kinput"><span>Ask Krnl…</span><span class="kbtn">Send</span></div>
+      </main>
+      <section class="kedit">
+        <div class="ktabs"><div class="ktab on">retry.ts</div><div class="ktab">queue.ts</div></div>
+<pre class="kcode"><span class="ln">12</span><span class="kw">export async function</span> <span class="fn">retryRefund</span>(id: <span class="fn">string</span>) {
+<span class="ln">13</span>  <span class="kw">const</span> refund = <span class="kw">await</span> db.refunds.<span class="fn">get</span>(id)
+<span class="ln">14</span>  <span class="cm">// skip if already retried</span>
+<span class="hl"><span class="ln">15</span>  <span class="kw">if</span> (refund.idem</span><span class="ln">16</span>  <span class="kw">await</span> stripe.refunds.<span class="fn">create</span>({
+<span class="ln">17</span>    amount: refund.amount,
+<span class="ln">18</span>    reason: <span class="st">"requested_by_customer"</span>,
+<span class="ln">19</span>    max: <span class="nu">3</span>,
+<span class="ln">20</span>  })
+<span class="ln">21</span>}</pre>
+        <div class="kpop"><div class="on">idempotencyKey <small>string</small></div><div>idempotentAt <small>Date</small></div><div>id <small>string</small></div></div>
+      </section>
+    </div>
+    <div class="kstatus"><span class="ok">● AWS SSO</span><span>dev-admin · us-east-1</span><span>Claude · Bedrock</span><span class="r">graph 4,812 symbols · fresh</span></div>
+  </div>
+</div>
+
+</div>
