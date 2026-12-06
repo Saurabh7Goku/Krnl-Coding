@@ -5,37 +5,37 @@ test.each([
   {
     channel: "dev",
     packaged: true,
-    appName: "OpenCode Dev",
-    appID: "ai.opencode.desktop.dev",
-    appUserModelID: "ai.opencode.desktop.dev",
+    appName: "Krnl Dev",
+    appID: "dev.krnl.app.dev",
+    appUserModelID: "dev.krnl.app.dev",
   },
   {
     channel: "beta",
     packaged: true,
-    appName: "OpenCode Beta",
-    appID: "ai.opencode.desktop.beta",
-    appUserModelID: "ai.opencode.desktop.beta",
+    appName: "Krnl Beta",
+    appID: "dev.krnl.app.beta",
+    appUserModelID: "dev.krnl.app.beta",
   },
   {
     channel: "prod",
     packaged: true,
-    appName: "OpenCode",
-    appID: "ai.opencode.desktop",
-    appUserModelID: "ai.opencode.desktop",
+    appName: "Krnl",
+    appID: "dev.krnl.app",
+    appUserModelID: "dev.krnl.app",
   },
   {
     channel: "local",
     packaged: false,
-    appName: "OpenCode Dev",
-    appID: "ai.opencode.desktop.dev",
-    appUserModelID: "ai.opencode.desktop.local",
+    appName: "Krnl Dev",
+    appID: "dev.krnl.app.dev",
+    appUserModelID: "dev.krnl.app.local",
   },
   {
     channel: "dev",
     packaged: false,
-    appName: "OpenCode Dev",
-    appID: "ai.opencode.desktop.dev",
-    appUserModelID: "ai.opencode.desktop.local",
+    appName: "Krnl Dev",
+    appID: "dev.krnl.app.dev",
+    appUserModelID: "dev.krnl.app.local",
   },
 ] as const)(
   "identity for $channel (packaged=$packaged) isolates unpackaged AUMID from installed channels",
@@ -51,17 +51,17 @@ const devElectron = "D:\\repo\\node_modules\\electron\\dist\\electron.exe"
 test.each([
   {
     name: "unpackaged Electron.lnk claiming the installed dev AUMID",
-    shortcut: { appUserModelId: "ai.opencode.desktop.dev", target: devElectron },
+    shortcut: { appUserModelId: "dev.krnl.app.dev", target: devElectron },
     expected: true,
   },
   {
     name: "case-insensitive AUMID match",
-    shortcut: { appUserModelId: "AI.OpenCode.Desktop.Dev", target: devElectron },
+    shortcut: { appUserModelId: "Dev.Krnl.App.Dev", target: devElectron },
     expected: true,
   },
   {
     name: "unpackaged Electron.lnk with the isolated local AUMID",
-    shortcut: { appUserModelId: "ai.opencode.desktop.local", target: devElectron },
+    shortcut: { appUserModelId: "dev.krnl.app.local", target: devElectron },
     expected: false,
   },
   {
@@ -76,9 +76,9 @@ test.each([
   },
   {
     name: "shortcut targeting the installed executable itself",
-    shortcut: { appUserModelId: "ai.opencode.desktop.dev", target: installedExe.toLowerCase() },
+    shortcut: { appUserModelId: "dev.krnl.app.dev", target: installedExe.toLowerCase() },
     expected: false,
   },
 ])("isCollidingDevShortcut returns $expected for $name", ({ shortcut, expected }) => {
-  expect(isCollidingDevShortcut(shortcut, "ai.opencode.desktop.dev", installedExe)).toBe(expected)
+  expect(isCollidingDevShortcut(shortcut, "dev.krnl.app.dev", installedExe)).toBe(expected)
 })

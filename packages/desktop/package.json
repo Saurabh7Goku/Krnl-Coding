@@ -4,10 +4,9 @@
   "version": "2.4.5",
   "type": "module",
   "license": "MIT",
-  "homepage": "https://opencode.ai",
+  "homepage": "https://github.com/Saurabh7Goku/Krnl-Coding",
   "author": {
-    "name": "OpenCode",
-    "email": "hello@opencode.ai"
+    "name": "Krnl"
   },
   "scripts": {
     "typecheck": "bun check --no-script -b",
@@ -17,7 +16,8 @@
     "migration": "bun run script/migration.ts",
     "build": "bun run script/build.ts",
     "pack": "bun run script/pack.ts",
-    "preview": "electron-vite preview"
+    "preview": "electron-vite preview",
+    "icons": "bun run script/krnl-icons.ts"
   },
   "main": "./out/main/index.js",
   "dependencies": {
@@ -34,11 +34,12 @@
     "@hona/strobe": "catalog:",
     "@lydell/node-pty": "catalog:",
     "@opencode/app": "workspace:*",
+    "@opencode/client": "workspace:*",
     "@opencode/gui-plugins": "workspace:*",
     "@opencode/plugin": "workspace:*",
-    "@opencode/client": "workspace:*",
     "@opencode/schema": "workspace:*",
     "@opencode/ui": "workspace:*",
+    "@opencode/util": "workspace:*",
     "@sentry/solid": "catalog:",
     "@solidjs/router": "catalog:",
     "@types/bun": "catalog:",
@@ -52,6 +53,8 @@
     "electron-builder": "26.15.7",
     "electron-vite": "6.0.0-beta.1",
     "magic-string": "0.30.21",
+    "png-to-ico": "3.0.2",
+    "sharp": "0.35.6",
     "solid-js": "catalog:",
     "typescript": "catalog:",
     "vite": "8.2.4"

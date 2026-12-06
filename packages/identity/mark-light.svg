@@ -1,5 +1,5 @@
-<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="512" height="512" fill="#FDFCFC"/>
-<path d="M320 224V352H192V224H320Z" fill="#E6E5E6"/>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M384 416H128V96H384V416ZM320 160H192V352H320V160Z" fill="#17181C"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect width="1024" height="1024" rx="96" fill="#0b0c0d"/>
+  <rect x="225" y="225" width="82" height="574" fill="#c6f432"/>
+  <path d="M389 225H471V520L716 225H812L594 486L820 799H720L540 548L471 630V799H389V225Z" fill="#e6e8e6"/>
 </svg>

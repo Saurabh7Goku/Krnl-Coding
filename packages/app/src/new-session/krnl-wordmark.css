@@ -1,0 +1,18 @@
+[data-component="krnl-wordmark"] {
+  align-items: center;
+  gap: 0.18em;
+  font-family: var(--font-family-mono);
+  font-size: clamp(56px, 9vw, 112px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--text-strong, currentColor);
+  user-select: none;
+}
+
+[data-slot="krnl-wordmark-mark"] {
+  display: inline-block;
+  width: 0.16em;
+  height: 0.78em;
+  background: var(--krnl-accent, #c6f432);
+}

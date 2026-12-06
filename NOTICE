@@ -6,4 +6,7 @@ Copyright (c) 2025 opencode, licensed under the MIT License (see LICENSE).
 
 Third-party components added by Krnl
 ------------------------------------
-(none yet)
+- JetBrains Mono (@fontsource-variable/jetbrains-mono), Copyright 2020 The JetBrains Mono Project
+  Authors, SIL Open Font License 1.1. Interface font.
+- sharp (https://github.com/lovell/sharp), Apache License 2.0. Build-time icon rendering only.
+- png-to-ico (https://github.com/steambap/png-to-ico), MIT License. Build-time icon packing only.
