@@ -10,6 +10,8 @@ import { useServerSDK } from "@/runtime/server/client"
 import { formatServerError } from "@/runtime/server/errors"
 import { showToast } from "@/shell/notifications/toast"
 import { toaster } from "@opencode/ui/toast"
+import { statusBar } from "@/shell/status-bar/model"
+import { createEffect, onCleanup } from "solid-js"
 import { createConfigReloadState, transitionConfigReload, type ConfigReloadEvent } from "@/composer/reload-machine"
 
 const withCategory = (category: string) => {
@@ -87,6 +89,23 @@ export const useComposerCommands = (input: { model?: ModelSelection } = {}) => {
     void dialog.show(() => <DialogSelectModel model={model} />)
   }
 
+  // The status bar names the model this composer sends to; clicking it opens the picker.
+  createEffect(() => {
+    const current = model.current()
+
+    if (!current) return statusBar.remove("model")
+    const variant = model.variant.current({ providerID: current.provider.id, modelID: current.id })
+    statusBar.set({
+      id: "model",
+      align: "right",
+      order: 20,
+      text: variant ? `${current.name} · ${variant}` : current.name,
+      title: `${current.provider.name} · Ctrl+M to change`,
+      onClick: chooseModel,
+    })
+  })
+  onCleanup(() => statusBar.remove("model"))
+
   const viewUsage = async () => {
     const { DialogUsage } = await import("@/usage/dialog")
     const current = model.current()
@@ -111,7 +130,7 @@ export const useComposerCommands = (input: { model?: ModelSelection } = {}) => {
       id: "model.choose",
       title: language.t("command.model.choose"),
       description: language.t("command.model.choose.description"),
-      keybind: "mod+'",
+      keybind: "mod+m,mod+'",
       slash: "model",
       onSelect: chooseModel,
     }),

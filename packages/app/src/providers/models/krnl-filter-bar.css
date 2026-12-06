@@ -1,0 +1,85 @@
+[data-component="krnl-filter-bar"] {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border-weak-base, #23272a);
+  font-family: var(--font-family-mono, "JetBrains Mono", monospace);
+  font-size: 11px;
+  flex-wrap: wrap;
+}
+
+[data-component="krnl-filter-bar"] button {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 2px;
+  border: 1px solid var(--border-weak-base, #23272a);
+  background: transparent;
+  color: var(--text-weak, #7d8580);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+[data-component="krnl-filter-bar"] button:hover {
+  color: var(--text-base, #e6e8e6);
+  border-color: var(--border-base, #33383b);
+}
+
+[data-component="krnl-filter-bar"] [data-slot="krnl-chip"][aria-pressed="true"] {
+  color: #0b0c0d;
+  background: var(--krnl-accent, #c6f432);
+  border-color: var(--krnl-accent, #c6f432);
+}
+
+[data-component="krnl-filter-bar"] [data-slot="krnl-chip-clear"] {
+  border-color: transparent;
+}
+
+[data-slot="krnl-filter-spacer"] {
+  flex: 1;
+}
+
+[data-slot="krnl-filter-count"] {
+  color: var(--text-weak, #7d8580);
+  font-variant-numeric: tabular-nums;
+  padding-inline: 4px;
+}
+
+[data-slot="krnl-model-meta"] {
+  display: inline-flex;
+  gap: 8px;
+  margin-inline-start: auto;
+  padding-inline: 8px;
+  flex-shrink: 0;
+  font-family: var(--font-family-mono, "JetBrains Mono", monospace);
+  font-size: 11px;
+  color: var(--text-weak, #7d8580);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-slot="krnl-model-meta"] [data-slot="krnl-think"] {
+  color: var(--krnl-accent, #c6f432);
+}
+
+[data-slot="krnl-empty"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+[data-slot="krnl-empty-action"] {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 2px;
+  border: 1px solid var(--krnl-accent, #c6f432);
+  background: transparent;
+  color: var(--krnl-accent, #c6f432);
+  font: inherit;
+  cursor: pointer;
+}
+
+[data-slot="krnl-empty-action"]:hover {
+  background: var(--krnl-accent, #c6f432);
+  color: #0b0c0d;
+}

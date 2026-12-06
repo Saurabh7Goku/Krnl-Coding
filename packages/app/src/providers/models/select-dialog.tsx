@@ -70,6 +70,8 @@ import { providerAccounts } from "@/settings/providers/accounts"
 import { useProviderAccountActions } from "@/settings/providers/account-actions"
 import { accountSection, pickerSections, signInAccounts, splitFreeModels, type PickerSection } from "./picker-sections"
 import { WorkspaceHeader } from "./picker-header"
+import { activeFilterCount, filterModels, formatContext, formatPrice, sortModels } from "./krnl-filter"
+import { clearModelFilters, handleFilterKey, KrnlFilterBar, modelPickerState } from "./krnl-filter-bar"
 import "@/settings/settings.css"
 import "@/shell/commands/dialog.css"
 import "./select-dialog.css"
@@ -467,6 +469,39 @@ function ModelDrawer(props: {
   )
 }
 
+/** What the picker says when no row is left: no models at all, or none that pass the filters. */
+function KrnlEmpty(props: {
+  total: number
+  searched: boolean
+  filtered: boolean
+  fallback: string
+  onConnect: () => void
+  onClear: () => void
+}) {
+  return (
+    <Show
+      when={props.total > 0}
+      fallback={
+        <div data-slot="krnl-empty">
+          <span>No models yet. Sign in to AWS for Bedrock, or add a provider.</span>
+          <button type="button" data-slot="krnl-empty-action" onClick={() => props.onConnect()}>
+            Connect a provider
+          </button>
+        </div>
+      }
+    >
+      <Show when={props.filtered} fallback={<span>{props.fallback}</span>}>
+        <div data-slot="krnl-empty">
+          <span>{props.searched ? "No model matches this search and these filters." : "No model passes these filters."}</span>
+          <button type="button" data-slot="krnl-empty-action" onClick={() => props.onClear()}>
+            Clear filters
+          </button>
+        </div>
+      </Show>
+    </Show>
+  )
+}
+
 function createModelSelectorController(input: {
   provider: () => string | undefined
   model?: ModelState
@@ -618,9 +653,14 @@ export function DialogSelectModel(props: { provider?: string; model?: ModelState
   let timer: ReturnType<typeof setTimeout> | undefined
   let pointer: { x: number; y: number } | undefined
 
+  // Krnl's capability and price filters, then its order, narrow what the search matched.
+  const matched = createMemo(() =>
+    sortModels(filterModels(controller.models(query.search), modelPickerState.filters), modelPickerState.sort),
+  )
+
   const sections = createMemo(() =>
     pickerSections({
-      groups: controller.groups(controller.models(query.search)),
+      groups: controller.groups(matched()),
       favorites: controller.favorites(),
       recent: controller.recent(),
       searching: query.search.trim().length > 0,
@@ -1016,6 +1056,12 @@ export function DialogSelectModel(props: { provider?: string; model?: ModelState
   createEventListener(window, "resize", () => dispatch({ type: "dismissed" }))
 
   const onKeyDown = (event: KeyboardEvent, active: ModelRow | undefined) => {
+    if (handleFilterKey(event)) {
+      event.preventDefault()
+
+      return
+    }
+
     const item = flyoutItem()
     const index = menuKeys()
 
@@ -1142,6 +1188,17 @@ export function DialogSelectModel(props: { provider?: string; model?: ModelState
             <Badge class="shrink-0">{language.t("model.tag.latest")}</Badge>
           </Show>
         </span>
+        <span data-slot="krnl-model-meta">
+          <Show when={item().capabilities.reasoning}>
+            <span data-slot="krnl-think" title="Thinking">
+              ◆
+            </span>
+          </Show>
+          <span title="Context window">{formatContext(item().limit.context)}</span>
+          <Show when={formatPrice(item().cost)}>
+            {(price) => <span title="Input price per million tokens">{price()}</span>}
+          </Show>
+        </span>
         {/* The active row shows its variant instead; its flyout leads with the budget. */}
         <Show when={!active() && budget()}>
           {(value) => (
@@ -1168,6 +1225,7 @@ export function DialogSelectModel(props: { provider?: string; model?: ModelState
         <DialogTitle>{language.t("dialog.model.select.title")}</DialogTitle>
       </div>
       <DialogBody class="command-palette-body">
+        <KrnlFilterBar shown={matched().length} total={controller.models("").length} />
         {/* Scrolling moves the flyout's row away without a pointer event, which would leave it detached. */}
         {/* While the flyout's menu is highlighted, Escape leaves it instead of closing the dialog. */}
         <div
@@ -1253,7 +1311,16 @@ export function DialogSelectModel(props: { provider?: string; model?: ModelState
                 </Show>
               </span>
             )}
-            empty={language.t("dialog.model.empty")}
+            empty={
+              <KrnlEmpty
+                total={controller.models("").length}
+                searched={query.search.trim().length > 0}
+                filtered={activeFilterCount(modelPickerState.filters) > 0}
+                fallback={language.t("dialog.model.empty")}
+                onConnect={connect}
+                onClear={clearModelFilters}
+              />
+            }
             onSelect={(row) => controller.select(row.item)}
             onKeyDown={onKeyDown}
           >
