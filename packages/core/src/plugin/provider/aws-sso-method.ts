@@ -1,8 +1,7 @@
+import { AIError, AuthenticationError } from "@opencode/ai/effect"
+import type { BedrockCredentials } from "@opencode/ai/providers/amazon-bedrock"
 import type { IntegrationOAuthMethodRegistration } from "@opencode/plugin/effect/integration"
-import { Global } from "@opencode/util/global"
 import { Effect } from "effect"
-import { mkdir, readFile, writeFile } from "node:fs/promises"
-import path from "node:path"
 import { Credential } from "../../credential.js"
 import { Integration } from "../../integration.js"
 import { Provider } from "../../provider.js"
@@ -10,9 +9,8 @@ import { AwsSso } from "./aws-sso.js"
 
 export const AWS_SSO_METHOD = Integration.MethodID.make("aws-sso")
 
-/** The profile and session Krnl writes. Fixed names, so signing in again replaces them instead of piling up. */
-export const KRNL_PROFILE = "krnl"
-export const KRNL_SESSION = "krnl"
+/** The name Bedrock provider settings use to ask for the signed-in role's credentials. */
+export const AWS_SSO_CREDENTIAL_SOURCE = "krnl-aws-sso"
 
 const REGIONS = [
   "us-east-1",
@@ -32,37 +30,62 @@ const REGIONS = [
   "sa-east-1",
 ]
 
-const awsDir = () => path.join(Global.Path.home, ".aws")
-const configFile = () => process.env.AWS_CONFIG_FILE ?? path.join(awsDir(), "config")
-const cacheDir = () => path.join(awsDir(), "sso", "cache")
-
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "")
 
-export type SsoFiles = {
-  readConfig: () => Promise<string>
-  writeConfig: (content: string) => Promise<void>
-  writeCache: (name: string, content: string) => Promise<void>
+/**
+ * What Krnl keeps to renew the SSO session, stored in the credential's `refresh` field (the part of a credential
+ * that is never shown or sent anywhere but the SSO token endpoint).
+ */
+type Session = { refreshToken?: string; clientId: string; clientSecret: string; clientSecretExpiresAt: number }
+
+const encodeSession = (session: Session) => JSON.stringify(session)
+
+export function decodeSession(refresh: string): Session | undefined {
+  try {
+    const value = JSON.parse(refresh) as Partial<Session>
+    if (typeof value.clientId !== "string" || typeof value.clientSecret !== "string") return undefined
+    return {
+      clientId: value.clientId,
+      clientSecret: value.clientSecret,
+      clientSecretExpiresAt: Number(value.clientSecretExpiresAt ?? 0),
+      ...(typeof value.refreshToken === "string" ? { refreshToken: value.refreshToken } : {}),
+    }
+  } catch {
+    return undefined
+  }
 }
 
-const diskFiles: SsoFiles = {
-  readConfig: () => readFile(configFile(), "utf8").catch(() => ""),
-  writeConfig: async (content) => {
-    await mkdir(path.dirname(configFile()), { recursive: true })
-    await writeFile(configFile(), content, "utf8")
-  },
-  writeCache: async (name, content) => {
-    await mkdir(cacheDir(), { recursive: true })
-    await writeFile(path.join(cacheDir(), name), content, { encoding: "utf8", mode: 0o600 })
-  },
+/** The account and role a sign-in uses, from the credential's metadata. */
+export function selection(credential: Credential.OAuth) {
+  const meta = credential.metadata ?? {}
+  const accountId = text(meta.accountId)
+  const roleName = text(meta.roleName)
+  const ssoRegion = text(meta.ssoRegion)
+  if (!accountId || !roleName || !ssoRegion) return undefined
+  return { accountId, roleName, ssoRegion, region: text(meta.region) || ssoRegion }
 }
+
+const credentialFor = (input: {
+  token: AwsSso.Token
+  session: Session
+  now: number
+  metadata: Record<string, string>
+}) =>
+  Credential.OAuth.make({
+    type: "oauth",
+    methodID: AWS_SSO_METHOD,
+    access: input.token.accessToken,
+    refresh: encodeSession({ ...input.session, refreshToken: input.token.refreshToken ?? input.session.refreshToken }),
+    expires: input.now + input.token.expiresIn * 1000,
+    metadata: input.metadata,
+  })
 
 /**
- * Finishes an approved sign-in: picks the account and role, writes the token cache and profile, and returns the
- * credential Krnl stores. Its metadata names the profile; the Bedrock plugin turns that into provider settings.
+ * Finishes an approved sign-in: picks the account and role, checks the role can be assumed, and returns the
+ * credential Krnl stores. Nothing is written outside Krnl's own credential store.
  */
 export async function completeSignIn(input: {
   fetch: AwsSso.Fetch
-  files: SsoFiles
   startUrl: string
   ssoRegion: string
   region: string
@@ -82,42 +105,18 @@ export async function completeSignIn(input: {
   )
   const roles = await AwsSso.listRoles(input.fetch, input.ssoRegion, input.token.accessToken, account.accountId)
   const role = AwsSso.pick(roles, input.roleName, (item) => item.roleName, (item) => item.roleName, "role")
+  // Fails here, with AWS's reason, rather than on the first chat message.
+  await AwsSso.getRoleCredentials(input.fetch, input.ssoRegion, input.token.accessToken, account.accountId, role.roleName)
 
-  await input.files.writeCache(
-    AwsSso.cacheFileName(KRNL_SESSION),
-    JSON.stringify(
-      AwsSso.tokenCache({
-        startUrl: input.startUrl,
-        region: input.ssoRegion,
-        client: input.client,
-        token: input.token,
-        now: input.now,
-      }),
-      null,
-      2,
-    ),
-  )
-  await input.files.writeConfig(
-    AwsSso.writeProfile(await input.files.readConfig(), {
-      profile: KRNL_PROFILE,
-      session: KRNL_SESSION,
-      startUrl: input.startUrl,
-      ssoRegion: input.ssoRegion,
-      accountId: account.accountId,
-      roleName: role.roleName,
-      region: input.region,
-    }),
-  )
-
-  return Credential.OAuth.make({
-    type: "oauth",
-    methodID: AWS_SSO_METHOD,
-    access: input.token.accessToken,
-    refresh: "",
-    // The AWS SDK refreshes the SSO token from the cache file; Krnl never refreshes this one itself.
-    expires: 0,
+  return credentialFor({
+    token: input.token,
+    session: {
+      clientId: input.client.clientId,
+      clientSecret: input.client.clientSecret,
+      clientSecretExpiresAt: input.client.clientSecretExpiresAt,
+    },
+    now: input.now,
     metadata: {
-      profile: KRNL_PROFILE,
       region: input.region,
       accountId: account.accountId,
       ...(account.accountName ? { accountName: account.accountName } : {}),
@@ -128,9 +127,65 @@ export async function completeSignIn(input: {
   })
 }
 
-export const awsSsoMethod = (options: { fetch?: AwsSso.Fetch; files?: SsoFiles } = {}) => {
+/** Renews the SSO access token with the stored refresh token. Fails when the SSO session itself has ended. */
+export async function renew(fetch: AwsSso.Fetch, credential: Credential.OAuth, now: number) {
+  const session = decodeSession(credential.refresh)
+  const picked = selection(credential)
+  if (!session?.refreshToken || !picked)
+    throw new AwsSso.SsoError("Your AWS sign-in has ended. Sign in to AWS again.", "session_ended")
+  const token = await AwsSso.refreshAccessToken(fetch, picked.ssoRegion, session, session.refreshToken)
+  return credentialFor({ token, session, now, metadata: { ...(credential.metadata as Record<string, string>) } })
+}
+
+const authFailure = (message: string, cause?: unknown) =>
+  new AIError({ reason: new AuthenticationError({ message, ...(cause === undefined ? {} : { cause }) }) })
+
+/**
+ * The signed-in role's credentials for Bedrock, fetched from the SSO portal and reused until five minutes before
+ * they expire. `current` yields the active SSO credential, refreshed by Krnl when its access token is due.
+ */
+export function roleCredentialSource(input: {
+  fetch: AwsSso.Fetch
+  current: Effect.Effect<Credential.OAuth | undefined, unknown>
+  now?: () => number
+}): Effect.Effect<BedrockCredentials, AIError> {
+  const now = input.now ?? Date.now
+  let cached: { key: string; value: AwsSso.RoleCredentials } | undefined
+
+  return Effect.gen(function* () {
+    const credential = yield* input.current.pipe(
+      Effect.mapError((cause) => authFailure("Your AWS sign-in has ended. Sign in to AWS again.", cause)),
+    )
+    if (!credential) return yield* Effect.fail(authFailure("Not signed in to AWS. Sign in to use Bedrock models."))
+    const picked = selection(credential)
+    if (!picked) return yield* Effect.fail(authFailure("The AWS sign-in is incomplete. Sign in to AWS again."))
+
+    const key = `${credential.access}|${picked.accountId}|${picked.roleName}`
+    if (!cached || cached.key !== key || cached.value.expiration - 5 * 60_000 <= now()) {
+      const value = yield* Effect.tryPromise({
+        try: () =>
+          AwsSso.getRoleCredentials(input.fetch, picked.ssoRegion, credential.access, picked.accountId, picked.roleName),
+        catch: (cause) =>
+          authFailure(
+            `Could not get credentials for role ${picked.roleName} in account ${picked.accountId}: ${
+              cause instanceof Error ? cause.message : String(cause)
+            }`,
+            cause,
+          ),
+      })
+      cached = { key, value }
+    }
+    return {
+      region: picked.region,
+      accessKeyId: cached.value.accessKeyId,
+      secretAccessKey: cached.value.secretAccessKey,
+      sessionToken: cached.value.sessionToken,
+    }
+  })
+}
+
+export const awsSsoMethod = (options: { fetch?: AwsSso.Fetch } = {}) => {
   const fetch = options.fetch ?? ((url, init) => globalThis.fetch(url, init))
-  const files = options.files ?? diskFiles
   return {
     integrationID: Provider.ID.amazonBedrock,
     method: {
@@ -200,7 +255,6 @@ export const awsSsoMethod = (options: { fetch?: AwsSso.Fetch; files?: SsoFiles }
             const token = await AwsSso.pollToken(fetch, ssoRegion, client, device)
             return completeSignIn({
               fetch,
-              files,
               startUrl,
               ssoRegion,
               region,
@@ -213,6 +267,7 @@ export const awsSsoMethod = (options: { fetch?: AwsSso.Fetch; files?: SsoFiles }
           }),
         }
       }),
+    refresh: (credential) => Effect.tryPromise(() => renew(fetch, credential, Date.now())),
     label: (credential) => {
       const meta = credential.metadata ?? {}
       const account = typeof meta.accountName === "string" ? meta.accountName : meta.accountId

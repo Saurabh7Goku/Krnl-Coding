@@ -18,6 +18,7 @@ import {
 } from "../../src/effect.js"
 import { compileRequest } from "../../src/route/client.js"
 import { AmazonBedrock } from "../../src/providers/amazon-bedrock.js"
+import { BedrockAuth } from "../../src/protocols/utils/bedrock-auth.js"
 import { it } from "../lib/effect.js"
 import { withProcessEnv } from "../lib/env.js"
 import { dynamicResponse, fixedResponse } from "../lib/http.js"
@@ -1784,6 +1785,52 @@ describe("Bedrock Converse route", () => {
       expect(headers.get("authorization")).toContain("/eu-west-1/bedrock/aws4_request")
       expect(headers.get("x-amz-security-token")).toBeNull()
     }).pipe(withProcessEnv(noAmbientAWS)),
+  )
+
+  it.effect("Krnl: signs with a registered credential source, scoped to the Bedrock region", () =>
+    Effect.gen(function* () {
+      const remove = BedrockAuth.registerCredentialSource(
+        "krnl-test-sso",
+        Effect.succeed({
+          region: "us-east-1",
+          accessKeyId: "ASIASSOROLEEXAMPLE",
+          secretAccessKey: "role-secret",
+          sessionToken: "role-session-token",
+        }),
+      )
+      try {
+        const model = AmazonBedrock.amazonBedrock({
+          baseURL: "https://bedrock-runtime.test",
+          region: "eu-central-1",
+          credentialSource: "krnl-test-sso",
+        }).model("anthropic.claude-3-5-sonnet-20240620-v1:0")
+        const headers = yield* captureHeaders(model)
+
+        expect(headers.get("authorization")).toContain("Credential=ASIASSOROLEEXAMPLE/")
+        expect(headers.get("authorization")).toContain("/eu-central-1/bedrock/aws4_request")
+        expect(headers.get("x-amz-security-token")).toBe("role-session-token")
+      } finally {
+        remove()
+      }
+    }).pipe(withProcessEnv(noAmbientAWS)),
+  )
+
+  it.effect("Krnl: a missing credential source asks to sign in again instead of using the chain", () =>
+    Effect.gen(function* () {
+      const model = AmazonBedrock.amazonBedrock({
+        baseURL: "https://bedrock-runtime.test",
+        region: "us-west-2",
+        credentialSource: "krnl-not-registered",
+      }).model("anthropic.claude-3-5-sonnet-20240620-v1:0")
+      const error = yield* ai
+        .generate({ ...baseRequest, model })
+        .pipe(Effect.provide(fixedBytes(eventStreamBody(["messageStop", { stopReason: "end_turn" }]))), Effect.flip)
+
+      expect(error.reason._tag).toBe("Authentication")
+      expect(error.message).toContain("Sign in to AWS again")
+    }).pipe(
+      withProcessEnv({ ...noAmbientAWS, AWS_ACCESS_KEY_ID: "AKIACHAINEXAMPLE", AWS_SECRET_ACCESS_KEY: "chain-secret" }),
+    ),
   )
 
   it.effect("resolves SigV4 credentials through the AWS default chain on every request", () =>

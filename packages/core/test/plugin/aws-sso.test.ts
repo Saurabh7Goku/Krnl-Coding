@@ -135,123 +135,81 @@ describe("picking an account or role", () => {
   })
 })
 
-describe("AWS CLI compatible files", () => {
-  test("names the token cache by the SHA-1 of the session name", () => {
-    expect(AwsSso.cacheFileName("krnl")).toBe("5819b120659ea629757a7fff56b4cf4fd0098f5d.json")
-  })
-
-  test("writes the token cache in the AWS CLI format", () => {
-    const cache = AwsSso.tokenCache({
-      startUrl: "https://d-1.awsapps.com/start",
-      region: "us-east-1",
-      client,
-      token: { accessToken: "at", expiresIn: 3600, refreshToken: "rt" },
-      now: Date.UTC(2026, 11, 7, 10, 0, 0),
-    })
-    expect(cache).toEqual({
-      startUrl: "https://d-1.awsapps.com/start",
-      region: "us-east-1",
-      accessToken: "at",
-      expiresAt: "2026-12-07T11:00:00Z",
-      clientId: "cid",
-      clientSecret: "secret",
-      registrationExpiresAt: new Date(1_900_000_000_000).toISOString().replace(/\.\d{3}Z$/, "Z"),
-      refreshToken: "rt",
-    })
-  })
-
-  test("adds the sso-session and profile sections without touching others", () => {
-    const before = "[default]\nregion = us-west-2\n\n[profile other]\nregion = eu-west-1\n"
-    const after = AwsSso.writeProfile(before, {
-      profile: "krnl",
-      session: "krnl",
-      startUrl: "https://d-1.awsapps.com/start",
-      ssoRegion: "us-east-1",
-      accountId: "111",
-      roleName: "BedrockUser",
-      region: "us-west-2",
-    })
-    expect(after).toBe(
-      [
-        "[default]",
-        "region = us-west-2",
-        "",
-        "[profile other]",
-        "region = eu-west-1",
-        "",
-        "[sso-session krnl]",
-        "sso_start_url = https://d-1.awsapps.com/start",
-        "sso_region = us-east-1",
-        "sso_registration_scopes = sso:account:access",
-        "",
-        "[profile krnl]",
-        "sso_session = krnl",
-        "sso_account_id = 111",
-        "sso_role_name = BedrockUser",
-        "region = us-west-2",
-        "",
-      ].join("\n"),
-    )
-  })
-
-  test("signing in again replaces the profile in place and keeps CRLF files CRLF", () => {
-    const before = "[profile krnl]\r\nsso_account_id = 111\r\n\r\n[profile other]\r\nregion = eu-west-1\r\n"
-    const after = AwsSso.upsertIniSection(before, "profile krnl", { sso_account_id: "222" })
-    expect(after).toBe("[profile krnl]\r\nsso_account_id = 222\r\n\r\n[profile other]\r\nregion = eu-west-1\r\n")
-  })
-
+describe("session renewal and role credentials", () => {
   test("normalizes pasted start URLs", () => {
     expect(AwsSso.normalizeStartUrl("d-1.awsapps.com/start/#/")).toBe("https://d-1.awsapps.com/start")
     expect(AwsSso.normalizeStartUrl(" https://d-1.awsapps.com/start ")).toBe("https://d-1.awsapps.com/start")
   })
+
+  test("renews with the refresh token and keeps it when AWS does not rotate it", async () => {
+    const aws = fakeAws({ "/token": () => ok({ accessToken: "at2", expiresIn: 3600 }) })
+    const token = await AwsSso.refreshAccessToken(aws.fetch, "us-east-1", client, "rt")
+    expect(token).toEqual({ accessToken: "at2", expiresIn: 3600, refreshToken: "rt" })
+    expect(JSON.parse(String(aws.calls[0].init?.body))).toMatchObject({ grantType: "refresh_token", refreshToken: "rt" })
+  })
+
+  test("gets role credentials for the chosen account and role", async () => {
+    const aws = fakeAws({
+      "/federation/credentials": ({ url }) => {
+        const params = new URL(url).searchParams
+        expect([params.get("account_id"), params.get("role_name")]).toEqual(["111", "BedrockUser"])
+        return ok({ roleCredentials: { accessKeyId: "ASIA1", secretAccessKey: "s", sessionToken: "t", expiration: 5 } })
+      },
+    })
+    expect(await AwsSso.getRoleCredentials(aws.fetch, "us-east-1", "at", "111", "BedrockUser")).toEqual({
+      accessKeyId: "ASIA1",
+      secretAccessKey: "s",
+      sessionToken: "t",
+      expiration: 5,
+    })
+  })
 })
 
+const portal = (extra: Record<string, (call: Call) => Response | Promise<Response>> = {}) =>
+  fakeAws({
+    "/assignment/accounts": () => ok({ accountList: [{ accountId: "111", accountName: "Dev" }] }),
+    "/assignment/roles": () => ok({ roleList: [{ accountId: "111", roleName: "BedrockUser" }] }),
+    "/federation/credentials": () =>
+      ok({ roleCredentials: { accessKeyId: "ASIA1", secretAccessKey: "s", sessionToken: "t", expiration: 3_600_000 } }),
+    ...extra,
+  })
+
 describe("completing the in-app sign-in", () => {
-  test("writes the token cache and krnl profile, and stores a credential naming the profile", async () => {
-    const { completeSignIn, AWS_SSO_METHOD } = await import("../../src/plugin/provider/aws-sso-method")
-    const aws = fakeAws({
-      "/assignment/accounts": () => ok({ accountList: [{ accountId: "111", accountName: "Dev" }] }),
-      "/assignment/roles": () => ok({ roleList: [{ accountId: "111", roleName: "BedrockUser" }] }),
-    })
-    const written: Record<string, string> = {}
-    let config = "[default]\nregion = us-west-2\n"
+  test("stores the session in the credential and names account, role and regions", async () => {
+    const { completeSignIn, decodeSession, AWS_SSO_METHOD } = await import("../../src/plugin/provider/aws-sso-method")
+    const aws = portal()
     const credential = await completeSignIn({
       fetch: aws.fetch,
-      files: {
-        readConfig: async () => config,
-        writeConfig: async (content) => void (config = content),
-        writeCache: async (name, content) => void (written[name] = content),
-      },
       startUrl: "https://d-1.awsapps.com/start",
       ssoRegion: "us-east-1",
       region: "us-west-2",
       client,
       token: { accessToken: "at", expiresIn: 3600, refreshToken: "rt" },
-      now: 0,
+      now: 1000,
     })
 
-    expect(JSON.parse(written[AwsSso.cacheFileName("krnl")]).refreshToken).toBe("rt")
-    expect(config).toContain("[profile krnl]\nsso_session = krnl\nsso_account_id = 111\nsso_role_name = BedrockUser")
-    expect(config.startsWith("[default]\nregion = us-west-2\n")).toBe(true)
     expect(credential.methodID).toBe(AWS_SSO_METHOD)
-    expect(credential.expires).toBe(0)
-    expect(credential.metadata).toMatchObject({ profile: "krnl", region: "us-west-2", accountId: "111", roleName: "BedrockUser" })
+    expect(credential.access).toBe("at")
+    expect(credential.expires).toBe(1000 + 3_600_000)
+    expect(decodeSession(credential.refresh)).toEqual({ ...client, refreshToken: "rt" })
+    expect(credential.metadata).toEqual({
+      region: "us-west-2",
+      accountId: "111",
+      accountName: "Dev",
+      roleName: "BedrockUser",
+      startUrl: "https://d-1.awsapps.com/start",
+      ssoRegion: "us-east-1",
+    })
+    // Checked the role before finishing; never touched ~/.aws (there is no file access in this path).
+    expect(aws.calls.some((call) => call.url.includes("/federation/credentials"))).toBe(true)
   })
 
-  test("with several accounts and none chosen, writes nothing and lists them", async () => {
+  test("with several accounts and none chosen, lists them", async () => {
     const { completeSignIn } = await import("../../src/plugin/provider/aws-sso-method")
-    const aws = fakeAws({
-      "/assignment/accounts": () => ok({ accountList: [{ accountId: "111" }, { accountId: "222" }] }),
-    })
-    let wrote = false
+    const aws = portal({ "/assignment/accounts": () => ok({ accountList: [{ accountId: "111" }, { accountId: "222" }] }) })
     await expect(
       completeSignIn({
         fetch: aws.fetch,
-        files: {
-          readConfig: async () => "",
-          writeConfig: async () => void (wrote = true),
-          writeCache: async () => void (wrote = true),
-        },
         startUrl: "https://d-1.awsapps.com/start",
         ssoRegion: "us-east-1",
         region: "us-east-1",
@@ -260,6 +218,89 @@ describe("completing the in-app sign-in", () => {
         now: 0,
       }),
     ).rejects.toThrow("111, 222")
-    expect(wrote).toBe(false)
+  })
+
+  test("a role that cannot be assumed fails the sign-in with the AWS reason", async () => {
+    const { completeSignIn } = await import("../../src/plugin/provider/aws-sso-method")
+    const aws = portal({
+      "/federation/credentials": () =>
+        new Response(JSON.stringify({ message: "No access" }), {
+          status: 403,
+          headers: { "x-amzn-errortype": "ForbiddenException" },
+        }),
+    })
+    await expect(
+      completeSignIn({
+        fetch: aws.fetch,
+        startUrl: "https://d-1.awsapps.com/start",
+        ssoRegion: "us-east-1",
+        region: "us-east-1",
+        client,
+        token: { accessToken: "at", expiresIn: 3600 },
+        now: 0,
+      }),
+    ).rejects.toThrow("No access")
+  })
+})
+
+describe("renewing and using the sign-in", () => {
+  const signedIn = async () => {
+    const { completeSignIn } = await import("../../src/plugin/provider/aws-sso-method")
+    return completeSignIn({
+      fetch: portal().fetch,
+      startUrl: "https://d-1.awsapps.com/start",
+      ssoRegion: "us-east-1",
+      region: "eu-central-1",
+      client,
+      token: { accessToken: "at", expiresIn: 3600, refreshToken: "rt" },
+      now: 0,
+    })
+  }
+
+  test("renew trades the refresh token and keeps the selection", async () => {
+    const { renew, decodeSession } = await import("../../src/plugin/provider/aws-sso-method")
+    const aws = fakeAws({ "/token": () => ok({ accessToken: "at2", expiresIn: 1800, refreshToken: "rt2" }) })
+    const next = await renew(aws.fetch, await signedIn(), 10_000)
+    expect(next.access).toBe("at2")
+    expect(next.expires).toBe(10_000 + 1_800_000)
+    expect(decodeSession(next.refresh)?.refreshToken).toBe("rt2")
+    expect(next.metadata?.roleName).toBe("BedrockUser")
+  })
+
+  test("renew without a refresh token asks to sign in again", async () => {
+    const { renew } = await import("../../src/plugin/provider/aws-sso-method")
+    const credential = await signedIn()
+    const broken = { ...credential, refresh: JSON.stringify({ clientId: "cid", clientSecret: "secret" }) }
+    await expect(renew(fakeAws({}).fetch, broken, 0)).rejects.toThrow("Sign in to AWS again")
+  })
+
+  test("the role credential source signs for the Bedrock region and reuses credentials until near expiry", async () => {
+    const { roleCredentialSource } = await import("../../src/plugin/provider/aws-sso-method")
+    const { Effect } = await import("effect")
+    const credential = await signedIn()
+    let issued = 0
+    const aws = fakeAws({
+      "/federation/credentials": () => {
+        issued++
+        return ok({ roleCredentials: { accessKeyId: `ASIA${issued}`, secretAccessKey: "s", sessionToken: "t", expiration: 3_600_000 } })
+      },
+    })
+    let clock = 0
+    const source = roleCredentialSource({ fetch: aws.fetch, current: Effect.succeed(credential), now: () => clock })
+
+    const first = await Effect.runPromise(source)
+    expect(first).toEqual({ region: "eu-central-1", accessKeyId: "ASIA1", secretAccessKey: "s", sessionToken: "t" })
+    clock = 3_600_000 - 6 * 60_000
+    expect((await Effect.runPromise(source)).accessKeyId).toBe("ASIA1")
+    clock = 3_600_000 - 4 * 60_000
+    expect((await Effect.runPromise(source)).accessKeyId).toBe("ASIA2")
+  })
+
+  test("the role credential source explains a missing sign-in", async () => {
+    const { roleCredentialSource } = await import("../../src/plugin/provider/aws-sso-method")
+    const { Effect } = await import("effect")
+    const source = roleCredentialSource({ fetch: fakeAws({}).fetch, current: Effect.succeed(undefined) })
+    const error = await Effect.runPromise(Effect.flip(source))
+    expect(error.message).toContain("Not signed in to AWS")
   })
 })

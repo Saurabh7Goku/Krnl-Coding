@@ -11,6 +11,8 @@ import { statelessResponses } from "./open-responses-options.js"
 import { openAIDefaultOptions, type OpenAINativeOptionsInput } from "./openai-options.js"
 
 export type { Credentials as BedrockCredentials } from "../protocols/utils/bedrock-auth.js"
+/** Krnl: names host-resolved credentials (in-app AWS SSO) that `credentialSource` settings can refer to. */
+export const registerCredentialSource = BedrockAuth.registerCredentialSource
 export type OpenAIOptionsInput = OpenAINativeOptionsInput
 export type MessagesOptionsInput = AnthropicMessages.NativeOptionsInput
 
@@ -53,12 +55,14 @@ export const amazonBedrock = (
     readonly credentials?: Credentials
     /** Shared config profile for the default credential chain. */
     readonly profile?: string
+    /** Krnl: name of credentials registered with `BedrockAuth.registerCredentialSource` (in-app AWS SSO). */
+    readonly credentialSource?: string
     /** AWS region. Falls back to `credentials.region`, `AWS_REGION`, `AWS_DEFAULT_REGION`, then `us-east-1`. */
     readonly region?: string
     readonly topP?: number
   } = {},
 ) => {
-  const { apiKey, auth, baseURL, credentials, profile, region, topP, ...settings } = input
+  const { apiKey, auth, baseURL, credentials, profile, credentialSource, region, topP, ...settings } = input
   const mode = auth === "bearer" || auth === "sigv4" ? auth : undefined
   const host = (name: string, url: (region: string) => string) =>
     Effect.gen(function* () {
@@ -80,9 +84,9 @@ export const amazonBedrock = (
   const plain = mode === undefined && (region ?? credentials?.region) !== undefined
   const at = (name: string, url: (region: string) => string) =>
     plain ? (baseURL ?? url(region ?? credentials!.region)) : host(name, url)
-  const converse = BedrockAuth.auth({ apiKey, credentials, profile, region }, { mode })
+  const converse = BedrockAuth.auth({ apiKey, credentials, profile, credentialSource, region }, { mode })
   const mantle = BedrockAuth.auth(
-    { apiKey, credentials, profile, region },
+    { apiKey, credentials, profile, credentialSource, region },
     { service: "bedrock-mantle", name: "Bedrock Mantle", mode },
   )
   const sampling: RequestOptions | undefined = topP === undefined ? undefined : { topP }

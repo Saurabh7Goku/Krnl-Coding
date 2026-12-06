@@ -78,6 +78,39 @@ describe("AmazonBedrockPlugin", () => {
     ),
   )
 
+  it.effect("Krnl: signs an in-app AWS SSO login with role credentials in its Bedrock region, not a profile", () =>
+    withEnv(noAmbientAWS, () =>
+      Effect.gen(function* () {
+        const catalog = yield* seedBedrock()
+        const credentials = yield* Credential.Service
+        yield* credentials.create({
+          integrationID: Integration.ID.make(Provider.ID.amazonBedrock),
+          value: Credential.OAuth.make({
+            type: "oauth",
+            methodID: Integration.MethodID.make("aws-sso"),
+            access: "sso-access",
+            refresh: JSON.stringify({ clientId: "cid", clientSecret: "secret", refreshToken: "rt" }),
+            expires: 0,
+            metadata: { region: "eu-central-1", accountId: "111", roleName: "BedrockUser", ssoRegion: "us-east-1" },
+          }),
+        })
+        yield* addPlugin()
+        const result = required(yield* catalog.get(Provider.ID.amazonBedrock))
+        expect(result.settings).toEqual({ credentialSource: "krnl-aws-sso", region: "eu-central-1" })
+        expect(result.activation).toBe("enabled")
+      }),
+    ),
+  )
+
+  it.effect("Krnl: offers the in-app AWS SSO sign-in method", () =>
+    Effect.gen(function* () {
+      const integrations = yield* Integration.Service
+      yield* addPlugin()
+      const methods = (yield* integrations.get(Integration.ID.make(Provider.ID.amazonBedrock)))?.methods ?? []
+      expect(methods.some((method) => method.type === "oauth" && method.id === "aws-sso")).toBe(true)
+    }),
+  )
+
   it.effect("keeps an explicit baseURL over endpoint", () =>
     withEnv(noAmbientAWS, () =>
       Effect.gen(function* () {

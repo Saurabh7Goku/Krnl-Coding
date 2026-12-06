@@ -5,7 +5,9 @@ import { FSUtil } from "@opencode/util/fs-util"
 import { Global } from "@opencode/util/global"
 import { Provider } from "../../provider.js"
 import { credentialSettings, metadataSettings } from "./credential-settings.js"
-import { awsSsoMethod, AWS_SSO_METHOD } from "./aws-sso-method.js"
+import { registerCredentialSource } from "@opencode/ai/providers/amazon-bedrock"
+import { activeCredential } from "./credential-settings.js"
+import { AWS_SSO_CREDENTIAL_SOURCE, AWS_SSO_METHOD, awsSsoMethod, roleCredentialSource } from "./aws-sso-method.js"
 
 // Ambient inputs the AWS default credential chain can turn into credentials
 // without any key stored in opencode. Mirrors the presence checks the AWS CLI
@@ -88,11 +90,26 @@ export const AmazonBedrockPlugin = define({
     })
     // The AWS profile method stores its form answer as credential metadata.
     const login = yield* credentialSettings(ctx, Provider.ID.amazonBedrock, (value) =>
-      (value.type === "external" && value.methodID === "aws-profile") ||
-      (value.type === "oauth" && value.methodID === AWS_SSO_METHOD)
-        ? metadataSettings(value.metadata, ["profile", "region"])
-        : {},
+      value.type === "external" && value.methodID === "aws-profile"
+        ? metadataSettings(value.metadata, ["profile"])
+        : // Krnl: the in-app SSO sign-in signs with the role credentials the source below fetches.
+          value.type === "oauth" && value.methodID === AWS_SSO_METHOD
+          ? { ...metadataSettings(value.metadata, ["region"]), credentialSource: AWS_SSO_CREDENTIAL_SOURCE }
+          : {},
     )
+    // Krnl: role credentials for the in-app AWS SSO sign-in, resolved per Bedrock request.
+    const removeSource = registerCredentialSource(
+      AWS_SSO_CREDENTIAL_SOURCE,
+      roleCredentialSource({
+        fetch: (url, init) => globalThis.fetch(url, init),
+        current: activeCredential(ctx, Provider.ID.amazonBedrock).pipe(
+          Effect.map(({ credential }) =>
+            credential?.type === "oauth" && credential.methodID === AWS_SSO_METHOD ? credential : undefined,
+          ),
+        ),
+      }),
+    )
+    yield* Effect.addFinalizer(() => Effect.sync(removeSource))
     yield* ctx.provider.transform((evt) => {
       for (const item of evt.list()) {
         if (!isBedrock(item.provider)) continue
@@ -101,7 +118,10 @@ export const AmazonBedrockPlugin = define({
             ...provider.settings,
             ...((provider.integrationID ?? provider.id) === Provider.ID.amazonBedrock ? login.settings : {}),
           }
-          const chain = typeof settings.profile === "string" || CHAIN_ENV.some((name) => process.env[name])
+          const chain =
+            typeof settings.profile === "string" ||
+            typeof settings.credentialSource === "string" ||
+            CHAIN_ENV.some((name) => process.env[name])
           // SigV4 authenticates through the AWS default chain rather than a key
           // credential, so ambient AWS configuration is what makes Bedrock usable.
           if (chain && provider.activation === "auto") provider.activation = "enabled"

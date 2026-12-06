@@ -18,6 +18,32 @@ export interface Credentials {
 /** Static credentials or an effect resolved before every request. */
 export type CredentialSource = Credentials | Effect.Effect<Credentials, AIError>
 
+const named = new Map<string, Effect.Effect<Credentials, AIError>>()
+
+/**
+ * Krnl: registers credentials a host resolves itself, such as role credentials from an in-app AWS SSO session, under a
+ * name that provider settings can refer to (`credentialSource`). Returns a function that removes it again.
+ */
+export const registerCredentialSource = (name: string, source: Effect.Effect<Credentials, AIError>) => {
+  named.set(name, source)
+  return () => {
+    if (named.get(name) === source) named.delete(name)
+  }
+}
+
+const namedSource = (name: string): Effect.Effect<Credentials, AIError> =>
+  Effect.suspend(() => {
+    const source = named.get(name)
+    if (source) return source
+    return Effect.fail(
+      new AIError({
+        reason: new AuthenticationError({
+          message: `AWS credentials "${name}" are not available. Sign in to AWS again.`,
+        }),
+      }),
+    )
+  })
+
 export interface DefaultChainOptions {
   readonly region: string
   /** Shared config profile passed to the AWS default chain. */
@@ -137,6 +163,8 @@ export interface ResolveAuthInput {
   readonly credentials?: Credentials
   readonly profile?: string
   readonly region?: string
+  /** Krnl: a credential source registered with `registerCredentialSource`; wins over the profile chain. */
+  readonly credentialSource?: string
 }
 
 export interface ResolveAuthOptions {
@@ -161,7 +189,9 @@ export const auth = (input: ResolveAuthInput, options: ResolveAuthOptions = {}) 
       const source =
         input.credentials !== undefined
           ? { ...input.credentials, region: resolved }
-          : defaultChain({ region: resolved, profile: input.profile })
+          : input.credentialSource !== undefined
+            ? namedSource(input.credentialSource).pipe(Effect.map((found) => ({ ...found, region: resolved })))
+            : defaultChain({ region: resolved, profile: input.profile })
       return yield* Auth.toEffect(sigV4(source, options))(request)
     }).pipe(
       Effect.mapError((error) =>

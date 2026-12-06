@@ -1,13 +1,9 @@
 /**
- * Krnl's in-app AWS IAM Identity Center (SSO) sign-in.
+ * Krnl's in-app AWS IAM Identity Center (SSO) sign-in: the OAuth device flow, token refresh, account and role
+ * listing, and role credentials, as plain HTTPS calls to the SSO OIDC and portal APIs.
  *
- * Runs the same OAuth device flow as `aws sso login`, then writes the token cache and an `sso-session` profile in the
- * exact format the AWS CLI uses. The Bedrock provider already resolves credentials through the AWS default chain on
- * every request, so once these files exist it signs with fresh role credentials, and the AWS SDK refreshes the SSO
- * token from the cached refresh token on its own. Nothing here is a Krnl-only format: the CLI can use the profile too.
+ * Krnl keeps the SSO session in its own credential store and never writes `~/.aws/config` or `~/.aws/sso/cache`.
  */
-import { createHash } from "node:crypto"
-
 export type Fetch = (input: string, init?: RequestInit) => Promise<Response>
 
 export const SCOPES = ["sso:account:access"]
@@ -135,6 +131,58 @@ export async function createToken(
   throw fail("Finishing the AWS sign-in", response, body)
 }
 
+/** Trades the refresh token for a new access token. A refused refresh means the SSO session is over. */
+export async function refreshAccessToken(
+  fetch: Fetch,
+  region: string,
+  client: Pick<Client, "clientId" | "clientSecret">,
+  refreshToken: string,
+): Promise<Token> {
+  const response = await fetch(`${oidcURL(region)}/token`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      clientId: client.clientId,
+      clientSecret: client.clientSecret,
+      grantType: "refresh_token",
+      refreshToken,
+    }),
+  })
+  const body = await json(response)
+  if (!response.ok) throw fail("Renewing the AWS sign-in", response, body)
+  return {
+    accessToken: String(body.accessToken),
+    expiresIn: Number(body.expiresIn ?? 3600),
+    // AWS may rotate the refresh token; keep the old one when it does not.
+    refreshToken: typeof body.refreshToken === "string" ? body.refreshToken : refreshToken,
+  }
+}
+
+export type RoleCredentials = { accessKeyId: string; secretAccessKey: string; sessionToken: string; expiration: number }
+
+/** Short-lived credentials for one account and role (the portal's GetRoleCredentials). */
+export async function getRoleCredentials(
+  fetch: Fetch,
+  region: string,
+  accessToken: string,
+  accountId: string,
+  roleName: string,
+): Promise<RoleCredentials> {
+  const url = new URL(`${portalURL(region)}/federation/credentials`)
+  url.searchParams.set("account_id", accountId)
+  url.searchParams.set("role_name", roleName)
+  const response = await fetch(url.toString(), { headers: { "x-amz-sso_bearer_token": accessToken } })
+  const body = await json(response)
+  if (!response.ok) throw fail("Getting AWS role credentials", response, body)
+  const role = (body.roleCredentials ?? {}) as Record<string, unknown>
+  return {
+    accessKeyId: String(role.accessKeyId),
+    secretAccessKey: String(role.secretAccessKey),
+    sessionToken: String(role.sessionToken),
+    expiration: Number(role.expiration),
+  }
+}
+
 export async function pollToken(
   fetch: Fetch,
   region: string,
@@ -206,79 +254,6 @@ export function pick<T>(items: T[], wanted: string | undefined, id: (item: T) =>
   if (items.length === 1) return items[0]
   if (items.length === 0) throw new SsoError(`Your AWS access has no ${noun}s.`, "not_found")
   throw new SsoError(`Choose a ${noun} and sign in again. Available: ${items.map(describe).join(", ")}.`, "ambiguous")
-}
-
-/** The file the AWS SDK reads for an `sso-session`: SHA-1 of the session name, in `~/.aws/sso/cache`. */
-export const cacheFileName = (sessionName: string) => `${createHash("sha1").update(sessionName).digest("hex")}.json`
-
-const iso = (ms: number) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z")
-
-export function tokenCache(input: {
-  startUrl: string
-  region: string
-  client: Client
-  token: Token
-  now: number
-}) {
-  return {
-    startUrl: input.startUrl,
-    region: input.region,
-    accessToken: input.token.accessToken,
-    expiresAt: iso(input.now + input.token.expiresIn * 1000),
-    clientId: input.client.clientId,
-    clientSecret: input.client.clientSecret,
-    registrationExpiresAt: iso(input.client.clientSecretExpiresAt * 1000),
-    ...(input.token.refreshToken ? { refreshToken: input.token.refreshToken } : {}),
-  }
-}
-
-/**
- * Replaces the `[header]` section of an INI file, or appends it, leaving every other section and comment as it was.
- */
-export function upsertIniSection(text: string, header: string, entries: Record<string, string>): string {
-  const eol = text.includes("\r\n") ? "\r\n" : "\n"
-  const lines = text.length ? text.split(/\r?\n/) : []
-  const block = [`[${header}]`, ...Object.entries(entries).map(([key, value]) => `${key} = ${value}`)]
-  const isHeader = (line: string) => /^\s*\[[^\]]+\]\s*$/.test(line)
-  const start = lines.findIndex((line) => line.trim() === `[${header}]`)
-  if (start === -1) {
-    while (lines.length && lines[lines.length - 1].trim() === "") lines.pop()
-    const out = lines.length ? [...lines, "", ...block] : block
-    return out.join(eol) + eol
-  }
-  let end = start + 1
-  while (end < lines.length && !isHeader(lines[end])) end++
-  // Keep the blank lines that separated this section from the next one.
-  let tail = end
-  while (tail > start + 1 && lines[tail - 1].trim() === "") tail--
-  const out = [...lines.slice(0, start), ...block, ...lines.slice(tail)]
-  while (out.length && out[out.length - 1].trim() === "") out.pop()
-  return out.join(eol) + eol
-}
-
-export type Profile = {
-  profile: string
-  session: string
-  startUrl: string
-  ssoRegion: string
-  accountId: string
-  roleName: string
-  region: string
-}
-
-/** Writes the `sso-session` and `profile` sections `aws sso login` would, so the default chain resolves them. */
-export function writeProfile(config: string, profile: Profile): string {
-  const withSession = upsertIniSection(config, `sso-session ${profile.session}`, {
-    sso_start_url: profile.startUrl,
-    sso_region: profile.ssoRegion,
-    sso_registration_scopes: SCOPES.join(","),
-  })
-  return upsertIniSection(withSession, profile.profile === "default" ? "default" : `profile ${profile.profile}`, {
-    sso_session: profile.session,
-    sso_account_id: profile.accountId,
-    sso_role_name: profile.roleName,
-    region: profile.region,
-  })
 }
 
 /** Normalizes what people paste as a start URL: `d-123.awsapps.com/start` or `https://…/start/#/`. */
