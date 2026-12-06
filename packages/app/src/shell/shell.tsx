@@ -27,6 +27,8 @@ import { createPanelMotion, guardClosingFocus, panelOpacity, setPanelResizing } 
 import { createSidebarPeek } from "@/shell/sidebar-peek"
 import { windowDragEnabled } from "@/session/header/drag-area"
 import { useLayout } from "@/shell/state/layout"
+import { KrnlStatusBar } from "@/shell/status-bar/status-bar"
+import { StatusBarFeeds } from "@/shell/status-bar/feeds"
 
 type SidebarPose = { closed: number; peek: number | undefined }
 
@@ -409,6 +411,10 @@ function MainShell(props: ParentProps) {
       {/* On touch devices the active composer moves its actions here: the bottom edge, or the top of the keyboard.
           Last in order, so it stays below a bottom titlebar (also order-last, but earlier in the DOM). */}
       <div data-slot="composer-touch-bar-mount" class="order-last shrink-0" />
+      <Show when={!mobile()}>
+        <StatusBarFeeds />
+        <KrnlStatusBar />
+      </Show>
       <PluginSlot at="window.bottom" input={{}} />
       <ToastRegion />
       <UploadToastHost />

@@ -5,6 +5,7 @@ import { FSUtil } from "@opencode/util/fs-util"
 import { Global } from "@opencode/util/global"
 import { Provider } from "../../provider.js"
 import { credentialSettings, metadataSettings } from "./credential-settings.js"
+import { awsSsoMethod, AWS_SSO_METHOD } from "./aws-sso-method.js"
 
 // Ambient inputs the AWS default credential chain can turn into credentials
 // without any key stored in opencode. Mirrors the presence checks the AWS CLI
@@ -47,6 +48,8 @@ export const AmazonBedrockPlugin = define({
       .filter(Boolean)
       .toSorted()
     yield* ctx.integration.transform((editor) => {
+      // Krnl: in-app IAM Identity Center sign-in, listed first.
+      editor.method.update(awsSsoMethod())
       // models.dev advertises AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, and
       // AWS_REGION alongside the bearer token. Only the bearer token is a key;
       // the rest feed the SigV4 credential chain and must not become one.
@@ -85,8 +88,9 @@ export const AmazonBedrockPlugin = define({
     })
     // The AWS profile method stores its form answer as credential metadata.
     const login = yield* credentialSettings(ctx, Provider.ID.amazonBedrock, (value) =>
-      value.type === "external" && value.methodID === "aws-profile"
-        ? metadataSettings(value.metadata, ["profile"])
+      (value.type === "external" && value.methodID === "aws-profile") ||
+      (value.type === "oauth" && value.methodID === AWS_SSO_METHOD)
+        ? metadataSettings(value.metadata, ["profile", "region"])
         : {},
     )
     yield* ctx.provider.transform((evt) => {

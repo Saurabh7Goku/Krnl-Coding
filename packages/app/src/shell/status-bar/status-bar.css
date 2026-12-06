@@ -1,0 +1,57 @@
+[data-component="krnl-status-bar"] {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 16px;
+  height: 26px;
+  padding: 0 12px;
+  border-top: 1px solid var(--v2-border-border-base, var(--border-weak-base));
+  background: var(--v2-background-bg-base, var(--background-base));
+  color: var(--text-weak);
+  font-family: var(--font-family-mono);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+[data-slot="krnl-status-spacer"] {
+  flex: 1;
+}
+
+[data-slot="krnl-status-item"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+button[data-slot="krnl-status-item"] {
+  cursor: pointer;
+}
+
+button[data-slot="krnl-status-item"]:hover {
+  color: var(--text-strong);
+}
+
+button[data-slot="krnl-status-item"]:focus-visible {
+  outline: 1px solid var(--krnl-accent);
+  outline-offset: 2px;
+}
+
+[data-slot="krnl-status-item"][data-tone="ok"] [data-slot="krnl-status-dot"] {
+  color: var(--krnl-accent);
+}
+
+[data-slot="krnl-status-item"][data-tone="warn"] [data-slot="krnl-status-dot"] {
+  color: var(--text-warning-base, #e8b14a);
+}
+
+[data-slot="krnl-status-item"][data-tone="error"] [data-slot="krnl-status-dot"] {
+  color: var(--text-critical-base, #ef5f4a);
+}

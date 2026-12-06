@@ -459,9 +459,11 @@ function unresolvedProviderVariables(model: RuntimeInfo, baseURL: string) {
 const nativeCredentialSettings = (model: RuntimeInfo, specifier: string, credential: Credential.Value | undefined) => {
   if (!credential) return {}
   if (credential.type === "key") return { apiKey: credential.key }
-  if (credential.type === "oauth") return tokenSettings(specifier, credential.access)
   // The Bedrock plugin projects the saved profile into settings; SigV4 keeps an ambient bearer token from taking over.
+  // Krnl: this also covers the in-app AWS SSO sign-in, whose OAuth access token is an SSO portal token and must never
+  // be sent to Bedrock as a bearer key.
   if (specifier.startsWith("@opencode/ai/providers/amazon-bedrock")) return { auth: "sigv4" }
+  if (credential.type === "oauth") return tokenSettings(specifier, credential.access)
   // The Azure plugin's request hooks replace this with an Entra ID token from the Azure CLI; it only gets the
   // request past the package's own credential check.
   if (model.providerID === Provider.ID.azure) return tokenSettings(specifier, "azure-cli")
