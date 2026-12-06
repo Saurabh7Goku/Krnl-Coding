@@ -6,6 +6,7 @@ import { createEffect, createSignal, on, onCleanup, onMount } from "solid-js"
 import { seedPosition, type DrawEdge, type DrawNode, type LinkKind } from "./model"
 
 const ACCENT = "#c6f432"
+
 const DIMMED = "#262b2d"
 
 const EDGE_COLORS = {
@@ -19,9 +20,12 @@ const EDGE_COLORS = {
 
 /** Larger graphs lay out in a worker so the window stays responsive; small ones settle synchronously. */
 const WORKER_THRESHOLD = 160
+
 const WORKER_RUN_MS = 1800
+
 /** Focus views this small show every label; bigger ones let sigma thin them out. */
 const ALL_LABELS = 48
+
 const FONT = '"JetBrains Mono Variable", "JetBrains Mono", Consolas, monospace'
 
 /** Hover label in the Kernel look: dark panel, hairline border, light text (sigma draws a white box by default). */

@@ -93,6 +93,7 @@ test("folder overview keeps known folders and weighted links", () => {
     },
     2,
   )
+
   expect(graph.nodes.map((node) => node.key)).toEqual(["folder:src", "folder:lib"])
   expect(graph.edges.map((edge) => edge.key)).toEqual(["folder:src>folder:lib"])
 })

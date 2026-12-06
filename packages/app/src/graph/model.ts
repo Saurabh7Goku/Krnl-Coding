@@ -64,27 +64,27 @@ const TEST_PATH =
 
 export const isTestPath = (path: string) => TEST_PATH.test(path)
 
-const KIND_OF = {
-  file: "file",
-  class: "class",
-  interface: "class",
-  function: "function",
-  method: "method",
-  type: "type",
-} as const satisfies { [kind: string]: NodeKind }
+const KIND_OF = new Map<string, NodeKind>([
+  ["file", "file"],
+  ["class", "class"],
+  ["interface", "class"],
+  ["function", "function"],
+  ["method", "method"],
+  ["type", "type"],
+])
 
 /** The viewer's kind for a symbol: anything in a test file is a test. */
 export function viewKind(symbol: Pick<GraphSymbol, "kind" | "path">): NodeKind {
   if (isTestPath(symbol.path)) return "test"
 
-  return symbol.kind in KIND_OF ? KIND_OF[symbol.kind as keyof typeof KIND_OF] : "function"
+  return KIND_OF.get(symbol.kind) ?? "function"
 }
 
 /** Edge kinds as the viewer groups them: implements draws with inherits. */
 export const linkKind = (kind: string): LinkKind => {
   if (kind === "implements") return "inherits"
 
-  return (LINK_KINDS as readonly string[]).includes(kind) ? (kind as LinkKind) : "calls"
+  return LINK_KINDS.find((link) => link === kind) ?? "calls"
 }
 
 export type DrawNode = { key: string; label: string; kind: NodeKind | "folder"; color: string; size: number }
@@ -109,9 +109,11 @@ export function buildFocusGraph(view: Pick<GraphView, "nodes" | "edges">, filter
   const kept = new Map(
     view.nodes.filter((node) => filters.kinds.has(viewKind(node))).map((node) => [node.id, node] as const),
   )
+
   const edges = view.edges.filter(
     (edge) => kept.has(edge.src) && kept.has(edge.dst) && edge.src !== edge.dst && filters.links.has(linkKind(edge.kind)),
   )
+
   const degree = new Map<number, number>()
 
   for (const edge of edges) {
@@ -181,7 +183,7 @@ export function buildFolderGraph(view: Pick<GraphView, "folders" | "folderLinks"
 
 /** How many nodes of each kind a view holds, for the filter list. */
 export function kindCounts(nodes: readonly Pick<GraphSymbol, "kind" | "path">[]) {
-  const counts = Object.fromEntries(NODE_KINDS.map((kind) => [kind, 0])) as Record<NodeKind, number>
+  const counts = { file: 0, class: 0, function: 0, method: 0, type: 0, test: 0 } satisfies { [K in NodeKind]: number }
 
   for (const node of nodes) counts[viewKind(node)] += 1
 

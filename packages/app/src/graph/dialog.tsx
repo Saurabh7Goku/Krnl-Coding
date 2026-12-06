@@ -48,7 +48,7 @@ const TABS = [
   { id: "health", label: "Index health" },
 ] as const satisfies readonly { id: Tab; label: string }[]
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error))
+const errorText = (error: Error) => error.message
 
 /** The status poll: quick while indexing, slow when idle. */
 function createStatus(api: Api, location: { directory: string }) {
@@ -198,7 +198,7 @@ function StatusPill(props: { status: Status }) {
 }
 
 /** An error block with the reason and a retry, never a blank panel. */
-function Failed(props: { error: unknown; retry: () => void }) {
+function Failed(props: { error: Error; retry: () => void }) {
   return (
     <div data-slot="krnl-graph-empty" role="alert">
       <span>Couldn't load this view: {errorText(props.error)}</span>
@@ -213,16 +213,19 @@ function Empty(props: { children: JSX.Element }) {
   return <div data-slot="krnl-graph-empty">{props.children}</div>
 }
 
+type GraphState = {
+  focus?: string
+  depth: number
+  selected?: number
+  search: string
+  trail: { focus: string; label: string }[]
+}
+
 // Graph tab -------------------------------------------------------------------------------------------------------
 
 function GraphTab(props: { api: Api; location: { directory: string }; status?: Status }) {
-  const [state, setState] = createStore({
-    focus: undefined as string | undefined,
-    depth: 1,
-    selected: undefined as number | undefined,
-    search: "",
-    trail: [] as { focus: string; label: string }[],
-  })
+  const [state, setState] = createStore<GraphState>({ depth: 1, search: "", trail: [] })
+
   const [kinds, setKinds] = createSignal<ReadonlySet<NodeKind>>(allFilters().kinds)
   const [links, setLinks] = createSignal<ReadonlySet<LinkKind>>(allFilters().links)
   let canvas: CanvasHandle | undefined
@@ -661,6 +664,7 @@ function NotesTab(props: { api: Api; location: { directory: string }; onChange: 
   const [filter, setFilter] = createStore({ q: "", stale: false })
   const [editing, setEditing] = createStore({ id: 0, text: "" })
   const [draft, setDraft] = createStore({ target: "", text: "", error: "" })
+
   const [notes, { refetch }] = createResource(
     () => ({ q: filter.q.trim(), stale: filter.stale }),
     (input) =>
@@ -680,7 +684,7 @@ function NotesTab(props: { api: Api; location: { directory: string }; onChange: 
       setDraft({ target: "", text: "", error: "" })
       changed()
     } catch (error) {
-      setDraft("error", errorText(error))
+      setDraft("error", error instanceof Error ? error.message : "Couldn't save the note.")
     }
   }
 
