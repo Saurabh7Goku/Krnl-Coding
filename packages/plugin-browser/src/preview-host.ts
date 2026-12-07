@@ -29,6 +29,8 @@ export interface Interface {
   /** The server's last `lines` output lines. */
   readonly logs: (name: string, lines?: number) => Effect.Effect<string, PreviewError>
   readonly stop: (name: string) => Effect.Effect<void, PreviewError>
+  /** `preview.check` from krnl.json: whether to check the preview for console errors before finishing. Default true. */
+  readonly checkEnabled: () => Effect.Effect<boolean>
 }
 
 export const Reference = Context.Reference<Interface | undefined>("@krnl/PreviewHost", {

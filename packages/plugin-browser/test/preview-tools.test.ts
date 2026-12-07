@@ -22,6 +22,7 @@ const fakeHost = (start: PreviewHost.Interface["start"], running: readonly Previ
   list: () => Effect.succeed(running),
   logs: () => Effect.succeed("one\ntwo"),
   stop: () => Effect.void,
+  checkEnabled: () => Effect.succeed(true),
 })
 
 const setup = (host: PreviewHost.Interface | undefined) => {

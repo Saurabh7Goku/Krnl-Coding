@@ -21,6 +21,8 @@ export type Spawn = (input: { readonly command: string; readonly cwd: string }) 
 export type Input = {
   /** The configured servers, read on every start so `krnl.json` edits apply at once. */
   readonly servers: () => Effect.Effect<readonly ConfigPreview.Server[]>
+  /** `preview.check`; the automatic UI check runs unless it is false. */
+  readonly checkEnabled?: () => Effect.Effect<boolean>
   readonly detect: () => Effect.Effect<ConfigPreview.Server | undefined>
   readonly spawn: Spawn
   readonly directory: string
@@ -154,6 +156,7 @@ export const make = Effect.fnUntraced(function* (input: Input) {
   }
 
   return {
+    checkEnabled: input.checkEnabled ?? (() => Effect.succeed(true)),
     resolve: (name?: string) =>
       pick(name).pipe(
         Effect.map((config) => ({

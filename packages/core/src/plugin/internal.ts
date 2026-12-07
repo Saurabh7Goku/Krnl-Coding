@@ -297,6 +297,7 @@ export const list = Effect.fn("PluginInternal.list")(function* () {
   // Dev servers belong to the project and stop with this scope (the project closes or Krnl quits).
   const preview = yield* PreviewServers.make({
     servers: () => config.entries().pipe(Effect.map((entries) => Config.latest(entries, "preview")?.servers ?? [])),
+    checkEnabled: () => config.entries().pipe(Effect.map((entries) => Config.latest(entries, "preview")?.check !== false)),
     detect: () => PreviewDetect.detect(location.project.directory).pipe(Effect.provideContext(context)),
     spawn: yield* PreviewServers.spawnWithShell.pipe(Effect.provideContext(context)),
     directory: location.project.directory,
