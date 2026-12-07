@@ -31,6 +31,8 @@ const make = (options: {
   checks?: ConfigChecks.Commands
   script?: ReadonlyMap<string, readonly Status[]>
   affected?: readonly string[]
+  exists?: (file: string) => boolean
+  quote?: CheckRun.Quote
 }) => {
   const runner = fakeRunner(options.script ?? new Map())
   const engine = CheckEngine.make({
@@ -41,6 +43,8 @@ const make = (options: {
     run: runner.run,
     directory: "/project",
     affectedTests: () => options.affected ?? [],
+    exists: options.exists,
+    quote: options.quote,
   })
 
   return { engine, calls: runner.calls }
@@ -171,5 +175,42 @@ describe("CheckEngine", () => {
     await run(engine.afterEdit({ sessionID: "a", files: ["src/a.ts"] }))
     expect(await run(engine.idle("b"))).toBeUndefined()
     expect(await run(engine.idle("a"))).toContain("round 1 of 3")
+  })
+
+  test("commands get paths quoted for the user's shell", async () => {
+    const { engine, calls } = make({
+      checks: { lint: "lint $FILES" },
+      hooks: { after_edit: [{ command: "fmt $FILE" }] },
+      quote: (file) => `'${file}'`,
+    })
+
+    await run(engine.afterEdit({ sessionID: "s", files: ["app/(home)/page.tsx"] }))
+    expect(calls.map((call) => call.command)).toEqual(["fmt 'app/(home)/page.tsx'", "lint 'app/(home)/page.tsx'"])
+  })
+
+  test("lint without $FILES runs only at the finish gate, not after each edit", async () => {
+    const { engine, calls } = make({ checks: { lint: "eslint ." } })
+
+    expect(await run(engine.afterEdit({ sessionID: "s", files: ["src/a.ts"] }))).toBe("")
+    expect(calls).toHaveLength(0)
+    await run(engine.idle("s"))
+    expect(calls.map((call) => call.command)).toEqual(["eslint ."])
+  })
+
+  test("files deleted since they were edited are left out of the gate", async () => {
+    const present = new Set(["src/a.ts", "src/b.ts"])
+    const { engine, calls } = make({ checks: { lint: "eslint $FILES" }, exists: (file) => present.has(file) })
+
+    await run(engine.afterEdit({ sessionID: "s", files: ["src/a.ts", "src/b.ts"] }))
+    present.delete("src/b.ts")
+    calls.length = 0
+    await run(engine.idle("s"))
+    expect(calls.map((call) => call.command)).toEqual(["eslint src/a.ts"])
+
+    present.delete("src/a.ts")
+    await run(engine.afterEdit({ sessionID: "t", files: ["src/a.ts"] }))
+    calls.length = 0
+    expect(await run(engine.idle("t"))).toBeUndefined()
+    expect(calls).toHaveLength(0)
   })
 })

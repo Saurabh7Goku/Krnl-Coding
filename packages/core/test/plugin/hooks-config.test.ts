@@ -72,6 +72,7 @@ const setup = async (settings: { hooks?: unknown; checks?: unknown }, statuses: 
       affectedTests: () => [],
       detect: () => Effect.succeed({}),
       exists: () => true,
+      quote: () => Effect.succeed((file: string) => file),
     }).pipe(Effect.scoped),
   )
 
@@ -152,5 +153,40 @@ describe("krnl.hooks plugin", () => {
     await Effect.runPromise(captured.idle!({ sessionID: "ses_1", background: [] } as never))
     expect(commands).toHaveLength(0)
     expect(synthetic).toHaveLength(0)
+  })
+
+  test("a write call is checked by its input path, since its result lists no files", async () => {
+    const { captured, commands } = await setup({ checks: { lint: "lint $FILES" } }, new Map())
+    // SAFETY: the real write tool's result is `{ output }` with no metadata; only the fields the plugin reads are set.
+    const event = {
+      tool: "write",
+      sessionID: "ses_1",
+      agent: "build",
+      status: "completed",
+      input: { path: "src/new.ts", content: "export {}" },
+      result: { content: [{ type: "text", text: "Created file successfully: src/new.ts" }] },
+    } as unknown as ToolHooks["execute.after"]
+
+    await Effect.runPromise(captured.after!(event))
+    expect(commands).toEqual(["lint src/new.ts"])
+  })
+
+  test("files outside the project are not checked", async () => {
+    const { captured, commands } = await setup({ checks: { lint: "lint $FILES" } }, new Map())
+
+    await Effect.runPromise(captured.after!(editEvent("edit", ["../other/a.ts", "/elsewhere/b.ts"])))
+    expect(commands).toHaveLength(0)
+  })
+
+  test("the gate waits for the session's own subagent but not for a background shell", async () => {
+    const { captured, synthetic } = await setup({ checks: { lint: "lint $FILES" } }, new Map([["lint src/a.ts", "failed"]]))
+    const subagent = { kind: "subagent", sessionID: "ses_1", childSessionID: "ses_2", agent: "general", description: "x" }
+    const shell = { kind: "shell", sessionID: "ses_1", shellID: "sh_1", command: "bun run dev" }
+
+    await Effect.runPromise(captured.after!(editEvent("edit", ["src/a.ts"])))
+    await Effect.runPromise(captured.idle!({ sessionID: "ses_1", background: [subagent] } as never))
+    expect(synthetic).toHaveLength(0)
+    await Effect.runPromise(captured.idle!({ sessionID: "ses_1", background: [shell] } as never))
+    expect(synthetic).toHaveLength(1)
   })
 })

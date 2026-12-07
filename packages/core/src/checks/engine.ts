@@ -13,6 +13,10 @@ export type Input = {
   readonly directory: string
   /** The tests the code graph links to the edited files. */
   readonly affectedTests: (files: readonly string[]) => readonly string[]
+  /** Whether an edited file (relative to `directory`) still exists. Files deleted since are left out of the gate. */
+  readonly exists?: (file: string) => boolean
+  /** Quotes a path for the shell the commands run in; see `CheckRun.quoterFor`. */
+  readonly quote?: CheckRun.Quote
 }
 
 export type ToolEvent = { readonly tool: string; readonly input: unknown; readonly sessionID: string }
@@ -52,6 +56,8 @@ export function make(input: Input) {
   const sessions = new Map<string, Session>()
   const retries = input.checks.retries ?? DEFAULT_RETRIES
   const checkTimeout = input.checks.timeout_ms ?? CHECK_TIMEOUT_MS
+  const expand = (command: string, token: string, files: readonly string[]) =>
+    CheckRun.expand(command, new Map([[token, files]]), input.quote)
 
   const session = (id: string) => {
     const existing = sessions.get(id)
@@ -103,13 +109,14 @@ export function make(input: Input) {
       for (const hook of input.hooks.after_edit ?? [])
         for (const file of event.files) {
           if (hook.extensions && !hook.extensions.includes(path.extname(file))) continue
-          const command = CheckRun.expand(hook.command, new Map([["$FILE", [file]]]))
+          const command = expand(hook.command, "$FILE", [file])
 
           results.push(yield* execute(command, new Map([...sessionEnv, ["KRNL_FILE", file]]), hook.timeout_ms ?? HOOK_TIMEOUT_MS))
         }
 
-      if (input.checks.lint && event.files.length > 0) {
-        const command = CheckRun.expand(input.checks.lint, new Map([["$FILES", event.files]]))
+      // A lint without `$FILES` checks the whole project; that waits for the finish gate instead of every edit.
+      if (input.checks.lint?.includes("$FILES") && event.files.length > 0) {
+        const command = expand(input.checks.lint, "$FILES", event.files)
 
         results.push(yield* execute(command, sessionEnv, checkTimeout))
       }
@@ -128,12 +135,19 @@ export function make(input: Input) {
     Effect.gen(function* () {
       const state = sessions.get(sessionID)
 
-      if (!state || state.edited.size === 0 || state.rounds >= retries) return undefined
-      const edited = [...state.edited]
+      if (!state || state.rounds >= retries) return undefined
+      const edited = [...state.edited].filter((file) => input.exists?.(file) ?? true)
+
+      if (edited.length === 0) {
+        state.edited.clear()
+
+        return undefined
+      }
+
       const env = new Map([["KRNL_SESSION_ID", sessionID]])
       const commands: string[] = []
 
-      if (input.checks.lint) commands.push(CheckRun.expand(input.checks.lint, new Map([["$FILES", edited]])))
+      if (input.checks.lint) commands.push(expand(input.checks.lint, "$FILES", edited))
 
       if (input.checks.typecheck) commands.push(input.checks.typecheck)
 
@@ -142,10 +156,10 @@ export function make(input: Input) {
 
         // `$TESTS` with no linked tests is skipped: an empty list would run the whole suite.
         if (tests === undefined || tests.length > 0)
-          commands.push(CheckRun.expand(input.checks.test, new Map([["$TESTS", tests ?? []]])))
+          commands.push(expand(input.checks.test, "$TESTS", tests ?? []))
       }
 
-      if (input.checks.security) commands.push(CheckRun.expand(input.checks.security, new Map([["$FILES", edited]])))
+      if (input.checks.security) commands.push(expand(input.checks.security, "$FILES", edited))
 
       const results: Ran[] = []
 

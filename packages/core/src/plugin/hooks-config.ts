@@ -2,6 +2,7 @@ export * as HooksConfigPlugin from "./hooks-config.js"
 
 import { ToolFailure } from "@krnl/ai/effect"
 import type { Plugin as PluginApi } from "@krnl/plugin/effect"
+import type { SessionIdleBackground } from "@krnl/plugin/effect/session"
 import { define } from "@krnl/plugin/effect/plugin"
 import type { ConfigChecks } from "@krnl/schema/config/checks"
 import type { ConfigHooks } from "@krnl/schema/config/hooks"
@@ -16,6 +17,7 @@ import { CheckRun } from "../checks/run.js"
 import { FSUtil } from "@krnl/util/fs-util"
 import { Config } from "../config.js"
 import { ConfigEntryObserver } from "../config/plugin/entry-observer.js"
+import { ShellSelect } from "../shell/select.js"
 
 export type Settings = { readonly hooks?: ConfigHooks.Info; readonly checks?: ConfigChecks.Info }
 
@@ -25,12 +27,16 @@ export type Deps = {
   readonly affectedTests: (files: readonly string[]) => readonly string[]
   readonly detect: () => Effect.Effect<ConfigChecks.Commands>
   readonly exists: (file: string) => boolean
+  /** Quotes paths for the shell commands run in. */
+  readonly quote: () => Effect.Effect<CheckRun.Quote>
 }
 
 const EDIT_TOOLS = new Set(["edit", "write", "patch"])
 
-/** The files an edit, write or patch call reports in its result metadata (`files[].file`). */
-function editedFiles(metadata: unknown): readonly string[] {
+/** The files an edit or patch call reports in its result metadata (`files[].file`); a write call lists none, so its `path`. */
+function editedFiles(tool: string, input: unknown, metadata: unknown): readonly string[] {
+  if (tool === "write") return input instanceof Object && "path" in input && typeof input.path === "string" ? [input.path] : []
+
   if (!(metadata instanceof Object) || !("files" in metadata) || !Array.isArray(metadata.files)) return []
 
   return metadata.files.flatMap((entry: unknown) =>
@@ -49,6 +55,12 @@ function appendText(content: Content, text: string): Content {
   if (typeof content === "string") return [{ type: "text" as const, text: content }, item]
 
   return [...content, item]
+}
+
+// The Session's own subagent, image, video or Code Mode job wakes it when done, and the gate runs then. Its shells may
+// never finish (a dev server), so they do not hold the gate back.
+function waiting(sessionID: string, background: ReadonlyArray<SessionIdleBackground>) {
+  return background.some((work) => work.kind !== "shell" && work.sessionID === sessionID)
 }
 
 function sourceOf(metadata: unknown) {
@@ -72,6 +84,7 @@ export const install = Effect.fnUntraced(function* (ctx: PluginApi.Context, deps
       return
     }
     const checks = settings.checks === "auto" ? yield* deps.detect() : (settings.checks ?? {})
+    const quote = yield* deps.quote()
 
     engine = CheckEngine.make({
       // SAFETY: an absent hooks key means no hooks; every field of ConfigHooks.Info is optional.
@@ -80,6 +93,8 @@ export const install = Effect.fnUntraced(function* (ctx: PluginApi.Context, deps
       run: deps.run,
       directory,
       affectedTests: deps.affectedTests,
+      exists: (file) => deps.exists(path.resolve(directory, file)),
+      quote,
     })
   })
 
@@ -97,10 +112,13 @@ export const install = Effect.fnUntraced(function* (ctx: PluginApi.Context, deps
   yield* ctx.tool.hook("execute.after", (event) =>
     Effect.gen(function* () {
       if (!engine || event.status !== "completed" || !EDIT_TOOLS.has(event.tool)) return
-      const files = editedFiles(event.result.metadata)
+      const files = editedFiles(event.tool, event.input, event.result.metadata)
         .map((file) => path.resolve(ctx.location.directory, file))
         .filter(deps.exists)
-        .map((file) => path.relative(directory, file).replaceAll("\\", "/"))
+        .map((file) => path.relative(directory, file))
+        // Outside the project: checks run in the project folder and would lint someone else's code.
+        .filter((file) => !file.startsWith("..") && !path.isAbsolute(file))
+        .map((file) => file.replaceAll("\\", "/"))
 
       if (files.length === 0) return
       const text = yield* engine.afterEdit({ sessionID: event.sessionID, files })
@@ -118,7 +136,7 @@ export const install = Effect.fnUntraced(function* (ctx: PluginApi.Context, deps
 
   yield* ctx.session.hook("experimental.idle", (event) =>
     Effect.gen(function* () {
-      if (!engine || event.background.length > 0) return
+      if (!engine || waiting(event.sessionID, event.background)) return
       const text = yield* engine.idle(event.sessionID)
 
       if (text) yield* ctx.session.synthetic({ sessionID: event.sessionID, text, metadata: { source: "checks" } })
@@ -133,6 +151,7 @@ export const Plugin = define({
   effect: Effect.fn(function* (ctx) {
     const config = yield* Config.Service
     const run = yield* CheckRun.makeRunner
+    const shells = yield* ShellSelect.Service
     const project = { id: ctx.location.project.id, directory: ctx.location.project.directory }
     const holder: { reload?: Effect.Effect<void> } = {}
     const loaded = yield* ConfigEntryObserver.observe(
@@ -149,6 +168,8 @@ export const Plugin = define({
       affectedTests: (files) => CheckAffected.forProject(project, files),
       detect: () => detect,
       exists: existsSync,
+      // Resolved when settings load; the runner resolves per command, so a shell changed in between quotes for the old one.
+      quote: () => shells.resolve({ priority: "config" }).pipe(Effect.map(CheckRun.quoterFor)),
     })
 
     holder.reload = installed.reload

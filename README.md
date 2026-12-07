@@ -39,7 +39,8 @@ Make the agent pass your project's checks before it finishes. Add to `krnl.json`
 - Before the agent finishes a turn that edited files, `lint`, `typecheck`, `test` and `security` run. If any fail, the agent is told what failed and keeps working, for up to `retries` rounds (default 3) per message you send.
 - `"checks": "auto"` reads them from `package.json` scripts, `pyproject.toml` (ruff, mypy or pyright, pytest), `Cargo.toml` or `go.mod`.
 - `hooks.before_tool` runs before matching tool calls (`*` wildcard); exit code **2** rejects the call with the command's output. `hooks.after_edit` (optionally filtered by `extensions`) and `hooks.before_done` run like checks.
-- Commands run through your configured shell. Timeouts: `timeout_ms`, 120 s for checks and 30 s for hooks by default. Output is trimmed to 60 lines.
+- Commands run through your configured shell (PowerShell, cmd or Git Bash), with each path quoted for that shell. Timeouts: `timeout_ms`, 120 s for checks and 30 s for hooks by default. The agent sees at most 60 lines of output: the first few and the last ones, where test runners print failures.
+- A `lint` without `$FILES` checks the whole project, so it runs only before the agent finishes, not after every edit.
 
 | Token or variable | Meaning |
 | --- | --- |
@@ -48,8 +49,6 @@ Make the agent pass your project's checks before it finishes. Add to `krnl.json`
 | `$TESTS` | Test files the code graph links to the edited files; the test check is skipped when there are none |
 | `KRNL_TOOL`, `KRNL_TOOL_INPUT` | The tool name and its input as JSON (`before_tool`) |
 | `KRNL_FILE`, `KRNL_SESSION_ID`, `KRNL_PROJECT_DIR` | The edited file, the session, the project folder |
-
-With `cmd.exe` as your shell, double quotes inside a command may reach the program escaped; use PowerShell or Git Bash for commands that quote arguments.
 
 ## Development
 
