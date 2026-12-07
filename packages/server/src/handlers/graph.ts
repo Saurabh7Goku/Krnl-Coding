@@ -1,7 +1,11 @@
 import { graphFor, estimatedTokensSaved, type GraphEntry } from "@krnl/codegraph/registry"
 import type { Symbol } from "@krnl/codegraph/query"
 import type { NoteRow } from "@krnl/codegraph/store"
+import { Config } from "@krnl/core/config"
 import { Location } from "@krnl/core/location"
+import { lspFor } from "@krnl/lsp/registry"
+import { referenceFinder } from "@krnl/lsp/references"
+import type { LspConfig } from "@krnl/lsp/servers"
 import { InvalidRequestError } from "@krnl/protocol/errors"
 import { Global } from "@krnl/util/global"
 import { Effect } from "effect"
@@ -14,6 +18,40 @@ const graph = Effect.gen(function* () {
 
   return graphFor({ id: location.project.id, directory: location.project.directory }, { dataDir: Global.Path.data })
 })
+
+/**
+ * How long the viewer waits for the language server before showing name-matched links. A server that is still
+ * loading the project (seconds, the first time) keeps checking in the background; the next open shows the result.
+ */
+const VIEWER_WAIT_MS = 2500
+
+/** Lets the project's language server confirm or correct the callers of `ids` before they are shown. Never fails. */
+const confirmCallers = (entry: GraphEntry, ids: readonly number[]) =>
+  Effect.gen(function* () {
+    const config = yield* Config.Service
+    // SAFETY: Config.LSP.Info decodes to exactly the boolean-or-record shape LspConfig describes.
+    const lsp = Config.latest(yield* config.entries(), "lsp") as LspConfig | undefined
+    const root = entry.project.directory
+
+    yield* Effect.promise(() =>
+      Promise.race([
+        entry.confirmCallers(ids, referenceFinder(lspFor(root, lsp), root)).catch(() => []),
+        new Promise((resolve) => setTimeout(resolve, VIEWER_WAIT_MS).unref()),
+      ]),
+    )
+  }).pipe(Effect.ignore)
+
+/** Whether any enabled language server is installed, so caller links can be confirmed. */
+const exactLinksAvailable = Effect.gen(function* () {
+  const location = yield* Location.Service
+  const config = yield* Config.Service
+  // SAFETY: Config.LSP.Info decodes to exactly the boolean-or-record shape LspConfig describes.
+  const lsp = Config.latest(yield* config.entries(), "lsp") as LspConfig | undefined
+
+  return lspFor(location.project.directory, lsp)
+    .status()
+    .some((server) => server.state !== "missing" && server.state !== "disabled")
+}).pipe(Effect.orElseSucceed(() => false))
 
 const symbol = (value: Symbol) => ({
   id: value.id,
@@ -98,6 +136,7 @@ export const GraphHandler = HttpApiBuilder.group(Api, "server.graph", (handlers)
         const ids = resolveFocus(entry, ctx.query.focus)
 
         if (ids.length === 0) return yield* Effect.fail(invalid(`Nothing in the graph matches "${ctx.query.focus}"`, "focus"))
+        yield* confirmCallers(entry, ids)
         const view = entry.queries.neighbourhood(ids.slice(0, 5), depth, limit)
 
         return {
@@ -114,6 +153,8 @@ export const GraphHandler = HttpApiBuilder.group(Api, "server.graph", (handlers)
         const found = entry.queries.nodeById(ctx.query.id)
 
         if (!found) return yield* Effect.fail(invalid(`No node ${ctx.query.id}`, "id"))
+
+        if (found.kind !== "file") yield* confirmCallers(entry, [found.id])
         const impact = entry.queries.impact([found.id], 3)
         const targets = found.kind === "file" ? [found.path] : [`${found.path}#${found.qualified}`, found.path]
 
@@ -151,8 +192,8 @@ export const GraphHandler = HttpApiBuilder.group(Api, "server.graph", (handlers)
           edgeKinds: stats.edgeKinds,
           skipped: entry.queries.skipped(),
           errors: entry.queries.errors(),
-          // Language-server links arrive with Krnl's language-server manager; until then every link is name-based.
-          exactLinks: false,
+          // Caller links are confirmed when some installed language server can answer for this project's files.
+          exactLinks: yield* exactLinksAvailable,
         }
       }),
     )

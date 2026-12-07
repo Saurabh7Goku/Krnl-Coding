@@ -9,9 +9,9 @@ export const defaultServer = "https://opencode.ai/console"
 /** The Krnl Console a credential signed in to. */
 export function server(value: Credential.Value) {
   const server = typeof value.metadata?.server === "string" ? value.metadata.server : defaultServer
-  // Credentials saved before August 2026 store the retired krnl-code.vercel.app host, which maps path-for-path onto
+  // Credentials saved before August 2026 store the retired console.opencode.ai host (OpenCode's hosted service), which maps path-for-path onto
   // the default server; rewriting it lets that host be shut down without forcing those users to reconnect.
-  return server.replace(/^https:\/\/console\.krnl\.ai(?=\/|$)/, defaultServer)
+  return server.replace(/^https:\/\/console\.opencode\.ai(?=\/|$)/, defaultServer)
 }
 
 /** Authenticates a Console request as the credential's member, in the workspace the sign-in chose. */

@@ -8,6 +8,8 @@ import {
 } from "@/session/composer/session-composer-region"
 import { SessionActivityChips, type SessionActivityItem } from "@/session/composer/activity-chips"
 import { SessionComposerLane } from "@/session/composer/composer-lane"
+import { describeActivity } from "@/session/composer/working"
+import { WorkingBar } from "@/session/composer/working-bar"
 import { SessionTodoPill } from "@/session/composer/todo-pill"
 import type { Todo } from "@/session/composer/todos"
 import { SettingsProvider } from "@/settings/model"
@@ -315,6 +317,14 @@ function SessionSurfaceState(props: SessionPreviewProps & { onReset: () => void 
                     }
                     above={
                       <SettingsProvider>
+                        <Show when={props.document.status.type !== "idle" && describeActivity(props.document.messages)}>
+                          {(current) => (
+                            <WorkingBar
+                              activity={current()}
+                              onStop={() => setState("activity", "Requested a local stop")}
+                            />
+                          )}
+                        </Show>
                         <SessionComposerLane>
                           <SessionActivityChips
                             subagents={props.activity?.subagents ?? []}

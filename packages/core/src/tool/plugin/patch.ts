@@ -16,6 +16,7 @@ import { Permission } from "../../permission.js"
 import DESCRIPTION from "../patch.txt"
 import GRAMMAR from "../patch-grammar.txt"
 import { fileDiff } from "./file-diff.js"
+import { makeDiagnosticsFeedback } from "./lsp-feedback.js"
 
 export const name = "patch"
 
@@ -55,6 +56,7 @@ export const Plugin = {
     const formatter = yield* Formatter.Service
     const permission = yield* Permission.Service
     const flags = yield* Flag.Service
+    const feedback = yield* makeDiagnosticsFeedback
 
     yield* ctx.tool
       .transform((editor) =>
@@ -282,6 +284,14 @@ export const Plugin = {
                 const target = change.type === "update" && change.moveTarget ? change.moveTarget : change.target
                 return patchFile(change, formatted.get(FileAccess.key(target)))
               })
+              // Language-server errors in the files the patch wrote (the first five), like edit and write report.
+              const diagnostics = yield* Effect.forEach(
+                [...updates.values()].flatMap((update) => (update.content === null ? [] : [update.target])).slice(0, 5),
+                (target) =>
+                  feedback(target.absolute).pipe(
+                    Effect.map((text) => (text ? `\n\n${target.resource}:${text.replace(/^\n+/, " ")}` : "")),
+                  ),
+              )
               return {
                 // The multi-file patch contract intentionally leaves structured output empty.
                 output: {},
@@ -290,7 +300,7 @@ export const Plugin = {
                   ...files.map(
                     (file) => `${file.status === "added" ? "A" : file.status === "deleted" ? "D" : "M"} ${file.file}`,
                   ),
-                ].join("\n"),
+                ].join("\n") + diagnostics.join(""),
                 metadata: { files },
               }
             }).pipe(fileMutation.withLock(lockTargets), Effect.mapError(toolFailure("Unable to apply patch")))

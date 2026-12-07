@@ -353,7 +353,7 @@ describe("PluginSupervisor", () => {
         )
         const status = (id: string) => inventory.find((plugin) => plugin.id === id)?.state.status
         expect(status("krnl.config.policy")).toBe("active")
-        expect(status("krnl.provider.krnl")).toBe("active")
+        // Krnl does not register the hosted Console provider (see plugin/provider.ts), so only policy is checked here.
         // Removals still apply to everything else, including instance and builtin plugins.
         expect(status("krnl.config.agent")).toBeUndefined()
         expect(inventory.some((plugin) => plugin.id === id)).toBe(targets[0] !== "*")

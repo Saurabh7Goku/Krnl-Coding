@@ -14,6 +14,7 @@ import { AbsolutePath } from "../../schema.js"
 import { Skill } from "../../skill.js"
 import { ReadToolFileSystem } from "../read-filesystem.js"
 import { Environment } from "../../environment/index.js"
+import { makeLanguageServerWarmer } from "./lsp-feedback.js"
 
 export const name = "read"
 const LocationInput = Schema.Struct({
@@ -53,6 +54,7 @@ export const Plugin = {
     const currentWorkingDirectory = yield* Environment.workingDirectoryResolver
     const flags = yield* Flag.Service
     const discovery = yield* InstructionDiscovery.Service
+    const warm = yield* makeLanguageServerWarmer
 
     yield* ctx.tool
       .transform((editor) =>
@@ -171,6 +173,8 @@ export const Plugin = {
                   Effect.catch(() => Effect.void),
                   Effect.catchDefect(() => Effect.void),
                 )
+              // A file the agent reads is often one it edits next: have its language server ready by then.
+              if (result.content.type === "text") yield* warm(result.target.absolute)
               return { output: result.content, path: result.path }
             }).pipe(
               Effect.flatMap((result) => {

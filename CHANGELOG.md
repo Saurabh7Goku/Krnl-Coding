@@ -2,6 +2,14 @@
 
 Release notes for Krnl, newest first.
 
+## v0.1.1 — 2026-12-07
+
+- Language-server errors now reach the agent from its first edit to a file. Reading a file starts its language server early, and patches report diagnostics too.
+- Memory Graph caller links are confirmed by the project's language server where one is installed. Links that are still matched by name only are marked "(by name)", and the Health tab says which mode is active.
+- New working bar above the composer: what the agent is doing now (editing, running, searching, thinking), steps finished, elapsed time, and Stop (Esc).
+- Stop is now Escape only, so Ctrl+G always opens the Memory Graph.
+- Fixed the desktop dev build and sign-in to OpenCode's hosted services after the rename.
+
 ## v0.1.0 — 2026-12-07
 
 First Krnl release, for Windows.

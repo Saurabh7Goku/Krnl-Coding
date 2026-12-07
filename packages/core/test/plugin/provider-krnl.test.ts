@@ -1130,7 +1130,7 @@ describe("KrnlPlugin", () => {
     }),
   )
 
-  it.effect("sends credentials saved with the retired krnl-code.vercel.app host to the default Console", () =>
+  it.effect("sends credentials saved with the retired console.opencode.ai host to the default Console", () =>
     Effect.gen(function* () {
       const credentials = yield* Credential.Service
       const requests: string[] = []
@@ -1140,7 +1140,7 @@ describe("KrnlPlugin", () => {
       })
       yield* credentials.create({
         integrationID: Integration.ID.make("krnl"),
-        value: Credential.Key.make({ type: "key", key: "secret", metadata: { server: "https://krnl-code.vercel.app" } }),
+        value: Credential.Key.make({ type: "key", key: "secret", metadata: { server: "https://console.opencode.ai" } }),
       })
       yield* addPlugin().pipe(Effect.provideService(HttpClient.HttpClient, http))
       yield* drain
@@ -2211,10 +2211,10 @@ describe("KrnlPlugin", () => {
       }),
     )
 
-  it.effect("defaults to gzip when Console config targets an krnl-code.vercel.app host", () =>
+  it.effect("defaults to gzip when Console config targets an opencode.ai host (OpenCode's hosted service)", () =>
     Effect.gen(function* () {
       expect(
-        yield* resolveFromConsole("https://krnl-code.vercel.app", {
+        yield* resolveFromConsole("https://dev.opencode.ai", {
           baseURL: "https://dev.opencode.ai/inference/openai/v1",
         }),
       ).toBe("gzip")
@@ -2224,7 +2224,7 @@ describe("KrnlPlugin", () => {
   it.effect("honors Console remote encoding kill switch", () =>
     Effect.gen(function* () {
       expect(
-        yield* resolveFromConsole("https://krnl-code.vercel.app", {
+        yield* resolveFromConsole("https://dev.opencode.ai", {
           baseURL: "https://dev.opencode.ai/inference/openai/v1",
           encoding: "none",
         }),

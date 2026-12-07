@@ -651,7 +651,8 @@ export function createComposerModel(adapter: ComposerAdapter, options?: { queue?
       id: "prompt.stop",
       title: language.t("command.prompt.stop"),
       category: language.t("command.category.session"),
-      keybind: "escape,ctrl+g",
+      // Krnl: Ctrl+G opens the Memory Graph, so Stop is Escape only.
+      keybind: "escape",
       editable: true,
       target: editorElement,
       disabled: !adapter.working() && !submitView().held,

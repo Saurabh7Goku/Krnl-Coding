@@ -1,0 +1,57 @@
+import { describe, expect, test } from "bun:test"
+import type { SessionMessageInfo } from "@krnl/client/promise"
+import { describeActivity, describeTool, formatElapsed } from "./working"
+
+// SAFETY: test fixtures carry only the fields describeActivity reads.
+const user = (created: number) => ({ type: "user", id: `u${created}`, text: "go", time: { created } }) as SessionMessageInfo
+
+// SAFETY: as above.
+const assistant = (content: unknown[]) => ({ type: "assistant", id: "a", time: { created: 2 }, content }) as SessionMessageInfo
+
+const done = (name: string) => ({ type: "tool", id: name, name, state: { status: "completed", input: {}, content: [] } })
+
+describe("working activity", () => {
+  test("names the running tool and counts finished steps since the last user message", () => {
+    const activity = describeActivity([
+      user(1),
+      assistant([done("read"), done("grep")]),
+      user(10),
+      assistant([
+        done("read"),
+        { type: "tool", id: "e", name: "edit", state: { status: "running", input: { path: "src/app/store.ts" }, metadata: {} } },
+      ]),
+    ])
+
+    expect(activity).toEqual({ kind: "edit", label: "Editing store.ts", detail: "src/app/store.ts", steps: 1, since: 10 })
+  })
+
+  test("reads a tool's input while it is still streaming", () => {
+    const activity = describeActivity([
+      user(1),
+      assistant([{ type: "tool", id: "s", name: "shell", state: { status: "streaming", input: '{"command":"bun test src/edi' } }]),
+    ])
+
+    expect(activity?.label).toBe("Running bun test src/edi")
+  })
+
+  test("thinking, writing, and between steps", () => {
+    expect(describeActivity([user(1), assistant([{ type: "reasoning", text: "hm" }])])?.label).toBe("Thinking")
+    expect(describeActivity([user(1), assistant([{ type: "text", text: "Done" }])])?.label).toBe("Writing the answer")
+    expect(describeActivity([user(1), assistant([done("read")])])?.label).toBe("Deciding the next step")
+    expect(describeActivity([user(1)])?.label).toBe("Starting")
+    expect(describeActivity([])).toBeUndefined()
+  })
+
+  test("tool labels", () => {
+    expect(describeTool("grep", new Map([["pattern", "useCodeEditor"]])).label).toBe("Searching for useCodeEditor")
+    expect(describeTool("webfetch", new Map([["url", "https://krnl-code.vercel.app"]])).label).toBe("Looking up https://krnl-code.vercel.app")
+    expect(describeTool("question", new Map()).label).toBe("Waiting for your answer")
+    expect(describeTool("mcp_linear_search", new Map()).label).toBe("Using mcp linear search")
+  })
+
+  test("elapsed time", () => {
+    expect(formatElapsed(4_200)).toBe("4s")
+    expect(formatElapsed(185_000)).toBe("3m 05s")
+    expect(formatElapsed(3_720_000)).toBe("1h 02m")
+  })
+})

@@ -14,7 +14,11 @@ import type { Symbol } from "@krnl/codegraph/query"
 import { graphFor, recordUsage, type GraphEntry } from "@krnl/codegraph/registry"
 import type { Context } from "@krnl/plugin/effect/plugin"
 import { Global } from "@krnl/util/global"
-import { Effect, Schema } from "effect"
+import { lspFor } from "@krnl/lsp/registry"
+import { referenceFinder } from "@krnl/lsp/references"
+import type { LspConfig } from "@krnl/lsp/servers"
+import { Effect, Option, Schema } from "effect"
+import { Config } from "../../config.js"
 import { readFile } from "node:fs/promises"
 import path from "node:path"
 import { Location } from "../../location.js"
@@ -32,7 +36,7 @@ const Target = Schema.String.annotate({
 
 /** What the agent is told about the graph tools as a whole, in each tool's description. */
 const GUIDE =
-  "Krnl's code graph indexes this project's symbols and links (calls, imports, inheritance, tests). Use it to locate code instead of grep; use code_snippet to read exactly one symbol. Links are resolved by name, so dynamic calls can be missed: fall back to grep for literal strings, config values and non-code files. Paths are relative to the project root."
+  "Krnl's code graph indexes this project's symbols and links (calls, imports, inheritance, tests). Use it to locate code instead of grep; use code_snippet to read exactly one symbol. Links are matched by name; code_callers confirms them with the project's language server when one is installed and marks the rest (by name). Dynamic calls can be missed: fall back to grep for literal strings, config values and non-code files. Paths are relative to the project root."
 
 const failure = (message: string) => new ToolFailure({ message })
 
@@ -127,6 +131,20 @@ export const Plugin = {
     const location = yield* Location.Service
     const permission = yield* Permission.Service
     const runner = createRunner({ location, permission })
+    const config = Option.getOrUndefined(yield* Effect.serviceOption(Config.Service))
+
+    /** The project's language server corrects name-based caller links before they are listed; never fails the tool. */
+    const confirmCallers = (entry: GraphEntry, ids: readonly number[]) =>
+      (config ? config.entries() : Effect.succeed([])).pipe(
+        // SAFETY: Config.LSP.Info decodes to exactly the boolean-or-record shape LspConfig describes.
+        Effect.map((entries) => Config.latest(entries, "lsp") as LspConfig | undefined),
+        Effect.flatMap((lsp) =>
+          Effect.promise(() =>
+            entry.confirmCallers(ids, referenceFinder(lspFor(entry.project.directory, lsp), entry.project.directory)),
+          ),
+        ),
+        Effect.ignore,
+      )
 
     yield* ctx.tool
       .transform((editor) => {
@@ -176,6 +194,8 @@ export const Plugin = {
                   Effect.gen(function* () {
                     const start = yield* runner.resolve(entry, input.target)
                     const ids = start.map((symbol) => symbol.id)
+
+                    if (direction === "callers") yield* confirmCallers(entry, ids)
                     const walked =
                       direction === "callers"
                         ? entry.queries.callers(ids, input.depth ?? 1)

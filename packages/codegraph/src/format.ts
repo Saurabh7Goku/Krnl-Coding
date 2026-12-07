@@ -18,17 +18,23 @@ type Walked = ReturnType<Queries["callers"]>[number]
 
 export function formatWalk(start: readonly Symbol[], walked: readonly Walked[], direction: "callers" | "callees") {
   if (walked.length === 0)
-    return `No ${direction} found for ${start.map((symbol) => symbol.qualified).join(", ")} (links are name-based; dynamic calls are not seen).`
+    return `No ${direction} found for ${start.map((symbol) => symbol.qualified).join(", ")} (dynamic calls are not seen).`
 
   const byDepth = Map.groupBy(walked, (entry) => entry.depth)
+  const guessed = walked.some((entry) => entry.confidence !== "exact")
 
-  return [...byDepth.entries()]
-    .toSorted(([a], [b]) => a - b)
-    .flatMap(([depth, entries]) => [
-      `${depth === 1 ? "direct" : `${depth} hops`} (${entries.length}):`,
-      ...entries.map((entry) => `  ${symbolLine(entry.symbol)}${entry.line ? `  [call at line ${entry.line}]` : ""}`),
-    ])
-    .join("\n")
+  return [
+    ...[...byDepth.entries()]
+      .toSorted(([a], [b]) => a - b)
+      .flatMap(([depth, entries]) => [
+        `${depth === 1 ? "direct" : `${depth} hops`} (${entries.length}):`,
+        ...entries.map(
+          (entry) =>
+            `  ${symbolLine(entry.symbol)}${entry.line ? `  [call at line ${entry.line}]` : ""}${entry.confidence === "exact" ? "" : "  (by name)"}`,
+        ),
+      ]),
+    ...(guessed ? ["(by name) = matched by name only; no language server confirmed it."] : []),
+  ].join("\n")
 }
 
 export function formatImpact(start: readonly Symbol[], impact: ReturnType<Queries["impact"]>, limit = 60) {

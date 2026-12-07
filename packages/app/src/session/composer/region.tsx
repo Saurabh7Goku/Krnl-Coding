@@ -38,6 +38,8 @@ import { useSessionFork } from "../fork"
 import { SessionComposerRegion } from "./session-composer-region"
 import { createSessionComposerController, type SessionComposerController } from "./controller"
 import { SessionQueuePanel } from "./queue-panel"
+import { describeActivity } from "./working"
+import { WorkingBar } from "./working-bar"
 import { SessionGoLimitTray } from "./go-limit-tray"
 import { SessionFreeLimitPanel, useFreeLimit } from "./free-limit-panel"
 import { reuseActivityItems, SessionActivityChips, type SessionActivityItem } from "./activity-chips"
@@ -440,6 +442,14 @@ export function ActiveSessionComposerRegion(props: {
   const server = useServerSDK()
   const language = useLanguage()
   const openRoute = useOpenSessionRoute()
+  const command = useCommand()
+
+  // Krnl: what the agent is doing now, read only while it works so the transcript costs nothing when idle.
+  const activity = createMemo(() =>
+    props.session.data.working() && !props.session.data.isChild()
+      ? describeActivity(props.session.history.messages())
+      : undefined,
+  )
 
   // Only the server's LocationNotFoundError for the session's own Location replaces the composer.
   // A refetched session info (on reconnect) must not remount the keyed view and close its open menu.
@@ -620,6 +630,9 @@ export function ActiveSessionComposerRegion(props: {
       }
       above={
         <Show when={!missing() && !props.session.data.isChild()}>
+          <Show when={activity()}>
+            {(current) => <WorkingBar activity={current()} onStop={() => command.trigger("prompt.stop")} />}
+          </Show>
           <SessionComposerLane>
             <SessionActivityChips
               subagents={subagents()}

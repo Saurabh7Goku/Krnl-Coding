@@ -891,7 +891,12 @@ function HealthTab(props: { api: Api; location: { directory: string }; status?: 
                 <div data-slot="krnl-label">Links</div>
                 <div data-slot="krnl-row">
                   <span>Matching</span>
-                  <b data-slot="krnl-muted">by name · exact via editor F12</b>
+                  <b
+                    data-slot={value().exactLinks ? undefined : "krnl-muted"}
+                    title="Opening a symbol asks the language server for its real callers: confirmed links turn solid, wrong name matches are removed"
+                  >
+                    {value().exactLinks ? "by name, confirmed by language server" : "by name only — no language server installed"}
+                  </b>
                 </div>
                 <For each={value().edgeKinds}>
                   {(entry) => (

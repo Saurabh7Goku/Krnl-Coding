@@ -308,7 +308,8 @@ const isKrnlHost = (value: string | undefined) => {
   const url = new URL(value)
   if (url.protocol !== "https:") return false
   const host = url.hostname.toLowerCase()
-  return host === "krnl-code.vercel.app" || host.endsWith(".krnl-code.vercel.app")
+  // OpenCode's hosted model service, which Krnl's site does not serve.
+  return host === "opencode.ai" || host.endsWith(".opencode.ai")
 }
 
 const defaultEncoding = (

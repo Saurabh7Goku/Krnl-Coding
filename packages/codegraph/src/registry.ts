@@ -6,6 +6,7 @@ import { createExtractor } from "./extract.js"
 import { createIndexer, type IndexState } from "./indexer.js"
 import { createQueries } from "./query.js"
 import { openStore } from "./store.js"
+import { verifyCallers, type ReferenceFinder, type Verification } from "./verify.js"
 
 export type ProjectRef = { id: string; directory: string }
 
@@ -18,6 +19,8 @@ export type GraphEntry = {
   queries: ReturnType<typeof createQueries>
   indexer: ReturnType<typeof createIndexer>
   usage: GraphUsage
+  /** Lets a language server confirm or correct the callers of each symbol (see verify.ts); at most three per call. */
+  confirmCallers: (ids: readonly number[], references: ReferenceFinder) => Promise<Verification[]>
   close: () => void
 }
 
@@ -51,6 +54,8 @@ export function graphFor(project: ProjectRef, options: { dataDir: string; watch?
     queries: createQueries(store),
     indexer,
     usage: { queries: 0, outputChars: 0 },
+    confirmCallers: (ids, references) =>
+      Promise.all(ids.slice(0, 3).map((symbolId) => verifyCallers({ store, root: project.directory, symbolId, references }))),
     close: () => {
       stop()
       db.close()

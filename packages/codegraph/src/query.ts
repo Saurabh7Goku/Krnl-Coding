@@ -1,7 +1,7 @@
 import { row, rows, type SqlValue } from "./db.js"
 import type { NodeKind } from "./languages.js"
 import { pageRank } from "./rank.js"
-import type { EdgeKind, EdgeRow, NodeRow, NoteRow, Store } from "./store.js"
+import type { Confidence, EdgeKind, EdgeRow, NodeRow, NoteRow, Store } from "./store.js"
 
 export type Symbol = Pick<NodeRow, "id" | "kind" | "name" | "qualified" | "path" | "start_line" | "end_line" | "signature">
 
@@ -149,19 +149,19 @@ export function createQueries(store: Store) {
 
   /** Walks edges of `kinds` from `start`, `depth` hops, forward (callees) or backward (callers). */
   function walk(start: readonly number[], kinds: readonly EdgeKind[], direction: "out" | "in", depth: number) {
-    const seen = new Map<number, { depth: number; via: number; kind: EdgeKind; line: number }>()
+    const seen = new Map<number, { depth: number; via: number; kind: EdgeKind; line: number; confidence: Confidence }>()
     let frontier = [...start]
     const sql =
       direction === "out"
-        ? `SELECT src AS from_id, dst AS to_id, kind, line FROM edges WHERE src IN (%) AND kind IN (${placeholders(kinds.length)})`
-        : `SELECT dst AS from_id, src AS to_id, kind, line FROM edges WHERE dst IN (%) AND kind IN (${placeholders(kinds.length)})`
+        ? `SELECT src AS from_id, dst AS to_id, kind, line, confidence FROM edges WHERE src IN (%) AND kind IN (${placeholders(kinds.length)})`
+        : `SELECT dst AS from_id, src AS to_id, kind, line, confidence FROM edges WHERE dst IN (%) AND kind IN (${placeholders(kinds.length)})`
 
     for (let level = 1; level <= depth && frontier.length > 0; level++) {
       const next: number[] = []
 
       for (let at = 0; at < frontier.length; at += 400) {
         const chunk = frontier.slice(at, at + 400)
-        const found = rows<{ from_id: number; to_id: number; kind: EdgeKind; line: number }>(
+        const found = rows<{ from_id: number; to_id: number; kind: EdgeKind; line: number; confidence: Confidence }>(
           db.prepare(sql.replace("%", placeholders(chunk.length))),
           ...chunk,
           ...kinds,
@@ -169,7 +169,7 @@ export function createQueries(store: Store) {
 
         for (const edge of found) {
           if (seen.has(edge.to_id) || start.includes(edge.to_id)) continue
-          seen.set(edge.to_id, { depth: level, via: edge.from_id, kind: edge.kind, line: edge.line })
+          seen.set(edge.to_id, { depth: level, via: edge.from_id, kind: edge.kind, line: edge.line, confidence: edge.confidence })
           next.push(edge.to_id)
         }
       }
