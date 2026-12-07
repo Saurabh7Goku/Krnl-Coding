@@ -13,7 +13,8 @@ import { Machines } from "./machines.js"
 // keep-alive (every 5 s) and idle timeout (30 s) take the place of the route's ping: a dead peer is noticed within
 // 30 s, where the route takes 30 to 60.
 
-const ALPN = Array.from(new TextEncoder().encode("krnl-link/1"))
+// Wire label shared with OpenCode's opencode-worker; renaming it breaks the link.
+const ALPN = Array.from(new TextEncoder().encode("opencode-link/1"))
 /** How much one read asks the binding for: it copies every byte through a JavaScript array, so reads stay this size. */
 const CHUNK = 64 * 1024
 /** As on the WebSocket route: handshakes in progress at once, and how long a stranger may take to open its stream. */

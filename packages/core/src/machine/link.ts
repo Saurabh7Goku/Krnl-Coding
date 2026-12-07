@@ -41,9 +41,10 @@ const toWelcomeName = (machine: string) => {
   const candidate = (/^[a-z]/.test(slug) ? slug : `w-${slug}`).slice(0, 63)
   return isValidWelcomeName(candidate) ? candidate : "workspace"
 }
-const PROLOGUE = text("krnl-link-v1")
-const HOME = text("krnl-link-v1/home:")
-const MACHINE = text("krnl-link-v1/machine:")
+// Handshake labels shared with OpenCode's opencode-worker; they must keep these exact bytes.
+const PROLOGUE = text("opencode-link-v1")
+const HOME = text("opencode-link-v1/home:")
+const MACHINE = text("opencode-link-v1/machine:")
 const KEY = 32
 const SIGNATURE = 64
 const TAG = 16

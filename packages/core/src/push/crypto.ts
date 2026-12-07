@@ -3,7 +3,8 @@ export * as PushCrypto from "./crypto.js"
 import { createCipheriv, createECDH, hkdfSync, randomBytes, type ECDH } from "node:crypto"
 import { Option } from "effect"
 
-export const context = "Krnl mobile notifications v2"
+// Shared with the OpenCode mobile app's crypto; must keep these exact bytes.
+export const context = "OpenCode mobile notifications v2"
 
 export interface Agreement {
   readonly serverKey: string

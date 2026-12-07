@@ -11,6 +11,8 @@ import { ConfigCommand } from "./config/command.js"
 import { ConfigExperimental } from "./config/experimental.js"
 import { ConfigFormatter } from "./config/formatter.js"
 import { ConfigLSP } from "./config/lsp.js"
+import { ConfigHooks } from "./config/hooks.js"
+import { ConfigChecks } from "./config/checks.js"
 import { ConfigMCP } from "./config/mcp.js"
 import { ConfigModel } from "./config/model.js"
 import { ConfigPlugin } from "./config/plugin.js"
@@ -79,6 +81,13 @@ export class Info extends Schema.Class<Info>("Config.Info")({
   }),
   lsp: ConfigLSP.Info.pipe(optional).annotate({
     description: "Enable built-in language servers or configure server overrides",
+  }),
+  hooks: ConfigHooks.Info.pipe(optional).annotate({
+    description: "Shell commands run before tool calls, after file edits, and before the agent finishes",
+  }),
+  checks: ConfigChecks.Info.pipe(optional).annotate({
+    description:
+      'Lint, typecheck, test and security commands the agent must pass; "auto" detects them from the project',
   }),
   media: ConfigMedia.Info.pipe(optional).annotate({
     description: "Media processing configuration",
