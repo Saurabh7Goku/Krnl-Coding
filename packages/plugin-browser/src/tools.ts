@@ -1,6 +1,7 @@
 export * as BrowserTools from "./tools.js"
 
 import type { Context } from "@krnl/plugin/effect/plugin"
+import type { Session } from "@krnl/schema/session"
 import { Tool } from "@krnl/schema/tool"
 import { Clock, Duration, Effect, Option, Result, Schema } from "effect"
 import { Base64 } from "effect/encoding"
@@ -223,6 +224,66 @@ export const register = Effect.fn("BrowserTools.register")(function* (
     })
     .pipe(Effect.orDie)
 })
+
+function operationNamed<Name extends Browser.Operation["name"]>(name: Name) {
+  const found = Browser.Operations.find((operation): operation is Extract<Browser.Operation, { name: Name }> => operation.name === name)
+
+  if (!found) throw new Error(`Unknown browser operation ${name}`)
+
+  return found
+}
+
+/**
+ * Tab operations for the preview tools and the automatic UI check. `open` and `focus` are authorized like the browser
+ * calls they stand for; `reload` and `errors` act on a tab the agent already opened through `open`.
+ */
+export function pages(connection: BrowserConnection.Connection) {
+  const send = (sessionID: Session.ID, action: Browser.Action) =>
+    connection.target(sessionID, action).pipe(Effect.flatMap((target) => target.request([])))
+
+  const authorized = Effect.fnUntraced(function* (tool: Tool.Context, action: Browser.Action) {
+    yield* connection.refuse(tool, [action.type])
+    const approved = yield* connection.authorize(tool, action)
+
+    if (!approved.connected)
+      return yield* new Tool.Error({ metadata: { code: "not_attached" }, message: `[browser.not_attached] ${approved.message}` })
+
+    return yield* send(tool.sessionID, action)
+  })
+
+  return {
+    open: (tool: Tool.Context, url: string) =>
+      authorized(tool, { type: "tabs.open", url, focus: true }).pipe(
+        Effect.flatMap((response) => Effect.fromResult(decodeResult(operationNamed("tabs.open"), response))),
+        Effect.flatMap((shown) =>
+          "id" in shown ? Effect.succeed(String(shown.id)) : Effect.fail(new Tool.Error({ message: "The browser did not open a tab." })),
+        ),
+      ),
+    focus: (tool: Tool.Context, tabID: string) =>
+      Schema.decodeUnknownEffect(Browser.TabID)(tabID).pipe(
+        Effect.mapError((error) => new Tool.Error({ message: `Not a tab ID: ${tabID}`, error })),
+        Effect.flatMap((id) => authorized(tool, { type: "tabs.focus", tabID: id })),
+        Effect.asVoid,
+      ),
+    /** Reloads and waits for the page to load; false when the tab is gone or the browser is not attached. */
+    reload: (sessionID: Session.ID, tabID: string) =>
+      Schema.decodeUnknownEffect(Browser.TabID)(tabID).pipe(
+        Effect.flatMap((id) => send(sessionID, { type: "reload", tabID: id })),
+        Effect.as(true),
+        Effect.orElseSucceed(() => false),
+      ),
+    /** The page's console errors and uncaught exceptions; none when they cannot be read. */
+    errors: (sessionID: Session.ID, tabID: string) =>
+      Schema.decodeUnknownEffect(Browser.TabID)(tabID).pipe(
+        Effect.flatMap((id) => send(sessionID, { type: "console", tabID: id, level: "error" })),
+        Effect.flatMap((response) => Effect.fromResult(decodeResult(operationNamed("console"), response))),
+        Effect.map((output): readonly string[] => output.messages.map((message) => message.text)),
+        Effect.orElseSucceed((): readonly string[] => []),
+      ),
+  }
+}
+
+export type Pages = ReturnType<typeof pages>
 
 // Reads the call's own input; an invalid one fails before anyone is asked about it.
 function parse<A>(read: () => A) {

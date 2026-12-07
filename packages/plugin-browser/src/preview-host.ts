@@ -19,6 +19,10 @@ export class PreviewError extends Schema.TaggedError<PreviewError>("PreviewError
 
 /** Starts, lists and stops the project's dev servers. The server implements it; the browser plugin only calls it. */
 export interface Interface {
+  /** Which server `start(name)` would use and the command it would run, without running it (for permission checks). */
+  readonly resolve: (
+    name?: string,
+  ) => Effect.Effect<{ readonly name: string; readonly command: string; readonly port: number; readonly url: string }, PreviewError>
   /** The named server, else the first configured one, else the detected one. Reuses a running server. */
   readonly start: (name?: string) => Effect.Effect<Server & { readonly reused: boolean }, PreviewError>
   readonly list: () => Effect.Effect<readonly Server[]>

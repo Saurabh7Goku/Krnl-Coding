@@ -154,6 +154,15 @@ export const make = Effect.fnUntraced(function* (input: Input) {
   }
 
   return {
+    resolve: (name?: string) =>
+      pick(name).pipe(
+        Effect.map((config) => ({
+          name: config.name,
+          command: config.command,
+          port: config.port,
+          url: config.url ?? `http://localhost:${config.port}`,
+        })),
+      ),
     start,
     list: () => Effect.sync(() => [...running.values()].map((entry) => entry.server)),
     logs: (name: string, lines = DEFAULT_LOG_LINES) =>
