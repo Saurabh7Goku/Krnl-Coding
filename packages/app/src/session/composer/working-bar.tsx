@@ -1,5 +1,5 @@
 import { createMemo, createSignal, onCleanup, onMount, Show } from "solid-js"
-import { formatElapsed, type WorkingActivity } from "./working"
+import { formatElapsed, type RunningPreview, type WorkingActivity } from "./working"
 import "./working-bar.css"
 
 /**
@@ -43,6 +43,19 @@ export function WorkingBar(props: { activity: WorkingActivity; onStop: () => voi
         <kbd>{props.stopKey ?? "Esc"}</kbd>
       </button>
       <span data-slot="krnl-working-scan" aria-hidden="true" />
+    </div>
+  )
+}
+
+/** The dev server the agent started, shown above the composer while it runs, even when the agent is idle. */
+export function PreviewChip(props: { preview: RunningPreview }) {
+  const host = () => props.preview.url.replace(/^https?:\/\//, "").replace(/\/$/, "")
+
+  return (
+    <div data-component="krnl-preview-chip" role="status" title={`${props.preview.url} is open in Krnl's browser`}>
+      <span data-slot="krnl-preview-dot" aria-hidden="true" />
+      <span data-slot="krnl-preview-name">{props.preview.name}</span>
+      <span data-slot="krnl-preview-host">{host()}</span>
     </div>
   )
 }

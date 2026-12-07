@@ -98,6 +98,14 @@ export function describeTool(name: string, input: ToolFields): Omit<WorkingActiv
 
   if (name === "question") return { kind: "wait", label: "Waiting for your answer" }
 
+  if (name === "preview_start") return { kind: "run", label: "Starting the app" }
+
+  if (name === "preview_stop") return { kind: "run", label: "Stopping the app" }
+
+  if (name === "preview_logs") return { kind: "read", label: "Reading the app's logs" }
+
+  if (name === "preview_list") return { kind: "read", label: "Listing running apps" }
+
   return { kind: "tool", label: `Using ${name.replaceAll("_", " ")}` }
 }
 
@@ -133,6 +141,36 @@ export function describeActivity(messages: readonly SessionMessageInfo[]): Worki
   if (lastUser < 0 && turn.length === 0) return undefined
 
   return { kind: "think", label: steps > 0 ? "Deciding the next step" : "Starting", steps, since }
+}
+
+/** A dev server the agent started with preview_start, for the chip in the working bar. */
+export type RunningPreview = { name: string; url: string }
+
+// preview_start's reply always begins "Started <name> at <url>" or "<name> is already running at <url>".
+const STARTED = /^(?:Started )?(\S+?) (?:is already running )?at (https?:\/\/[^\s;,)]+)/
+
+/** The server from the latest completed preview_start, unless a later preview_stop stopped it. */
+export function describePreview(messages: readonly SessionMessageInfo[]): RunningPreview | undefined {
+  let current: RunningPreview | undefined
+
+  for (const message of messages) {
+    if (message.type !== "assistant") continue
+
+    for (const part of message.content) {
+      if (part.type !== "tool" || part.state.status !== "completed") continue
+      const output = part.state.content.flatMap((item) => (item.type === "text" ? [item.text] : [])).join("\n")
+
+      if (part.name === "preview_start") {
+        const match = STARTED.exec(output.trim())
+
+        if (match?.[1] && match[2]) current = { name: match[1], url: match[2].replace(/\.$/, "") }
+      }
+
+      if (part.name === "preview_stop" && current?.name === toolFields(part.state.input).get("name")) current = undefined
+    }
+  }
+
+  return current
 }
 
 /** `42s`, `3m 05s`, `1h 02m`. */
