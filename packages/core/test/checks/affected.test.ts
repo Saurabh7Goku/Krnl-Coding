@@ -1,3 +1,5 @@
+/// <reference path="../../../codegraph/src/wasm.d.ts" />
+// The grammar loader imports .wasm files; codegraph declares that module shape.
 import { afterAll, beforeAll, expect, test } from "bun:test"
 import { Database } from "bun:sqlite"
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
