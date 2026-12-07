@@ -499,7 +499,9 @@ describe("LocationServiceMap", () => {
           expect(blockedState.providers.some((provider) => provider.id === allowedID)).toBe(false)
           // Code Mode and media generation depend on the bundled catalog (usable image and video models), not the location.
           const media = ["generate_image", "generate_video"]
-          const builtIn = (name: string) => name !== "execute" && !media.includes(name)
+          // Krnl's code graph and notes tools come from the project's graph, not the location.
+          const memory = (name: string) => name.startsWith("code_") || name.startsWith("note_")
+          const builtIn = (name: string) => name !== "execute" && !media.includes(name) && !memory(name)
           const blockedTools = blockedState.tools.map((tool) => tool.name)
           expect(blockedTools.filter(builtIn).sort()).toEqual([
             "edit",

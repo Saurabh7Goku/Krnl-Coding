@@ -35,8 +35,8 @@ const everyByte = (message: Uint8Array) => Array.from({ length: message.length }
 const refused = (result: Result.Result<unknown, Link.Refused>) =>
   expect(Result.isFailure(result) && result.failure).toEqual(new Link.Refused())
 const newWorker = () => Identity.fromSeed(randomBytes(32))
-const HOME_LABEL = text("krnl-link-v1/home:")
-const MACHINE_LABEL = text("krnl-link-v1/machine:")
+const HOME_LABEL = text("opencode-link-v1/home:")
+const MACHINE_LABEL = text("opencode-link-v1/machine:")
 
 const layers = (directory: string) =>
   AppNodeBuilder.build(LayerNode.group([Database.node, Machines.node, Identity.node]), [
@@ -126,7 +126,7 @@ const connect = (options: Link.DialOptions, setup?: Setup) => run((carrier) => L
 const forged = (worker: Identity.Key, flag: number, secret: Uint8Array) => (carrier: Link.Carrier) =>
   Effect.gen(function* () {
     const local = Noise.generateKeyPair()
-    const noise = ok(Noise.handshake({ initiator: true, prologue: text("krnl-link-v1"), static: local }))
+    const noise = ok(Noise.handshake({ initiator: true, prologue: text("opencode-link-v1"), static: local }))
     yield* carrier.send(ok(noise.write(new Uint8Array(0))))
     ok(noise.read(yield* carrier.receive))
     const signature = worker.sign(concat(MACHINE_LABEL, local.publicKey, noise.hash ?? new Uint8Array(0)))
@@ -466,7 +466,7 @@ it.effect("refuses a peer that sends message 1 and then nothing, after 10 second
         { startImmediately: true },
       )
       const noise = ok(
-        Noise.handshake({ initiator: true, prologue: text("krnl-link-v1"), static: Noise.generateKeyPair() }),
+        Noise.handshake({ initiator: true, prologue: text("opencode-link-v1"), static: Noise.generateKeyPair() }),
       )
       yield* Queue.offer(toHome, ok(noise.write(new Uint8Array(0))))
       // Message 2 has been sent, so the home now waits on message 3.
@@ -514,10 +514,10 @@ it.effect("refuses an invalid welcome label in Link.dial, matching Rust krnl-wor
         { startImmediately: true },
       )
       const local = Noise.generateKeyPair()
-      const noise = ok(Noise.handshake({ initiator: false, prologue: text("krnl-link-v1"), static: local }))
+      const noise = ok(Noise.handshake({ initiator: false, prologue: text("opencode-link-v1"), static: local }))
       ok(noise.read(yield* Queue.take(toHome)))
       const sig = homeKey.sign(
-        new Uint8Array([...text("krnl-link-v1/home:"), ...local.publicKey, ...(noise.hash ?? [])]),
+        new Uint8Array([...text("opencode-link-v1/home:"), ...local.publicKey, ...(noise.hash ?? [])]),
       )
       yield* Queue.offer(toWorker, ok(noise.write(new Uint8Array([...homeKey.publicKey, ...sig]))))
       ok(noise.read(yield* Queue.take(toHome)))
