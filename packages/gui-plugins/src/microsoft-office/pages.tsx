@@ -1,8 +1,8 @@
 import { createMemo, createSignal, Index, onCleanup, onMount, Show, untrack, type JSX } from "solid-js"
 import { createResizeObserver } from "@solid-primitives/resize-observer"
-import { createKeyed } from "@opencode/plugin/gui"
-import { PreviewControls } from "@opencode/ui/preview-controls"
-import { DocumentSurface } from "@opencode/ui/document-surface"
+import { createKeyed } from "@krnl/plugin/gui"
+import { PreviewControls } from "@krnl/ui/preview-controls"
+import { DocumentSurface } from "@krnl/ui/document-surface"
 import {
   INITIAL_OFFICE_PAGES_STATE,
   pageFit,

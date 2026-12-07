@@ -1,4 +1,4 @@
-import { isMachinePath } from "@opencode/util/path"
+import { isMachinePath } from "@krnl/util/path"
 
 export function stripFileProtocol(input: string) {
   if (!input.startsWith("file://")) return input

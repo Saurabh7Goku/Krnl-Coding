@@ -161,8 +161,8 @@ export type Execute<Input = any, Output extends ValueSchema<any> | undefined = V
   context: Context,
 ) => Effect.Effect<Result<Output>, Error>
 
-const IdempotentKey: unique symbol = Symbol.for("@opencode/Tool/idempotent")
-const DurableKey: unique symbol = Symbol.for("@opencode/Tool/durable")
+const IdempotentKey: unique symbol = Symbol.for("@krnl/Tool/idempotent")
+const DurableKey: unique symbol = Symbol.for("@krnl/Tool/durable")
 
 /** An execute safe to interrupt at a Code Mode suspend and run again on resume with the same key. */
 export type Idempotent<

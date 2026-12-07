@@ -17,8 +17,8 @@ import {
   type ToolResultPart,
   UserMessage,
   TextPart,
-} from "@opencode/ai/effect"
-import { Api, ProviderShared, type StreamOptions } from "@opencode/ai/internal"
+} from "@krnl/ai/effect"
+import { Api, ProviderShared, type StreamOptions } from "@krnl/ai/internal"
 import type {
   SessionCompaction,
   SessionContext,
@@ -27,13 +27,13 @@ import type {
   SessionRequestKind,
   SessionRequestMessage,
   SessionTitle,
-} from "@opencode/plugin/effect/session"
-import type { Agent } from "@opencode/schema/agent"
-import type { Model } from "@opencode/schema/model"
-import type { Content } from "@opencode/schema/tool"
+} from "@krnl/plugin/effect/session"
+import type { Agent } from "@krnl/schema/agent"
+import type { Model } from "@krnl/schema/model"
+import type { Content } from "@krnl/schema/tool"
 import { Cause, Context, Effect, Layer, Result, Stream } from "effect"
 import { HttpClientRequest, HttpClientResponse } from "effect/http"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
+import { makeLocationNode } from "@krnl/util/effect/app-node"
 import { App } from "../app.js"
 import { Instructions } from "../instructions/index.js"
 import { Permission } from "../permission.js"
@@ -261,7 +261,7 @@ export interface Interface {
   readonly title: (input: Input) => Effect.Effect<Prepared<SessionTitle>>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/SessionModelRequest") {}
+export class Service extends Context.Service<Service, Interface>()("@krnl/SessionModelRequest") {}
 
 export const layer = Layer.effect(
   Service,
@@ -324,15 +324,15 @@ export const layer = Layer.effect(
         model: model.model,
         http: {
           headers: {
-            "x-opencode-session-id": session.id,
-            ...(session.parentID ? { "x-opencode-parent-session-id": session.parentID } : {}),
+            "x-krnl-session-id": session.id,
+            ...(session.parentID ? { "x-krnl-parent-session-id": session.parentID } : {}),
             "x-session-affinity": affinity,
             "X-Session-Id": affinity,
             ...(session.parentID ? { "x-parent-session-id": session.parentID } : {}),
             "User-Agent": App.useragent(app),
-            "x-opencode-project": session.projectID,
-            "x-opencode-session": affinity,
-            "x-opencode-client": app.name,
+            "x-krnl-project": session.projectID,
+            "x-krnl-session": affinity,
+            "x-krnl-client": app.name,
           },
         },
         // TODO: Persist cache lineage so nested forks reuse the root session's cache key.

@@ -1,4 +1,4 @@
-import type { ExperimentalMachineUpdateInput, MachineInfo, MachineUpdateResult } from "@opencode/client/promise"
+import type { ExperimentalMachineUpdateInput, MachineInfo, MachineUpdateResult } from "@krnl/client/promise"
 import { Duration, Effect, Option } from "effect"
 import { EOL } from "node:os"
 import { Commands } from "../../commands"

@@ -69,7 +69,7 @@ process.exit(report.diagnostics.length > 0 ? 1 : 0)
 
 async function resolveBase(explicit: string | undefined) {
   if (explicit) return (await $`git rev-parse ${explicit}`.text()).trim()
-  // Krnl: the fork is re-rooted, so compare against its own pushed main first; OpenCode refs share no history.
+  // Krnl: the fork is re-rooted, so compare against its own pushed main first; Krnl refs share no history.
   const refs = ["origin/main", "upstream/dev", "origin/dev", "dev"]
   const found = await Promise.all(
     refs.map(async (ref) => (await $`git rev-parse --verify --quiet ${ref}`.nothrow().quiet()).exitCode === 0),

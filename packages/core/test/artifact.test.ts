@@ -1,21 +1,21 @@
 import path from "node:path"
 import { describe, expect } from "bun:test"
 import { Cause, Effect, Exit, Layer, Stream } from "effect"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { Artifact } from "@opencode/core/artifact"
-import { Config } from "@opencode/core/config"
-import { Flag } from "@opencode/core/flag"
-import { Image } from "@opencode/core/image"
-import { Location } from "@opencode/core/location"
-import { Permission } from "@opencode/core/permission"
-import { Session } from "@opencode/core/session"
-import { Tool } from "@opencode/core/tool"
-import { ArtifactTools } from "@opencode/core/tool/plugin/artifact"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Global } from "@opencode/util/global"
-import { Document, Info } from "@opencode/schema/config"
-import { ConfigExperimental } from "@opencode/schema/config/experimental"
-import { AbsolutePath } from "@opencode/schema/schema"
+import { AppNodeBuilder } from "@krnl/core/effect/app-node-builder"
+import { Artifact } from "@krnl/core/artifact"
+import { Config } from "@krnl/core/config"
+import { Flag } from "@krnl/core/flag"
+import { Image } from "@krnl/core/image"
+import { Location } from "@krnl/core/location"
+import { Permission } from "@krnl/core/permission"
+import { Session } from "@krnl/core/session"
+import { Tool } from "@krnl/core/tool"
+import { ArtifactTools } from "@krnl/core/tool/plugin/artifact"
+import { LayerNode } from "@krnl/util/effect/layer-node"
+import { Global } from "@krnl/util/global"
+import { Document, Info } from "@krnl/schema/config"
+import { ConfigExperimental } from "@krnl/schema/config/experimental"
+import { AbsolutePath } from "@krnl/schema/schema"
 import { tmpdirScoped } from "./fixture/tmpdir"
 import { testEffect } from "./lib/effect"
 import { imagePassthrough } from "./lib/image"
@@ -23,10 +23,10 @@ import { permissionLayer } from "./lib/permission"
 import { codeModeListings, executeTool, registerToolPlugin, toolIdentity } from "./lib/tool"
 
 const toolPaths = [
-  "opencode.artifact_create",
-  "opencode.artifact_read",
-  "opencode.artifact_update",
-  "opencode.artifact_delete",
+  "krnl.artifact_create",
+  "krnl.artifact_read",
+  "krnl.artifact_update",
+  "krnl.artifact_delete",
 ]
 
 const buildLayer = (artifactsEnabled: boolean, dir: string) => {
@@ -70,7 +70,7 @@ const callCodeMode = (registry: Tool.Interface, sessionID: Session.ID, name: str
       type: "tool-call",
       id: `call-${name}`,
       name: "execute",
-      input: { code: `return await tools.opencode.${name}(${JSON.stringify(input)})` },
+      input: { code: `return await tools.krnl.${name}(${JSON.stringify(input)})` },
     },
   }).pipe(
     Effect.map((result) => {
@@ -86,7 +86,7 @@ const it = testEffect(Layer.empty)
 describe("experimental.artifacts service and tools", () => {
   it.live("stays disabled and hides artifact tools when experimental.artifacts is unset", () =>
     Effect.gen(function* () {
-      const dir = (yield* tmpdirScoped("opencode-artifact-off-")).path
+      const dir = (yield* tmpdirScoped("krnl-artifact-off-")).path
       yield* Effect.gen(function* () {
         const artifacts = yield* Artifact.Service
         const registry = yield* Tool.Service
@@ -111,7 +111,7 @@ describe("experimental.artifacts service and tools", () => {
 
   it.live("registers custom providers, routes overrides, and runs the 4 CRUD tools", () =>
     Effect.gen(function* () {
-      const dir = (yield* tmpdirScoped("opencode-artifact-on-")).path
+      const dir = (yield* tmpdirScoped("krnl-artifact-on-")).path
 
       yield* Effect.gen(function* () {
         const artifacts = yield* Artifact.Service
@@ -154,7 +154,7 @@ describe("experimental.artifacts service and tools", () => {
         const listings = snap.codeModeCatalog ? codeModeListings(snap.codeModeCatalog) : []
         expect(listings.map((item) => item.path)).toEqual(expect.arrayContaining(toolPaths))
         const rawTools = yield* registry.list()
-        const createTool = rawTools.find((item) => item.id === "opencode_artifact_create")
+        const createTool = rawTools.find((item) => item.id === "krnl_artifact_create")
         expect(createTool?.description).toContain(
           "Default provider (cloudflare [static, server-code, sqlite, durable-objects]): Artifacts deploy to Cloudflare with SQLite and Durable Objects.",
         )
@@ -216,7 +216,7 @@ describe("experimental.artifacts service and tools", () => {
 
   it.live("applies concurrent updates of the same artifact without racing on rename", () =>
     Effect.gen(function* () {
-      const dir = (yield* tmpdirScoped("opencode-artifact-race-")).path
+      const dir = (yield* tmpdirScoped("krnl-artifact-race-")).path
       yield* Effect.gen(function* () {
         const artifacts = yield* Artifact.Service
         const created = yield* artifacts.create({

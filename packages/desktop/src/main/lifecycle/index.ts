@@ -12,7 +12,7 @@ import { onNativeTranslations } from "../native/translations"
 import { DesktopStorage } from "../storage"
 import { safeWebContentsOrigin } from "../windows/state"
 import { getLastFocusedWindow, getMainWindows, mainWindows } from "../windows"
-import type { Scope } from "@opencode/plugin/gui/host"
+import type { Scope } from "@krnl/plugin/gui/host"
 import { marks } from "./marks"
 import { createBackgroundNotice } from "./background-notice"
 import {
@@ -42,7 +42,7 @@ export interface Interface {
   readonly restoreWindows: () => BrowserWindow[]
 }
 
-export class Service extends Context.Service<Service, Interface>()("opencode/desktop/ApplicationLifecycle") {}
+export class Service extends Context.Service<Service, Interface>()("krnl/desktop/ApplicationLifecycle") {}
 
 const runtime = Layer.effect(
   Service,

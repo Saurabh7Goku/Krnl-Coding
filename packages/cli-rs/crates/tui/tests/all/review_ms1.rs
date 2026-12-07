@@ -5,9 +5,9 @@ use crate::support::{self, WAIT};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use opencode_api::memory::{Memory, Route as MemoryRoute};
-use opencode_api::transport::{BoxFuture, Request, Response, Transport};
-use opencode_tui::{Deps, Route, Tui};
+use krnl_api::memory::{Memory, Route as MemoryRoute};
+use krnl_api::transport::{BoxFuture, Request, Response, Transport};
+use krnl_tui::{Deps, Route, Tui};
 use opentui::testing::TestApp;
 use opentui::widget::Widget;
 use serde_json::{Value, json};

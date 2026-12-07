@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test"
-import type { OpenCodeEvent, SessionMessageInfo } from "@opencode/client/promise"
+import type { KrnlEvent, SessionMessageInfo } from "@krnl/client/promise"
 import {
   NO_PROVIDER,
   REMOTE_SERVER,
@@ -42,10 +42,10 @@ test("recently closed shows ten sessions and searches older closures in close or
       servers: [SERVER],
       tabs: [sessions[0]!.id],
       storage: {
-        "opencode.window.browser.dat:tabs.closed": sessions.slice(1).map((session, index) => ({
+        "krnl.window.browser.dat:tabs.closed": sessions.slice(1).map((session, index) => ({
           tab: { type: "session", server: SERVER, sessionId: session.id },
           index,
-          info: { title: session.title, directory: "C:/OpenCode/ClosedTabs", prompted: true },
+          info: { title: session.title, directory: "C:/Krnl/ClosedTabs", prompted: true },
         })),
       },
     },
@@ -98,10 +98,10 @@ test("recently closed keeps the keyboard-focused session in view when the menu o
       servers: [SERVER],
       tabs: [sessions[0]!.id],
       storage: {
-        "opencode.window.browser.dat:tabs.closed": sessions.slice(1).map((item, index) => ({
+        "krnl.window.browser.dat:tabs.closed": sessions.slice(1).map((item, index) => ({
           tab: { type: "session", server: SERVER, sessionId: item.id },
           index,
-          info: { title: item.title, directory: "C:/OpenCode/ClosedOverflow", prompted: true },
+          info: { title: item.title, directory: "C:/Krnl/ClosedOverflow", prompted: true },
         })),
       },
     },
@@ -137,10 +137,10 @@ test("recently closed fills remaining slots in Home order without open or duplic
       servers: [SERVER],
       tabs: [sessions[0]!.id, sessions[2]!.id],
       storage: {
-        "opencode.window.browser.dat:tabs.closed": sessions.slice(10).map((session, index) => ({
+        "krnl.window.browser.dat:tabs.closed": sessions.slice(10).map((session, index) => ({
           tab: { type: "session", server: SERVER, sessionId: session.id },
           index,
-          info: { title: session.title, directory: "C:/OpenCode/OtherTabs", prompted: true },
+          info: { title: session.title, directory: "C:/Krnl/OtherTabs", prompted: true },
         })),
       },
     },
@@ -170,7 +170,7 @@ test("tab strip keeps draft tabs as wide as session tabs and navigates on mouse 
   const workspace = await mockWorkspace(page, {
     name: "Tabs",
     sessions: [a, b],
-    seed: { tabs: [a.id, { draft: "draft_tab_width", directory: "C:/OpenCode/Tabs" }, b.id] },
+    seed: { tabs: [a.id, { draft: "draft_tab_width", directory: "C:/Krnl/Tabs" }, b.id] },
   })
 
   await page.goto(sessionHref(a.id))
@@ -267,16 +267,16 @@ test("inactive session attention dots share the close control without marking th
 test("the browser title names the open session and resets after leaving it", async ({ page }) => {
   await mockWorkspace(page, { name: "Tabs", sessions: [a, b] })
   await page.goto(sessionHref(a.id))
-  await expect(page).toHaveTitle(`${a.title} · OpenCode`)
+  await expect(page).toHaveTitle(`${a.title} · Krnl`)
 
   const tabB = page.locator(`[data-titlebar-tab-slot]:has(a[href="${sessionHref(b.id)}"])`)
   await tabB.locator("[data-titlebar-tab-link]").click()
   await expectPath(page, sessionHref(b.id))
-  await expect(page).toHaveTitle(`${b.title} · OpenCode`)
+  await expect(page).toHaveTitle(`${b.title} · Krnl`)
 
   await page.getByRole("button", { name: "Home", exact: true }).click()
   await expectPath(page, "/")
-  await expect(page).toHaveTitle("OpenCode")
+  await expect(page).toHaveTitle("Krnl")
 })
 
 for (const [tabLayout, direction, label] of [
@@ -289,7 +289,7 @@ for (const [tabLayout, direction, label] of [
       name: "Tabs",
       sessions: [a, b, c],
       seed: {
-        tabs: [a.id, { draft: "draft_bulk_close", directory: "C:/OpenCode/Tabs" }, b.id, c.id],
+        tabs: [a.id, { draft: "draft_bulk_close", directory: "C:/Krnl/Tabs" }, b.id, c.id],
         settings: { appearance: { tabLayout } },
       },
     })
@@ -525,7 +525,7 @@ test("⌘⇧S toggles archive on the open session, and Unarchive session has its
         location: { directory: workspace.directory },
         durable: { aggregateID: a.id, seq: 1, version: 1 },
         data: { sessionID: a.id },
-      } satisfies Extract<OpenCodeEvent, { type: "session.unarchived" }>,
+      } satisfies Extract<KrnlEvent, { type: "session.unarchived" }>,
     ])
 
   const prompt = page.getByRole("textbox", { name: "Prompt", exact: true })
@@ -1004,7 +1004,7 @@ test("Recent keeps the server's order through renames, run ends and window focus
       location: { directory: workspace.directory },
       durable: { aggregateID: a.id, seq: 1, version: 1 },
       data: { sessionID: a.id, title: "Renamed A session" },
-    } satisfies Extract<OpenCodeEvent, { type: "session.renamed" }>,
+    } satisfies Extract<KrnlEvent, { type: "session.renamed" }>,
   ])
   await expect(rows.first()).toContainText("Tab B session")
   await expect(rows.last()).toContainText("Renamed A session")
@@ -1019,7 +1019,7 @@ test("Recent keeps the server's order through renames, run ends and window focus
       location: { directory: workspace.directory },
       durable: { aggregateID: a.id, seq: 2, version: 1 },
       data: { sessionID: a.id },
-    } satisfies Extract<OpenCodeEvent, { type: "session.execution.succeeded" }>,
+    } satisfies Extract<KrnlEvent, { type: "session.execution.succeeded" }>,
     {
       id: "evt_recent_order_rename_after_run",
       created: t + 3,
@@ -1027,7 +1027,7 @@ test("Recent keeps the server's order through renames, run ends and window focus
       location: { directory: workspace.directory },
       durable: { aggregateID: a.id, seq: 3, version: 1 },
       data: { sessionID: a.id, title: "Finished A session" },
-    } satisfies Extract<OpenCodeEvent, { type: "session.renamed" }>,
+    } satisfies Extract<KrnlEvent, { type: "session.renamed" }>,
   ])
   await expect(rows).toHaveText([/Tab B session/, /Finished A session/])
   await page.evaluate(() => {
@@ -1056,7 +1056,7 @@ test("Recent keeps the server's order through renames, run ends and window focus
         slug: created.slug,
         version: created.version,
       },
-    } satisfies Extract<OpenCodeEvent, { type: "session.created" }>,
+    } satisfies Extract<KrnlEvent, { type: "session.created" }>,
   ])
   await expect(rows).toHaveText([/Fresh session/, /Finished A session/, /Tab B session/])
   expect(pageOneLoads).toBe(2)
@@ -1070,7 +1070,7 @@ test("an unfocused window preserves a restored manual unread reminder", async ({
   await mockWorkspace(page, {
     name: "BackgroundUnread",
     sessions: [a, { ...c, time: { created: T0, updated: T0, idle: T0, viewed: T0 } }],
-    seed: { storage: { "opencode.global.dat:notification.manual-unread": { sessions: [c.id] } } },
+    seed: { storage: { "krnl.global.dat:notification.manual-unread": { sessions: [c.id] } } },
   })
   await page.goto(sessionHref(c.id))
   await expectSessionTitle(page, c.title)
@@ -1086,7 +1086,7 @@ test("an unfocused window preserves a restored manual unread reminder", async ({
 
 test("vertical tabs resize, scroll, show shortcut hints, and navigate", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 480 })
-  const directory = "C:/OpenCode/Tabs"
+  const directory = "C:/Krnl/Tabs"
   await mockWorkspace(page, {
     name: "Tabs",
     sessions: [a, b],
@@ -1251,7 +1251,7 @@ for (const [screen, href] of [
       sessions: [a],
       seed: {
         settings: { appearance: { tabLayout: "vertical", sidebarOpen: false } },
-        tabs: [a.id, { draft: "draft_collapsed_sidebar", directory: "C:/OpenCode/Tabs" }],
+        tabs: [a.id, { draft: "draft_collapsed_sidebar", directory: "C:/Krnl/Tabs" }],
       },
     })
     await page.goto(href)
@@ -1550,7 +1550,7 @@ test("inactive tabs stay busy while work waits in their inbox, and pulse on a ne
         inboxID: "inb_tab_c_prompt",
         item: { type: "user", payload: { text: "Another client's prompt" }, delivery: "queue" },
       },
-    } satisfies Extract<OpenCodeEvent, { type: "session.inbox.enqueued" }>,
+    } satisfies Extract<KrnlEvent, { type: "session.inbox.enqueued" }>,
   ])
 
   await expect(tab(c.id)).toHaveAttribute("data-test-pulsed", "")
@@ -1677,7 +1677,7 @@ test("inactive tabs load attention and inbox, but read the transcript only on se
           id: `msg_${id}_assistant`,
           type: "assistant",
           agent: "build",
-          model: { id: "claude-opus-4-6", providerID: "opencode" },
+          model: { id: "claude-opus-4-6", providerID: "krnl" },
           content: [{ type: "text", text: state.text }],
           time: { created: 2, completed: 3 },
         },
@@ -1749,7 +1749,7 @@ test("five loaded workspace tabs stay rendered and reactive through repeated swi
           id: `msg_assistant_${id}`,
           type: "assistant",
           agent: "build",
-          model: { id: "claude-opus-4-6", providerID: "opencode" },
+          model: { id: "claude-opus-4-6", providerID: "krnl" },
           time: { created: 2, completed: 3 },
           content: [{ type: "text", text: `Answer for ${id}` }],
         },
@@ -1791,10 +1791,10 @@ test("five loaded workspace tabs stay rendered and reactive through repeated swi
 
 test("each session tab shows its own file tab after a switch to a session in another folder", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  const directory = "C:/OpenCode/FolderSwitch"
+  const directory = "C:/Krnl/FolderSwitch"
   const alpha = { id: "ses_folderswitch_alpha", title: "Folder switch alpha" }
   const beta = { id: "ses_folderswitch_beta", title: "Folder switch beta" }
-  const other = { id: "ses_folderswitch_other", title: "Folder switch other", directory: "C:/OpenCode/FolderOther" }
+  const other = { id: "ses_folderswitch_other", title: "Folder switch other", directory: "C:/Krnl/FolderOther" }
   await openSession(page, {
     name: "FolderSwitch",
     sessions: [alpha, beta, other],
@@ -1841,7 +1841,7 @@ test("each session tab shows its own file tab after a switch to a session in ano
 
 test("tab shortcuts cycle side-panel tabs when the side panel is focused with multiple tabs", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  const directory = "C:/OpenCode/SidePanelTabs"
+  const directory = "C:/Krnl/SidePanelTabs"
   const alpha = { id: "ses_side_tabs_alpha", title: "Side tabs alpha" }
   const beta = { id: "ses_side_tabs_beta", title: "Side tabs beta" }
   await openSession(page, {
@@ -2036,7 +2036,7 @@ test("⌘W in the side panel closes its last New tab with the panel, and only th
 test("the Windows titlebar menu pastes through the desktop edit action", async ({ page }) => {
   await mockWorkspace(page, { name: "WindowsMenu", sessions: [] })
   await page.goto(`/e2e/utils/windows-menu.html?${new URLSearchParams({ server: SERVER })}`)
-  await page.getByRole("button", { name: "OpenCode menu", exact: true }).click()
+  await page.getByRole("button", { name: "Krnl menu", exact: true }).click()
   await page.getByRole("menuitem", { name: "Edit", exact: true }).click()
   const paste = page.getByRole("menuitem", { name: /^Paste/ })
   await expect(paste).toHaveText("PasteCtrl+V")
@@ -2052,7 +2052,7 @@ test("the Windows titlebar menu swaps one submenu for the next as the pointer mo
   await page.clock.install()
   await mockWorkspace(page, { name: "WindowsMenu", sessions: [] })
   await page.goto(`/e2e/utils/windows-menu.html?${new URLSearchParams({ server: SERVER })}`)
-  await page.getByRole("button", { name: "OpenCode menu", exact: true }).click()
+  await page.getByRole("button", { name: "Krnl menu", exact: true }).click()
   const parents = ["File", "Edit", "View"].map((name) => page.getByRole("menuitem", { name, exact: true }))
   const submenus = page.locator('[role="menu"].desktop-app-menu-sub')
 
@@ -2081,7 +2081,7 @@ test("the Windows titlebar menu keeps a submenu open while the pointer crosses o
   await page.clock.install()
   await mockWorkspace(page, { name: "WindowsMenu", sessions: [] })
   await page.goto(`/e2e/utils/windows-menu.html?${new URLSearchParams({ server: SERVER })}`)
-  await page.getByRole("button", { name: "OpenCode menu", exact: true }).click()
+  await page.getByRole("button", { name: "Krnl menu", exact: true }).click()
   const file = page.getByRole("menuitem", { name: "File", exact: true })
   const fileBox = (await file.boundingBox())!
   const from = { x: fileBox.x + fileBox.width / 2, y: fileBox.y + fileBox.height / 2 }
@@ -2110,7 +2110,7 @@ test("the Windows titlebar menu highlights each parent item the pointer drifts d
   await page.clock.install()
   await mockWorkspace(page, { name: "WindowsMenu", sessions: [] })
   await page.goto(`/e2e/utils/windows-menu.html?${new URLSearchParams({ server: SERVER })}`)
-  await page.getByRole("button", { name: "OpenCode menu", exact: true }).click()
+  await page.getByRole("button", { name: "Krnl menu", exact: true }).click()
   const view = page.getByRole("menuitem", { name: "View", exact: true })
   const box = (await view.boundingBox())!
   const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
@@ -2137,7 +2137,7 @@ test("the Windows menu shares the vertical sidebar's icon lane", async ({ page }
   })
   await page.goto(`/e2e/utils/windows-menu.html?${new URLSearchParams({ server: SERVER })}`)
 
-  const menu = page.getByRole("button", { name: "OpenCode menu", exact: true }).locator("svg")
+  const menu = page.getByRole("button", { name: "Krnl menu", exact: true }).locator("svg")
 
   const home = page.locator('[data-action="vertical-tabs-home"] svg')
   await expect(home).toBeVisible()
@@ -2155,7 +2155,7 @@ test("the Linux app menu renders in the vertical sidebar header without duplicat
 
   const button = page
     .locator('[data-slot="sidebar-header"]')
-    .getByRole("button", { name: "OpenCode menu", exact: true })
+    .getByRole("button", { name: "Krnl menu", exact: true })
 
   const home = page.locator('[data-action="vertical-tabs-home"] svg')
   await expect(home).toBeVisible()
@@ -2291,7 +2291,7 @@ test("with the side panel open, ⌘W closes its tabs from anywhere, ⌥⌘W the 
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  const directory = "C:/OpenCode/SideCloseAnywhere"
+  const directory = "C:/Krnl/SideCloseAnywhere"
   const alpha = { id: "ses_side_anywhere_alpha", title: "Side anywhere alpha" }
   const beta = { id: "ses_side_anywhere_beta", title: "Side anywhere beta" }
   await openSession(page, {
@@ -2346,7 +2346,7 @@ const holdClock = (page: Page) => page.evaluate(() => Date.now()).then((now) => 
 // Closes Alpha's side tabs with ⌘W until the side panel empties and collapses, as an overshooting hand would.
 async function emptySidePanel(page: Page, beforeLastClose?: () => Promise<void>) {
   await page.setViewportSize({ width: 1440, height: 900 })
-  const directory = "C:/OpenCode/SideCloseOvershoot"
+  const directory = "C:/Krnl/SideCloseOvershoot"
   const alpha = { id: "ses_side_close_alpha", title: "Side close alpha" }
   const beta = { id: "ses_side_close_beta", title: "Side close beta" }
   await openSession(page, {
@@ -2384,7 +2384,7 @@ test("opening a session from the inbox keeps the list's scroll position and rows
   const sessions = Array.from({ length: 24 }, (_, index) => ({
     id: `ses_inbox_${String(index).padStart(2, "0")}`,
     title: `Inbox session ${index}`,
-    directory: index === 14 ? "C:/OpenCode/Inbox/worktrees/unopened" : "C:/OpenCode/Inbox",
+    directory: index === 14 ? "C:/Krnl/Inbox/worktrees/unopened" : "C:/Krnl/Inbox",
     time: { created: T0, updated: T0 + 100 - index, idle: T0 + index, viewed: T0 + 100 },
   }))
 
@@ -2395,7 +2395,7 @@ test("opening a session from the inbox keeps the list's scroll position and rows
     seed: {
       settings: { appearance: { tabLayout: "inbox" } },
       tabs: [],
-      storage: { "opencode.global.dat:sidebar.inbox": { workingExpanded: true } },
+      storage: { "krnl.global.dat:sidebar.inbox": { workingExpanded: true } },
     },
   })
   await page.goto("/")
@@ -2410,7 +2410,7 @@ test("opening a session from the inbox keeps the list's scroll position and rows
   await list.evaluate((element) => element.scrollTo(0, element.scrollHeight))
   await expect(target).toBeInViewport({ ratio: 1 })
   // Git metadata must load for an unopened worktree, not only after selecting its session.
-  await target.locator('[data-component="tooltip-v2-trigger"]:has(use[href="#opencode-v2-icon-branch"])').hover()
+  await target.locator('[data-component="tooltip-v2-trigger"]:has(use[href="#krnl-v2-icon-branch"])').hover()
   await expect(page.getByRole("tooltip")).toHaveText("dev")
   const offset = await list.evaluate((element) => element.scrollTop)
   expect(offset).toBeGreaterThan(0)
@@ -2441,7 +2441,7 @@ test("the inbox opens sessions without tabs and ignores the tab shortcuts", asyn
   const editor = page.locator('[data-component="composer-editor"]')
 
   const storedTabs = async () =>
-    JSON.parse((await page.evaluate(() => localStorage.getItem("opencode.window.browser.dat:tabs"))) ?? "[]")
+    JSON.parse((await page.evaluate(() => localStorage.getItem("krnl.window.browser.dat:tabs"))) ?? "[]")
 
   await rows.filter({ hasText: a.title }).click()
   await expectPath(page, sessionHref(a.id))
@@ -2598,7 +2598,7 @@ test("the inbox lists archived sessions in a collapsed section and pins sessions
     seed: {
       settings: { appearance: { tabLayout: "inbox" } },
       tabs: [],
-      storage: { "opencode.global.dat:sidebar.inbox": { workingExpanded: true } },
+      storage: { "krnl.global.dat:sidebar.inbox": { workingExpanded: true } },
     },
   })
   await page.goto("/")
@@ -2637,7 +2637,7 @@ test("the inbox lists archived sessions in a collapsed section and pins sessions
 
   const recent = inbox.getByRole("group", { name: "Recent", exact: true }).locator('[data-slot="sidebar-inbox-item"]')
 
-  const pinIcon = 'use[href="#opencode-v2-icon-pin"]'
+  const pinIcon = 'use[href="#krnl-v2-icon-pin"]'
 
   const pin = inbox.locator(pinIcon)
 
@@ -2683,7 +2683,7 @@ test("opening an archived session peeks it under collapsed Archived instead of l
     seed: {
       settings: { appearance: { tabLayout: "inbox" } },
       tabs: [],
-      storage: { "opencode.global.dat:sidebar.inbox": { workingExpanded: true, archivedExpanded: false } },
+      storage: { "krnl.global.dat:sidebar.inbox": { workingExpanded: true, archivedExpanded: false } },
     },
   })
 
@@ -2732,7 +2732,7 @@ test("an archived session that asks a question joins Needs attention and goes ba
     seed: {
       settings: { appearance: { tabLayout: "inbox" } },
       tabs: [],
-      storage: { "opencode.global.dat:sidebar.inbox": { workingExpanded: true } },
+      storage: { "krnl.global.dat:sidebar.inbox": { workingExpanded: true } },
     },
   })
 
@@ -2766,7 +2766,7 @@ test("an archived session that asks a question joins Needs attention and goes ba
           fields: [{ key: "answer", type: "string", title: "Answer" }],
         },
       },
-    } satisfies Extract<OpenCodeEvent, { type: "form.created" }>,
+    } satisfies Extract<KrnlEvent, { type: "form.created" }>,
   ])
 
   await expect(needs).toHaveText([/Clean email inbox/])
@@ -2786,7 +2786,7 @@ test("an archived session that asks a question joins Needs attention and goes ba
       created: T0 + 10 * 60_000,
       location: { directory: workspace.directory },
       data: { sessionID: "ses_asking_archived", id: "form_archived_question", answer: { answer: "yes" } },
-    } satisfies Extract<OpenCodeEvent, { type: "form.replied" }>,
+    } satisfies Extract<KrnlEvent, { type: "form.replied" }>,
   ])
 
   await expect(needs).toHaveCount(0)
@@ -2865,7 +2865,7 @@ test("the inbox list's own menu moves Working between the bottom shelf and above
     seed: {
       settings: { appearance: { tabLayout: "inbox" } },
       tabs: [],
-      storage: { "opencode.global.dat:sidebar.inbox": { workingExpanded: true, archivedExpanded: true } },
+      storage: { "krnl.global.dat:sidebar.inbox": { workingExpanded: true, archivedExpanded: true } },
     },
   })
   await page.goto("/")
@@ -2933,7 +2933,7 @@ test("a working session finishing in the inbox shelf leaves the list where it wa
     seed: {
       settings: { appearance: { tabLayout: "inbox" } },
       tabs: [],
-      storage: { "opencode.global.dat:sidebar.inbox": { workingExpanded: true, recentExpanded: true } },
+      storage: { "krnl.global.dat:sidebar.inbox": { workingExpanded: true, recentExpanded: true } },
     },
   })
 
@@ -2975,7 +2975,7 @@ test("a working session finishing in the inbox shelf leaves the list where it wa
       location: { directory: workspace.directory },
       durable: { aggregateID: "ses_finish_working", seq: 1, version: 1 },
       data: { sessionID: "ses_finish_working" },
-    } satisfies Extract<OpenCodeEvent, { type: "session.execution.succeeded" }>,
+    } satisfies Extract<KrnlEvent, { type: "session.execution.succeeded" }>,
   ])
 
   // The finished run is the newest unread result, at the top of Recent, and the list stays at the top to show it.
@@ -3043,7 +3043,7 @@ test("opening a working session expands its shelf, and collapsing it keeps only 
     sessionStatus: { ses_working_selected: { type: "running" }, ses_working_other: { type: "running" } },
     seed: {
       settings: { appearance: { tabLayout: "inbox" } },
-      storage: { "opencode.global.dat:sidebar.inbox": { workingExpanded: false } },
+      storage: { "krnl.global.dat:sidebar.inbox": { workingExpanded: false } },
     },
   })
 
@@ -3101,7 +3101,7 @@ test("sessions opened from Home and Search get a temporary Current session row w
     seed: {
       settings: { appearance: { tabLayout: "inbox" } },
       tabs: [],
-      storage: { "opencode.global.dat:sidebar.inbox": { workingExpanded: true } },
+      storage: { "krnl.global.dat:sidebar.inbox": { workingExpanded: true } },
     },
   })
   await page.goto("/")
@@ -3304,7 +3304,7 @@ test("the inbox waits for initial requests and orders attention by waiting age r
           fields: [{ key: "library", type: "string", title: "Library" }],
         },
       },
-    } satisfies Extract<OpenCodeEvent, { type: "form.created" }>,
+    } satisfies Extract<KrnlEvent, { type: "form.created" }>,
   ])
   await expect(needs).toContainText(["Oldest waiting session", "Newer waiting session", "New live question"])
   await expect(needs.filter({ hasText: "New live question" })).toContainText("2m")
@@ -3370,7 +3370,7 @@ async function mockGaveUpPermission(page: Page, tabLayout: "horizontal" | "inbox
     },
     seed: {
       settings: { appearance: { tabLayout }, permissions: { autoApprove: true } },
-      storage: { "opencode.global.dat:sidebar.inbox": { workingExpanded: true } },
+      storage: { "krnl.global.dat:sidebar.inbox": { workingExpanded: true } },
     },
   })
   await page.route(new RegExp(`/api/session/${b.id}/permission/${permissionID}/reply(\\?|$)`), async (route) => {
@@ -3392,7 +3392,7 @@ async function mockGaveUpPermission(page: Page, tabLayout: "horizontal" | "inbox
 test("tab groups reorder without color drift, collapse and auto-expand on navigation, and combine by dwelling into manual groups", async ({
   page,
 }) => {
-  const dirA = "C:/OpenCode/TabGroupsA"
+  const dirA = "C:/Krnl/TabGroupsA"
   const dirB = "/srv/tab-groups-b"
   const localOne = session({ id: "ses_tg_local_1", directory: dirA, title: "Local alpha" })
   const localTwo = session({ id: "ses_tg_local_2", directory: dirA, title: "Local beta" })
@@ -3403,7 +3403,7 @@ test("tab groups reorder without color drift, collapse and auto-expand on naviga
     [SERVER]: {
       hostname: "local",
       directory: dirA,
-      project: project({ id: "proj_tg_a", directory: dirA, name: "opencode" }),
+      project: project({ id: "proj_tg_a", directory: dirA, name: "krnl" }),
       provider: NO_PROVIDER,
       sessions: [localOne, localTwo, localThree],
       pageMessages: () => ({ items: [] }),
@@ -3541,7 +3541,7 @@ test("tab groups reorder without color drift, collapse and auto-expand on naviga
 test("closing the current tab in server groups selects the next visible row and keeps the group order", async ({
   page,
 }) => {
-  const dirA = "C:/OpenCode/TabGroupsClose"
+  const dirA = "C:/Krnl/TabGroupsClose"
   const dirB = "/srv/tab-groups-close"
   const localOne = session({ id: "ses_tgc_local_1", directory: dirA, title: "Local first" })
   const localTwo = session({ id: "ses_tgc_local_2", directory: dirA, title: "Local second" })
@@ -3551,7 +3551,7 @@ test("closing the current tab in server groups selects the next visible row and 
     [SERVER]: {
       hostname: "local",
       directory: dirA,
-      project: project({ id: "proj_tgc_a", directory: dirA, name: "opencode" }),
+      project: project({ id: "proj_tgc_a", directory: dirA, name: "krnl" }),
       provider: NO_PROVIDER,
       sessions: [localOne, localTwo],
       pageMessages: () => ({ items: [] }),

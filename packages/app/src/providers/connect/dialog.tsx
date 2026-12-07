@@ -1,14 +1,14 @@
-import { Button } from "@opencode/ui/button"
-import { Badge } from "@opencode/ui/badge"
-import { useDialog } from "@opencode/ui/context/dialog"
-import { Icon } from "@opencode/ui/icon"
-import { RadioGroup, RadioItem } from "@opencode/ui/radio"
-import { Checkbox } from "@opencode/ui/checkbox"
-import { Loader } from "@opencode/ui/loader"
-import { Field } from "@opencode/ui/field"
-import { DialogBody, DialogHeader, DialogTitle, DialogTitleGroup, Dialog } from "@opencode/ui/dialog"
-import { RedirectPasteForm } from "@opencode/ui/redirect-paste"
-import { TextInput } from "@opencode/ui/text-input"
+import { Button } from "@krnl/ui/button"
+import { Badge } from "@krnl/ui/badge"
+import { useDialog } from "@krnl/ui/context/dialog"
+import { Icon } from "@krnl/ui/icon"
+import { RadioGroup, RadioItem } from "@krnl/ui/radio"
+import { Checkbox } from "@krnl/ui/checkbox"
+import { Loader } from "@krnl/ui/loader"
+import { Field } from "@krnl/ui/field"
+import { DialogBody, DialogHeader, DialogTitle, DialogTitleGroup, Dialog } from "@krnl/ui/dialog"
+import { RedirectPasteForm } from "@krnl/ui/redirect-paste"
+import { TextInput } from "@krnl/ui/text-input"
 import { type Component, createMemo, createUniqueId, For, type JSX, Match, onMount, Show, Switch } from "solid-js"
 import { createStore } from "solid-js/store"
 import { useParams } from "@solidjs/router"
@@ -23,7 +23,7 @@ import { decode64 } from "@/runtime/persistence/base64"
 import { Persist, persisted } from "@/runtime/persistence/storage"
 import { Persistence } from "@/runtime/persistence/schema"
 import { Schema } from "effect"
-import type { FormField, IntegrationInfo } from "@opencode/client/promise"
+import type { FormField, IntegrationInfo } from "@krnl/client/promise"
 import { createProviderDialogController } from "./controller"
 import { CONSOLE_INTEGRATION, type ProviderDialogBody } from "./dialog-machine"
 import { connectMethods, selectProviderConnectView, type ProviderConnectMethod } from "./machine"
@@ -35,9 +35,9 @@ import { authServerName, RemoteServerLabel } from "./remote"
 import { ConnectedModelPicker } from "./connected-models"
 import { providerAccounts } from "@/settings/providers/accounts"
 import { AccountNameInput } from "@/settings/providers/account-name"
-import { IconButton } from "@opencode/ui/icon-button"
-import { Menu } from "@opencode/ui/menu"
-import { writeClipboard } from "@opencode/session-ui/copy"
+import { IconButton } from "@krnl/ui/icon-button"
+import { Menu } from "@krnl/ui/menu"
+import { writeClipboard } from "@krnl/session-ui/copy"
 import { showToast } from "@/shell/notifications/toast"
 import "@/shell/search-list.css"
 
@@ -100,7 +100,7 @@ export const DialogConnectProvider: Component<{
   const holdFocus = () => focusHost?.focus({ preventScroll: true })
 
   const providerName = () =>
-    consoleSelected() ? language.t("provider.connect.opencode.name") : controller.providerName()
+    consoleSelected() ? language.t("provider.connect.krnl.name") : controller.providerName()
 
   // A Console sign-in through another server is stored on that server, so the header names it.
   const sdk = useServerSDK()
@@ -281,7 +281,7 @@ const METHOD_ICON = {
 } as const satisfies Record<ProviderConnectMethod["type"], string>
 
 const providerNote = (id: string) => {
-  if (id === "opencode-go") return "dialog.provider.opencodeGo.tagline" as const
+  if (id === "krnl-go") return "dialog.provider.krnlGo.tagline" as const
 }
 
 const rank = (id: string) => (popularProviders.includes(id) ? popularProviders.indexOf(id) : popularProviders.length)
@@ -297,7 +297,7 @@ function ProviderPicker(props: { directory?: string; onSelect: (provider: string
     filter: "",
   })
 
-  // MCP servers are connected and managed from the MCP dialog, not here. OpenCode Go connects through OpenCode, so
+  // MCP servers are connected and managed from the MCP dialog, not here. Krnl Go connects through Krnl, so
   // it's only listed for people who already saved a Go key.
   const all = createMemo(() => {
     const query = store.filter.trim().toLowerCase()
@@ -305,7 +305,7 @@ function ProviderPicker(props: { directory?: string; onSelect: (provider: string
     return integrations
       .list()
       .filter((row) => row.metadata?.source !== "mcp")
-      .filter((row) => row.id !== "opencode-go" || row.connections.some((item) => item.type === "credential"))
+      .filter((row) => row.id !== "krnl-go" || row.connections.some((item) => item.type === "credential"))
       .filter((row) => !query || `${row.id} ${row.name}`.toLowerCase().includes(query))
   })
 
@@ -997,7 +997,7 @@ function ProviderSteps(props: { provider: string; controller: ProviderDialogCont
     if (index !== undefined) props.controller.input({ type: "method.selected", index })
   }
 
-  // OpenCode's first screen: the account sign-in brings the workspace, Go and usage; an API key only brings models.
+  // Krnl's first screen: the account sign-in brings the workspace, Go and usage; an API key only brings models.
   function ConsoleStart(input: { body: Extract<ProviderDialogBody, { kind: "console-start" }> }) {
     return (
       <div data-component="console-start" class={`${STEP_CLASS} pt-2`}>

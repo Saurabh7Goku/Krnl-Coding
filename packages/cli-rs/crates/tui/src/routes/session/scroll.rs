@@ -1,6 +1,6 @@
 //! Scroll commands, history loading, and the jump-to-latest hint.
 
-use opencode_local::cli_config::{Grouping, Info, SubmitScroll, Verbosity};
+use krnl_local::cli_config::{Grouping, Info, SubmitScroll, Verbosity};
 use opentui::input::MouseEventKind;
 
 use super::grouping::DEFAULT_VERBOSITY;
@@ -177,8 +177,8 @@ impl Inner {
     /// it asks for, also at an edge: `session.first`'s jump ends, the window reveals rows or follows, the hint and the
     /// tab's anchor follow, and the plugins told about the transcript hear of the move. `Edge::Bottom` is the tail, as
     /// "Jump to latest" goes.
-    fn plugin_scroll(&self, verb: &opencode_plugin::abi::v2::Scroll) {
-        use opencode_plugin::abi::v2::{Edge, Scroll};
+    fn plugin_scroll(&self, verb: &krnl_plugin::abi::v2::Scroll) {
+        use krnl_plugin::abi::v2::{Edge, Scroll};
         let Some(tui) = self.tui.upgrade() else { return };
         self.transcript.clear_resize_pin();
         let scroll = self.transcript.scroll();
@@ -198,7 +198,7 @@ impl Inner {
             }
             Scroll::Edge { edge: Edge::Bottom } => {
                 self.to_bottom(&tui);
-                opencode_plugin::behave::transcript_moved(&tui.app);
+                krnl_plugin::behave::transcript_moved(&tui.app);
                 return;
             }
             _ => return,
@@ -210,7 +210,7 @@ impl Inner {
             self.transcript.follow(&tui, !up);
         }
         self.update_away();
-        opencode_plugin::behave::transcript_moved(&tui.app);
+        krnl_plugin::behave::transcript_moved(&tui.app);
     }
 
     /// "Jump to latest" and the scrollbar in the theme.
@@ -231,7 +231,7 @@ impl Inner {
         let padding = u16::from(scrollbar);
         scroll.content_view().padding_edge(Edge::Right, padding);
         scroll.wrapper_view().padding_edge(Edge::Right, padding);
-        opencode_ui::scroll::apply(scroll, crate::dialogs::scroll_config(info));
+        krnl_ui::scroll::apply(scroll, crate::dialogs::scroll_config(info));
     }
 
     /// Register scroll commands with their focus and mode restrictions.
@@ -278,7 +278,7 @@ impl Inner {
             ),
             command(
                 "session.verbosity.cycle",
-                &format!("Verbosity: {}", opencode_ui::locale::titlecase(verbosity.as_str())),
+                &format!("Verbosity: {}", krnl_ui::locale::titlecase(verbosity.as_str())),
                 |_, tui| {
                     let current =
                         tui.settings.info().session.and_then(|session| session.verbosity).unwrap_or(DEFAULT_VERBOSITY);

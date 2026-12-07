@@ -139,9 +139,9 @@ export const dict = {
   "dialog.provider.empty": "Провайдеры не найдены",
   "dialog.provider.group.popular": "Популярные",
   "dialog.provider.tag.recommended": "Рекомендуемые",
-  "dialog.provider.opencode.note": "Отобранные модели, включая Claude, GPT, Gemini и другие",
-  "dialog.provider.opencode.tagline": "Надёжные оптимизированные модели",
-  "dialog.provider.opencodeGo.tagline": "Доступная подписка для всех",
+  "dialog.provider.krnl.note": "Отобранные модели, включая Claude, GPT, Gemini и другие",
+  "dialog.provider.krnl.tagline": "Надёжные оптимизированные модели",
+  "dialog.provider.krnlGo.tagline": "Доступная подписка для всех",
   "dialog.provider.copilot.note": "ИИ-модели для помощи в кодировании через GitHub Copilot",
   "dialog.provider.openai.note": "Модели GPT для быстрых и мощных задач общего ИИ",
   "dialog.provider.google.note": "Модели Gemini для быстрых и структурированных ответов",
@@ -311,7 +311,7 @@ export const dict = {
   "error.chain.responseBody": "Тело ответа:\n{{body}}",
   "error.chain.didYouMean": "Возможно, вы имели в виду: {{suggestions}}",
   "error.chain.modelNotFound": "Модель не найдена: {{provider}}/{{model}}",
-  "error.chain.checkConfig": "Проверьте названия провайдера и модели в конфигурации (opencode.json)",
+  "error.chain.checkConfig": "Проверьте названия провайдера и модели в конфигурации (krnl.json)",
   "error.chain.mcpFailed":
     'MCP-сервер "{{name}}" завершился с ошибкой. Обратите внимание: Krnl пока не поддерживает MCP-авторизацию.',
   "error.chain.providerAuthFailed": "Ошибка аутентификации провайдера ({{provider}}): {{message}}",
@@ -628,7 +628,7 @@ export const dict = {
   "settings.extensions.tab.mcps": "МКП",
   "settings.extensions.tab.skills": "Навыки",
   "settings.extensions.availableAll": "Доступно для всех проектов",
-  "settings.extensions.manageConfig": "Управление в opencode.json",
+  "settings.extensions.manageConfig": "Управление в krnl.json",
   "settings.extensions.addSkills": "Как добавить навыки",
   "project.settings.extensions.description": "Посмотреть расширения, доступные для этого проекта",
   "project.settings.extensions.tab.lsps": "ЛСП",
@@ -673,7 +673,7 @@ export const dict = {
   "desktop.menu.installCli": "Установить CLI...",
   "desktop.cli.installed.title": "CLI установлен",
   "desktop.cli.installed.message":
-    "CLI установлен в {{path}}\n\nПерезапустите терминал, чтобы использовать команду «opencode2».",
+    "CLI установлен в {{path}}\n\nПерезапустите терминал, чтобы использовать команду «krnl2».",
   "desktop.cli.failed.title": "Не удалось установить",
   "desktop.cli.failed.message": "Не удалось установить CLI: {{error}}",
   "command.project.copyID": "Копировать идентификатор проекта",
@@ -747,7 +747,7 @@ export const dict = {
   "settings.about.otherContributor.other": "{{count}} другого",
   "settings.about.firstPublished": "Впервые опубликовано в Миссури, США.",
   "settings.about.firstIllustrated": "Впервые показано в Лондоне, Англия.",
-  "settings.about.website": "www.opencode.ai",
+  "settings.about.website": "krnl-code.vercel.app",
   "settings.about.description": "Krnl, агент кодирования с открытым исходным кодом.",
   "settings.about.trademark": "Krnl является зарегистрированной торговой маркой Anomaly Innovations, Inc..",
   "settings.about.typeset": "Набор в Inter и OpenMono",
@@ -806,8 +806,8 @@ export const dict = {
   "server.connect.address.invalid": "Введите действительный адрес сервера HTTP или HTTPS.",
   "server.connect.failed": "Не удалось подключиться. Проверьте адрес сервера и пароль, затем попробуйте снова.",
   "server.connect.scan": "Сканировать QR-код",
-  "server.connect.scan.description": "Наведите камеру на QR-код, показанный парой opencode.",
-  "server.connect.scan.invalid": "Это не код пары Krnl. Сканируйте код, показанный парой opencode.",
+  "server.connect.scan.description": "Наведите камеру на QR-код, показанный парой krnl.",
+  "server.connect.scan.invalid": "Это не код пары Krnl. Сканируйте код, показанный парой krnl.",
   "server.connect.camera": "Сопряжение камеры",
   "server.connect.camera.starting": "Открытие камеры…",
   "server.connect.mixedContent":
@@ -853,8 +853,8 @@ export const dict = {
     "Рекомендуется: 128×128 пикселей. Нажмите или перетащите для загрузки изображения.",
   "project.settings.color.description": "Используется для иконки проекта, когда не задано пользовательское изображение",
   "project.settings.worktree.startup.description": "Выполняется один раз после создания нового рабочего дерева",
-  "project.settings.worktree.startup.hint.base": "Используйте $OPENCODE_WORKTREE_BASE для базового рабочего дерева.",
-  "project.settings.worktree.startup.hint.new": "Используйте $OPENCODE_WORKTREE_PATH для нового рабочего дерева.",
+  "project.settings.worktree.startup.hint.base": "Используйте $KRNL_WORKTREE_BASE для базового рабочего дерева.",
+  "project.settings.worktree.startup.hint.new": "Используйте $KRNL_WORKTREE_PATH для нового рабочего дерева.",
   "project.settings.extensions.empty.mcps.title": "Еще нет MCP",
   "project.settings.extensions.empty.mcps.description": "MCP, доступные для Krnl, будут отображаться здесь",
   "project.settings.extensions.empty.plugins.title": "Еще нет плагинов",
@@ -1010,8 +1010,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Подключение",
   "provider.connect.breadcrumb.label": "Шаги подключения",
   "provider.connect.methods.description": "Выберите способ подключения {{provider}}.",
-  "provider.connect.opencode.name": "Krnl",
-  "provider.connect.opencode.freeName": "Krnl Free",
+  "provider.connect.krnl.name": "Krnl",
+  "provider.connect.krnl.freeName": "Krnl Free",
   "provider.connect.console.retry": "Повторить",
   "provider.connect.console.serviceKeyDescription":
     "Подключиться с помощью ключа API сервисного аккаунта из Krnl Console.",
@@ -1153,22 +1153,22 @@ export const dict = {
   "server.connect.link": "Ссылка сопряжения",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Вставьте полную ссылку сопряжения из opencode pair или из «Настройки → Сопряжение» на компьютере с сервером.",
+    "Вставьте полную ссылку сопряжения из krnl pair или из «Настройки → Сопряжение» на компьютере с сервером.",
   "server.connect.password.prompt": "Нет ссылки сопряжения?",
   "server.connect.password.use": "Использовать пароль",
   "server.connect.password.hint":
-    "Чтобы его увидеть, выполните opencode service get password на компьютере с сервером.",
+    "Чтобы его увидеть, выполните krnl service get password на компьютере с сервером.",
   "server.connect.link.prompt": "Есть ссылка сопряжения?",
   "server.connect.link.use": "Использовать ссылку сопряжения",
   "server.connect.pair.link":
     "Выполните эту команду на компьютере с сервером, чтобы получить ссылку сопряжения и QR-код.",
   "server.connect.scan.failed": "Этот браузер не смог прочитать QR-код. Введите данные подключения вручную.",
   "server.connect.link.expired":
-    "Срок действия ссылки сопряжения истёк или она уже использована. Выполните opencode pair, чтобы получить новую.",
+    "Срок действия ссылки сопряжения истёк или она уже использована. Выполните krnl pair, чтобы получить новую.",
   "server.connect.link.unreachable":
     "Не удалось подключиться к {{url}}. Проверьте, что это устройство может достучаться до сервера, и повторите попытку.",
   "server.connect.link.legacy":
-    "Этот код сопряжения из старой версии Krnl. Обновите Krnl на сервере, затем снова выполните opencode pair.",
+    "Этот код сопряжения из старой версии Krnl. Обновите Krnl на сервере, затем снова выполните krnl pair.",
   "server.connect.camera.native": "Эта страница не может использовать камеру по HTTP. Вставьте ссылку сопряжения выше.",
   "dialog.server.signedOut":
     "Ваш вход на этот сервер больше не действителен. Вставьте новую ссылку сопряжения или введите пароль сервера.",
@@ -1392,7 +1392,7 @@ export const dict = {
   "settings.plugins.part.server": "Сервер",
   "settings.plugins.part.tui": "TUI",
   "settings.plugins.parts.note":
-    'Переключатели отключают только интерфейс плагина в приложении. Чтобы отключить его серверную часть, добавьте "-<id>" в plugins в глобальном opencode.json; чтобы отключить часть TUI, добавьте "-" и ID его TUI-плагина в plugins в cli.json.',
+    'Переключатели отключают только интерфейс плагина в приложении. Чтобы отключить его серверную часть, добавьте "-<id>" в plugins в глобальном krnl.json; чтобы отключить часть TUI, добавьте "-" и ID его TUI-плагина в plugins в cli.json.',
   "settings.about.copyVersionFailed": "Не удалось скопировать версию",
   "settings.about.notices.title": "Уведомления о стороннем ПО",
   "settings.about.notices.description":

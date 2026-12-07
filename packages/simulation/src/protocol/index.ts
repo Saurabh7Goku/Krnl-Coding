@@ -6,7 +6,7 @@ export {
   JsonRpc,
   SimulationRequestError,
   UiRpcs,
-} from "@opencode/protocol/simulation"
-export { Terminal } from "@opencode/protocol/simulation/terminal"
-export { Image } from "@opencode/protocol/simulation/image"
-export * as SimulationProtocol from "@opencode/protocol/simulation"
+} from "@krnl/protocol/simulation"
+export { Terminal } from "@krnl/protocol/simulation/terminal"
+export { Image } from "@krnl/protocol/simulation/image"
+export * as SimulationProtocol from "@krnl/protocol/simulation"

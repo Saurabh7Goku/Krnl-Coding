@@ -1,12 +1,12 @@
 import { expect, test } from "bun:test"
 import { Schema } from "effect"
-import { Agent } from "@opencode/schema/agent"
-import { Config } from "@opencode/schema/config"
-import { Model } from "@opencode/schema/model"
-import { Prompt } from "@opencode/schema/prompt"
-import { Session } from "@opencode/schema/session"
-import { SessionMessage } from "@opencode/schema/session-message"
-import { Vcs } from "@opencode/schema/vcs"
+import { Agent } from "@krnl/schema/agent"
+import { Config } from "@krnl/schema/config"
+import { Model } from "@krnl/schema/model"
+import { Prompt } from "@krnl/schema/prompt"
+import { Session } from "@krnl/schema/session"
+import { SessionMessage } from "@krnl/schema/session-message"
+import { Vcs } from "@krnl/schema/vcs"
 
 const Client = await import("../src/effect")
 
@@ -22,7 +22,7 @@ test("generated Effect API names canonical and composed outputs", async () => {
   const source = await Bun.file(new URL("../src/effect/api/api.ts", import.meta.url)).text()
 
   expect(source).toContain("export type SessionGetOutput = Session.Info")
-  expect(source).toContain("export type EventSubscribeOutput = OpenCodeEvent")
+  expect(source).toContain("export type EventSubscribeOutput = KrnlEvent")
   expect(source).not.toContain("HttpApiClient.ForApi")
 })
 

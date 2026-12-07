@@ -25,7 +25,7 @@ async function serveTerminal(page: Page, input: { ptyID: string; output?: string
     userTitle: null,
     command: "bash",
     args: [],
-    cwd: "C:/OpenCode/Terminal",
+    cwd: "C:/Krnl/Terminal",
     status: "running",
     pid: 1,
     sessionID: "ses_terminal",
@@ -133,7 +133,7 @@ test("tells the user a server that predates the input protocol is too old", asyn
   const root = await mountTerminal(page, mount, "pty_old")
 
   await expect(
-    root.getByText("This server is too old for terminals; update OpenCode on it", { exact: true }),
+    root.getByText("This server is too old for terminals; update Krnl on it", { exact: true }),
   ).toBeVisible()
   await expect(root.locator("[data-failures]")).toHaveAttribute("data-failures", "1")
 })

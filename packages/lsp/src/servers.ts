@@ -11,7 +11,7 @@ export type ServerDef = {
   initialization?: { readonly [key: string]: unknown }
 }
 
-/** The `lsp` key of OpenCode's config (`Config.LSP.Info`): `false` turns all off; entries override, disable or add. */
+/** The `lsp` key of Krnl's config (`Config.LSP.Info`): `false` turns all off; entries override, disable or add. */
 export type LspConfig =
   | boolean
   | {

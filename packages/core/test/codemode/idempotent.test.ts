@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
-import { Tool } from "@opencode/codemode"
-import { CodeModeTool } from "@opencode/core/codemode/tool"
-import type { Info } from "@opencode/schema/tool"
+import { Tool } from "@krnl/codemode"
+import { CodeModeTool } from "@krnl/core/codemode/tool"
+import type { Info } from "@krnl/schema/tool"
 import { Effect, Schema } from "effect"
 
 const Value = Schema.Struct({ value: Schema.Number })

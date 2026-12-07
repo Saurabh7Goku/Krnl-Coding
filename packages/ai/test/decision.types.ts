@@ -3,7 +3,7 @@ import { ai, AI, DecisionModel, type DecisionRequestInput } from "../src/effect.
 import type { DecisionModelRoute } from "../src/internal.js"
 import { Baseten } from "../src/providers/baseten.js"
 import { OpenAI } from "../src/providers/openai.js"
-import { OpenCode } from "../src/providers/opencode.js"
+import { Krnl } from "../src/providers/krnl.js"
 import { OpenRouter } from "../src/providers/openrouter.js"
 import { TypeSafeAI } from "../src/providers/typesafe-ai.js"
 
@@ -40,7 +40,7 @@ ai.decision.generate({ ...request, input: [{ type: "text", text: "Charged twice"
 
 Effect.gen(function* () {
   const response = yield* ai.decision.generate({
-    model: OpenCode.opencode().model("jev-1.13", { api: "system-one" }),
+    model: Krnl.krnl().model("jev-1.13", { api: "system-one" }),
     input: [{ type: "text", text: "hello" }],
     questions: [{ name: "greeting", type: "predicate", instructions: "Greeting?" }],
   })
@@ -53,7 +53,7 @@ Effect.gen(function* () {
   response.answers[1]
 })
 ;({
-  model: OpenCode.opencode().model("jev-1.13", { api: "system-one" }),
+  model: Krnl.krnl().model("jev-1.13", { api: "system-one" }),
   // @ts-expect-error Input is a JSON object or a list of parts, not a plain string.
   input: "hello",
   questions: [{ name: "ok", type: "predicate", instructions: "OK?" }],

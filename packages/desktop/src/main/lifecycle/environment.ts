@@ -2,7 +2,7 @@ import { access, unlink } from "node:fs/promises"
 import http from "node:http"
 import { getCACertificates, setDefaultCACertificates } from "node:tls"
 import { app, shell } from "electron"
-import { Brand } from "@opencode/util/brand"
+import { Brand } from "@krnl/util/brand"
 import { Effect, Path } from "effect"
 import { APP_USER_MODEL_ID } from "../constants"
 import { isCollidingDevShortcut } from "../identity"
@@ -52,9 +52,9 @@ export const preferApplicationEnvironment = Effect.gen(function* () {
     if (!shellEnv?.XDG_STATE_HOME) delete process.env.XDG_STATE_HOME
     Object.assign(process.env, {
       ...shellEnv,
-      OPENCODE_EXPERIMENTAL_ICON_DISCOVERY: "true",
-      OPENCODE_EXPERIMENTAL_FILEWATCHER: "true",
-      OPENCODE_CLIENT: "desktop",
+      KRNL_EXPERIMENTAL_ICON_DISCOVERY: "true",
+      KRNL_EXPERIMENTAL_FILEWATCHER: "true",
+      KRNL_CLIENT: "desktop",
     })
   })
 })
@@ -63,7 +63,7 @@ export const prepareDesktop = Effect.gen(function* () {
   const path = yield* Path.Path
   const paths = yield* DesktopPaths.resolve
 
-  if (app.isPackaged || process.env.OPENCODE_DESKTOP_DISABLE_PROTOCOL_REGISTRATION !== "1")
+  if (app.isPackaged || process.env.KRNL_DESKTOP_DISABLE_PROTOCOL_REGISTRATION !== "1")
     app.setAsDefaultProtocolClient(Brand.scheme)
   const runFork = Effect.runForkWith(yield* Effect.context())
   setProtocolReporter((level, message, data) =>
@@ -75,8 +75,8 @@ export const prepareDesktop = Effect.gen(function* () {
   yield* removeCollidingDevShortcut
 })
 
-// Earlier unpackaged dev runs shared `ai.opencode.desktop.dev`, so Electron's Windows toast
-// activator wrote a Start Menu `Electron.lnk` that shadows the installed OpenCode Dev shortcut and
+// Earlier unpackaged dev runs shared `ai.krnl.desktop.dev`, so Electron's Windows toast
+// activator wrote a Start Menu `Electron.lnk` that shadows the installed Krnl Dev shortcut and
 // routes notification clicks to bare `electron.exe`. Remove it if it still claims this channel's AUMID.
 const removeCollidingDevShortcut = Effect.gen(function* () {
   if (process.platform !== "win32" || !app.isPackaged) return

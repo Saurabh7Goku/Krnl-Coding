@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import type { UsageLimitsBudget, UsageLimitsInfo } from "@opencode/client/promise"
+import type { UsageLimitsBudget, UsageLimitsInfo } from "@krnl/client/promise"
 import { goMeter, goRows, modelBadge, modelUsage, usageLevel, usageView } from "./limits"
 
 const RESET = Date.UTC(2026, 10, 1)
@@ -19,15 +19,15 @@ const budget = (input: Partial<UsageLimitsBudget> & Pick<UsageLimitsBudget, "id"
 })
 
 const info = (...budgets: UsageLimitsBudget[]): UsageLimitsInfo => ({
-  workspace: { id: "wrk_1", name: "Acme", usageURL: "https://opencode.ai/wrk_1/activity/overview" },
+  workspace: { id: "wrk_1", name: "Acme", usageURL: "https://krnl-code.vercel.app/wrk_1/activity/overview" },
   budgets,
 })
 
-const opus = { providerID: "opencode", modelID: "claude-opus-5", name: "Claude Opus 5" }
+const opus = { providerID: "krnl", modelID: "claude-opus-5", name: "Claude Opus 5" }
 
-const sonnet = { providerID: "opencode", modelID: "claude-sonnet-5", name: "Claude Sonnet 5" }
+const sonnet = { providerID: "krnl", modelID: "claude-sonnet-5", name: "Claude Sonnet 5" }
 
-const served = (id: string, provider = "opencode") => ({ id, provider: { id: provider, integrationID: "opencode" } })
+const served = (id: string, provider = "krnl") => ({ id, provider: { id: provider, integrationID: "krnl" } })
 
 describe("modelUsage", () => {
   test("covers a model by every budget that counts it and keeps the least left", () => {
@@ -49,13 +49,13 @@ describe("modelUsage", () => {
 
     expect(modelUsage(limits, served("claude-sonnet-5"))).toEqual({ left: 30, reached: false, resetsAt: RESET })
     expect(modelUsage(limits, served("claude-opus-5"))).toEqual({ left: 0, reached: true, resetsAt: RESET })
-    // A budget on all spend covers models served through the workspace, but not OpenCode Go or a direct provider.
+    // A budget on all spend covers models served through the workspace, but not Krnl Go or a direct provider.
     expect(modelUsage(limits, served("gpt-6-sol", "console-openai"))).toEqual({
       left: 400,
       reached: false,
       resetsAt: RESET,
     })
-    expect(modelUsage(limits, served("glm-5.3", "opencode-go"))).toBeUndefined()
+    expect(modelUsage(limits, served("glm-5.3", "krnl-go"))).toBeUndefined()
     expect(modelUsage(limits, { id: "claude-opus-5", provider: { id: "anthropic" } })).toBeUndefined()
   })
 })
@@ -144,7 +144,7 @@ describe("usageView", () => {
 
 const opusModel = {
   id: "claude-opus-5",
-  provider: { id: "opencode", integrationID: "opencode" },
+  provider: { id: "krnl", integrationID: "krnl" },
   cost: { input: 5 },
   limit: { context: 200_000 },
 }

@@ -1,5 +1,5 @@
-import type { SkillApi } from "@opencode/client/effect/api"
-import { Skill } from "@opencode/schema/skill"
+import type { SkillApi } from "@krnl/client/effect/api"
+import { Skill } from "@krnl/schema/skill"
 import type { Effect, Types } from "effect"
 import type { Transform } from "./registration.js"
 

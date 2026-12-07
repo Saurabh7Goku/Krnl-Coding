@@ -27,8 +27,8 @@ export default definePty({
       provider("google-ai-plan", "Google AI Ultra plan"),
       provider("linear", "Linear", { metadata: { source: "mcp" } }),
       provider("github", "GitHub", { metadata: { source: "mcp" } }),
-      provider("opencode", "OpenCode Console"),
-      provider("opencode-go", "OpenCode Go", {
+      provider("krnl", "Krnl Console"),
+      provider("krnl-go", "Krnl Go", {
         connections: [{ type: "credential", id: "cred_go00000001", label: "Go", method: "key" }],
       }),
     ]),

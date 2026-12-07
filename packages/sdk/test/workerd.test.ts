@@ -1,16 +1,16 @@
 import { expect, test } from "bun:test"
-import { makeMemoryDriver } from "@opencode/core/environment/index"
-import { WorkspaceDriver } from "@opencode/core/workspace/driver"
+import { makeMemoryDriver } from "@krnl/core/environment/index"
+import { WorkspaceDriver } from "@krnl/core/workspace/driver"
 import { Effect } from "effect"
 import { makeDurableObjectStorage } from "../../core/test/fixture/durable-object-storage"
-import { OpenCodeWorkerd } from "../src/workerd"
-import { OpenCodeWorkerd as OpenCodeWorkerdEffect } from "../src/effect/workerd"
+import { KrnlWorkerd } from "../src/workerd"
+import { KrnlWorkerd as KrnlWorkerdEffect } from "../src/effect/workerd"
 
-const authorization = { authorization: `Basic ${btoa("opencode:secret")}` }
-const info = (headers?: Record<string, string>) => new Request("http://opencode.local/api/info", { headers })
+const authorization = { authorization: `Basic ${btoa("krnl:secret")}` }
+const info = (headers?: Record<string, string>) => new Request("http://krnl.local/api/info", { headers })
 const crossSite = (origin: string) => ({ "sec-fetch-site": "cross-site", "sec-fetch-mode": "cors", origin })
 const link = (headers?: Record<string, string>) =>
-  new Request("http://opencode.local/api/experimental/machine/link", { headers: { upgrade: "websocket", ...headers } })
+  new Request("http://krnl.local/api/experimental/machine/link", { headers: { upgrade: "websocket", ...headers } })
 
 /**
  * Bun has no `WebSocketPair`; this stands in for workerd's while `f` runs, so an upgrade reaches `WorkerdMachineLink`.
@@ -54,8 +54,8 @@ function recordingDriver() {
   return { driver, calls }
 }
 
-test("OpenCodeWorkerd serves the API behind its password and site checks, and machine-link upgrades", async () => {
-  await using opencode = await OpenCodeWorkerd.create({
+test("KrnlWorkerd serves the API behind its password and site checks, and machine-link upgrades", async () => {
+  await using krnl = await KrnlWorkerd.create({
     storage: makeDurableObjectStorage(),
     password: "secret",
     app: { version: "sdk-workerd" },
@@ -63,28 +63,28 @@ test("OpenCodeWorkerd serves the API behind its password and site checks, and ma
     models: { fetch: false },
   })
 
-  expect((await opencode.fetch(info())).status).toBe(401)
-  const served = await opencode.fetch(info(authorization))
+  expect((await krnl.fetch(info())).status).toBe(401)
+  const served = await krnl.fetch(info(authorization))
   expect(served.status).toBe(200)
   expect(await served.json()).toMatchObject({ version: "sdk-workerd" })
-  expect((await opencode.fetch(info({ ...authorization, ...crossSite("https://evil.example") }))).status).toBe(403)
+  expect((await krnl.fetch(info({ ...authorization, ...crossSite("https://evil.example") }))).status).toBe(403)
   // The in-process client carries the password itself.
-  expect(await opencode.server.info()).toMatchObject({ version: "sdk-workerd" })
+  expect(await krnl.server.info()).toMatchObject({ version: "sdk-workerd" })
 
   // `WorkerdMachineLink` answers the upgrade before the password is checked, as on Node.
-  const upgraded = await withWebSocketPair(() => opencode.fetch(link()))
+  const upgraded = await withWebSocketPair(() => krnl.fetch(link()))
   expect(upgraded.result.status).toBe(101)
   expect(upgraded.accepted).toEqual(["accept"])
   expect("WebSocketPair" in globalThis).toBe(false)
 
-  await opencode.alarm()
+  await krnl.alarm()
 })
 
-test("Effect OpenCodeWorkerd serves fetch behind its password, CORS origins, and workspaceProviders", async () => {
+test("Effect KrnlWorkerd serves fetch behind its password, CORS origins, and workspaceProviders", async () => {
   const { driver, calls } = recordingDriver()
   await Effect.runPromise(
     Effect.gen(function* () {
-      const opencode = yield* OpenCodeWorkerdEffect.create({
+      const krnl = yield* KrnlWorkerdEffect.create({
         storage: makeDurableObjectStorage(),
         password: "secret",
         cors: ["https://app.example"],
@@ -92,7 +92,7 @@ test("Effect OpenCodeWorkerd serves fetch behind its password, CORS origins, and
         models: { fetch: false },
         workspaceProviders: { sandbox: driver },
       })
-      const fetch = (request: Request) => Effect.promise(() => opencode.fetch(request))
+      const fetch = (request: Request) => Effect.promise(() => krnl.fetch(request))
       expect((yield* fetch(info())).status).toBe(401)
       const allowed = yield* fetch(info({ ...authorization, ...crossSite("https://app.example") }))
       expect(allowed.status).toBe(200)
@@ -103,31 +103,31 @@ test("Effect OpenCodeWorkerd serves fetch behind its password, CORS origins, and
         withWebSocketPair(async () => {
           const site = (origin: string) => ({ ...crossSite(origin), "sec-fetch-mode": "websocket" })
           return [
-            (await opencode.fetch(link(site("https://app.example")))).status,
-            (await opencode.fetch(link(site("https://evil.example")))).status,
+            (await krnl.fetch(link(site("https://app.example")))).status,
+            (await krnl.fetch(link(site("https://evil.example")))).status,
           ]
         }),
       )
       expect(upgrades.result).toEqual([101, 403])
       expect(upgrades.accepted).toEqual(["accept"])
-      expect((yield* opencode.server.info()).version).toBeString()
-      expect(typeof opencode.webSocketMessage).toBe("function")
+      expect((yield* krnl.server.info()).version).toBeString()
+      expect(typeof krnl.webSocketMessage).toBe("function")
 
-      const created = yield* opencode.workspace.create({ provider: "sandbox" })
-      expect((yield* opencode.workspace.provision({ workspaceID: created })).id).toBe(created)
-      const attached = yield* opencode.workspace.attach({
+      const created = yield* krnl.workspace.create({ provider: "sandbox" })
+      expect((yield* krnl.workspace.provision({ workspaceID: created })).id).toBe(created)
+      const attached = yield* krnl.workspace.attach({
         provider: "sandbox",
         binding: { url: "wss://sandbox.example" },
       })
-      expect(yield* opencode.workspace.suspendIdle()).toEqual([])
-      yield* opencode.alarm
-      expect(yield* opencode.workspace.destroy({ workspaceID: attached })).toMatchObject({ destroyed: true })
+      expect(yield* krnl.workspace.suspendIdle()).toEqual([])
+      yield* krnl.alarm
+      expect(yield* krnl.workspace.destroy({ workspaceID: attached })).toMatchObject({ destroyed: true })
       expect(calls).toEqual([`create ${created}`, `destroy ${attached}`])
     }).pipe(Effect.scoped),
   )
 })
 
-test("OpenCodeWorkerd with state accepts machine links for hibernation and closes on wake what it cannot resume", async () => {
+test("KrnlWorkerd with state accepts machine links for hibernation and closes on wake what it cannot resume", async () => {
   const closed: string[] = []
   const socket = (name: string) => {
     const made = {
@@ -145,7 +145,7 @@ test("OpenCodeWorkerd with state accepts machine links for hibernation and close
   const tags: string[][] = []
   // Cut during its handshake before the object hibernated, so nothing was saved to resume it from.
   const handshaking = socket("handshaking")
-  await using opencode = await OpenCodeWorkerd.create({
+  await using krnl = await KrnlWorkerd.create({
     storage: makeDurableObjectStorage(),
     state: {
       acceptWebSocket: (_socket, accepted = []) => void tags.push(accepted),
@@ -156,17 +156,17 @@ test("OpenCodeWorkerd with state accepts machine links for hibernation and close
   })
   expect(closed).toEqual(["handshaking 1008"])
 
-  const upgraded = await withWebSocketPair(() => opencode.fetch(link()))
+  const upgraded = await withWebSocketPair(() => krnl.fetch(link()))
   expect(upgraded.result.status).toBe(101)
   // `ctx.acceptWebSocket` takes the socket, not `accept()`.
   expect(upgraded.accepted).toEqual([])
-  expect(tags).toEqual([["opencode-machine-link"]])
+  expect(tags).toEqual([["krnl-machine-link"]])
 
   // A message for a socket no link holds closes it.
-  opencode.webSocketMessage(socket("stranger"), new ArrayBuffer(32))
+  krnl.webSocketMessage(socket("stranger"), new ArrayBuffer(32))
   // A peer's close is answered, as workerd leaves that to the object for a hibernatable socket.
   const closing = socket("closing")
   closing.readyState = 2
-  opencode.webSocketClose(closing, 4000, "", true)
+  krnl.webSocketClose(closing, 4000, "", true)
   expect(closed).toEqual(["handshaking 1008", "stranger 1008", "closing 4000"])
 })

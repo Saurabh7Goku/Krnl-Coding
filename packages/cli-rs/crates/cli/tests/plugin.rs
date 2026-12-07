@@ -1,5 +1,5 @@
 #![cfg(script)]
-//! Tests for `opencode-native plugin types` and `opencode-native plugin check` on script plugins.
+//! Tests for `krnl-native plugin types` and `krnl-native plugin check` on script plugins.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -26,9 +26,9 @@ fn find_repo_tsc() -> PathBuf {
 }
 
 fn run_cli(args: &[&str]) -> std::process::Output {
-    Command::new(env!("CARGO_BIN_EXE_opencode-native"))
+    Command::new(env!("CARGO_BIN_EXE_krnl-native"))
         .args(args)
-        .env("OPENCODE_TSC", find_repo_tsc())
+        .env("KRNL_TSC", find_repo_tsc())
         .output()
         .unwrap()
 }
@@ -38,18 +38,18 @@ fn plugin_types_prints_writes_and_rejects_missing_dir() {
     let output = run_cli(&["plugin", "types"]);
     assert!(output.status.success(), "{output:?}");
     let stdout = String::from_utf8(output.stdout).unwrap();
-    assert_eq!(stdout, opencode_plugin::SCRIPT_TYPES);
+    assert_eq!(stdout, krnl_plugin::SCRIPT_TYPES);
 
-    let dir = opencode_util::temp::tempdir().unwrap();
+    let dir = krnl_util::temp::tempdir().unwrap();
     let output = run_cli(&["plugin", "types", dir.path().to_str().unwrap()]);
     assert!(output.status.success(), "{output:?}");
     assert_eq!(
-        std::fs::read_to_string(dir.path().join("opencode-plugin.d.ts")).unwrap(),
-        opencode_plugin::SCRIPT_TYPES
+        std::fs::read_to_string(dir.path().join("krnl-plugin.d.ts")).unwrap(),
+        krnl_plugin::SCRIPT_TYPES
     );
-    assert_eq!(std::fs::read_to_string(dir.path().join("psychoscript.d.ts")).unwrap(), opencode_plugin::SCRIPT_GLOBALS);
+    assert_eq!(std::fs::read_to_string(dir.path().join("psychoscript.d.ts")).unwrap(), krnl_plugin::SCRIPT_GLOBALS);
     let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(stdout.contains("opencode-plugin.d.ts") && stdout.contains("psychoscript.d.ts"), "{stdout}");
+    assert!(stdout.contains("krnl-plugin.d.ts") && stdout.contains("psychoscript.d.ts"), "{stdout}");
 
     let missing = dir.path().join("does-not-exist");
     let output = run_cli(&["plugin", "types", missing.to_str().unwrap()]);
@@ -68,7 +68,7 @@ fn plugin_check_passes_on_hello_example() {
 
 #[test]
 fn plugin_check_reports_errors_with_relative_paths() {
-    let dir = opencode_util::temp::tempdir().unwrap();
+    let dir = krnl_util::temp::tempdir().unwrap();
     std::fs::create_dir_all(dir.path().join("sub")).unwrap();
     std::fs::write(dir.path().join("plugin.toml"), "id = \"test.paths\"\ncontract = \"2.0\"\n").unwrap();
     std::fs::write(
@@ -78,7 +78,7 @@ fn plugin_check_reports_errors_with_relative_paths() {
     .unwrap();
     std::fs::write(
         dir.path().join("init.js"),
-        "import { client, define } from \"opencode:plugin\"\n\
+        "import { client, define } from \"krnl:plugin\"\n\
          import { bad } from \"./sub/helper.js\"\n\
          export default define((setup) => {\n\
            setup.command({ name: \"bad.run\" }, async () => {\n\
@@ -90,11 +90,11 @@ fn plugin_check_reports_errors_with_relative_paths() {
     .unwrap();
 
     // Run from an unrelated directory so `tsc` would otherwise print `../../../../tmp/.../init.js`.
-    let caller = opencode_util::temp::tempdir().unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_opencode-native"))
+    let caller = krnl_util::temp::tempdir().unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_krnl-native"))
         .current_dir(caller.path())
         .args(["plugin", "check", dir.path().to_str().unwrap()])
-        .env("OPENCODE_TSC", find_repo_tsc())
+        .env("KRNL_TSC", find_repo_tsc())
         .output()
         .unwrap();
     assert_eq!(output.status.code(), Some(1));
@@ -109,7 +109,7 @@ fn plugin_check_reports_errors_with_relative_paths() {
 
 #[test]
 fn plugin_check_reports_manifest_and_entry_errors() {
-    let dir = opencode_util::temp::tempdir().unwrap();
+    let dir = krnl_util::temp::tempdir().unwrap();
     let target = dir.path().to_str().unwrap();
     for (manifest, init_ts, expected) in [
         ("id = \"test.noentry\"\ncontract = \"2.0\"\n", false, "the plugin has no init.js"),
@@ -134,7 +134,7 @@ fn plugin_check_reports_manifest_and_entry_errors() {
 
 #[test]
 fn plugin_check_refuses_a_typescript_import_as_the_loader_does() {
-    let dir = opencode_util::temp::tempdir().unwrap();
+    let dir = krnl_util::temp::tempdir().unwrap();
     std::fs::create_dir_all(dir.path().join("lib")).unwrap();
     std::fs::write(dir.path().join("plugin.toml"), "id = \"test.tsimport\"\ncontract = \"2.0\"\n").unwrap();
     std::fs::write(dir.path().join("lib").join("x.ts"), "export const x = 1\n").unwrap();
@@ -148,11 +148,11 @@ fn plugin_check_refuses_a_typescript_import_as_the_loader_does() {
 
 #[test]
 fn plugin_check_accepts_init_js_and_custom_entry() {
-    let dir = opencode_util::temp::tempdir().unwrap();
+    let dir = krnl_util::temp::tempdir().unwrap();
     std::fs::write(dir.path().join("plugin.toml"), "id = \"test.js\"\ncontract = \"2.0\"\n").unwrap();
     std::fs::write(
         dir.path().join("init.js"),
-        "import { define } from \"opencode:plugin\"\n\
+        "import { define } from \"krnl:plugin\"\n\
          export default define((setup) => {\n\
            setup.command({ name: \"js.hi\" }, (host) => {\n\
              host.toast({ variant: \"info\", message: \"hi\" })\n\
@@ -165,7 +165,7 @@ fn plugin_check_accepts_init_js_and_custom_entry() {
     assert!(String::from_utf8_lossy(&output.stdout).contains("ok: test.js"));
 
     // Custom entry with a relative module import and `.d.ts` stubs written beside it.
-    let custom = opencode_util::temp::tempdir().unwrap();
+    let custom = krnl_util::temp::tempdir().unwrap();
     std::fs::write(
         custom.path().join("plugin.toml"),
         "id = \"test.custom\"\ncontract = \"2.0\"\nentry = \"main.js\"\n",
@@ -174,7 +174,7 @@ fn plugin_check_accepts_init_js_and_custom_entry() {
     std::fs::write(custom.path().join("helper.js"), "export const greeting = \"hi\"\n").unwrap();
     std::fs::write(
         custom.path().join("main.js"),
-        "import { define } from \"opencode:plugin\"\n\
+        "import { define } from \"krnl:plugin\"\n\
          import { greeting } from \"./helper.js\"\n\
          export default define((setup) => {\n\
            setup.command({ name: \"custom.hi\" }, (host) => {\n\
@@ -194,9 +194,9 @@ fn plugin_check_accepts_init_js_and_custom_entry() {
 fn plugin_check_reports_missing_tsc() {
     let hello = hello_example();
     let missing_tsc = if cfg!(windows) { r"C:\nonexistent\tsc" } else { "/nonexistent/tsc" };
-    let output = Command::new(env!("CARGO_BIN_EXE_opencode-native"))
+    let output = Command::new(env!("CARGO_BIN_EXE_krnl-native"))
         .args(["plugin", "check", hello.to_str().unwrap()])
-        .env("OPENCODE_TSC", missing_tsc)
+        .env("KRNL_TSC", missing_tsc)
         .output()
         .unwrap();
     assert!(!output.status.success());

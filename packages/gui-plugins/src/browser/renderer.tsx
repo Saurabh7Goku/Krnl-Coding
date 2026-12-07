@@ -11,14 +11,14 @@ import {
   Switch,
   untrack,
 } from "solid-js"
-import { Button } from "@opencode/ui/button"
-import { Loader } from "@opencode/ui/loader"
-import { Command, createKeyed, LinkHandler, SettingsPage, Style, type Plugin, type SessionRef } from "@opencode/plugin/gui"
-import { BuiltinAppLink, builtinContext, BuiltinCommand, BuiltinPanel, BuiltinPromptGate, BuiltinSlot, onIdle, type BuiltinPanelTab } from "@opencode/plugin/gui/builtin"
-import { Browser, type ExperimentalBrowserTab } from "@opencode/plugin/gui/browser"
+import { Button } from "@krnl/ui/button"
+import { Loader } from "@krnl/ui/loader"
+import { Command, createKeyed, LinkHandler, SettingsPage, Style, type Plugin, type SessionRef } from "@krnl/plugin/gui"
+import { BuiltinAppLink, builtinContext, BuiltinCommand, BuiltinPanel, BuiltinPromptGate, BuiltinSlot, onIdle, type BuiltinPanelTab } from "@krnl/plugin/gui/builtin"
+import { Browser, type ExperimentalBrowserTab } from "@krnl/plugin/gui/browser"
 import type definition from "./index"
 import type { Model } from "./model"
-import { uuid } from "@opencode/util/uuid"
+import { uuid } from "@krnl/util/uuid"
 import {
   BROWSER_MODEL_LOAD_TIMEOUT_MS,
   createBrowserModelState,
@@ -482,7 +482,7 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
     },
     get entries() {
       return [
-        { id: "settings-browser-links", title: ctx.t("settings.links.title"), keywords: "links open system default browser opencode's browser web shift click" },
+        { id: "settings-browser-links", title: ctx.t("settings.links.title"), keywords: "links open system default browser krnl's browser web shift click" },
         {
           id: "settings-browser-agent-pages",
           title: ctx.t("settings.agentPages.title"),

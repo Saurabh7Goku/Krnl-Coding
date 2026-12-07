@@ -7,7 +7,7 @@ mod subagents;
 mod terminals;
 
 use crate::prelude::*;
-use opencode_store::SessionStatus;
+use krnl_store::SessionStatus;
 
 /// The input mode the composer pushes while it is open.
 pub(crate) const MODE: &str = "composer";
@@ -560,7 +560,7 @@ impl RowSlot {
         };
         self.view.gap(u32::from(item.status.is_some())).bg(background).visible(true);
         if self.clickable.replace(item.clickable) != item.clickable {
-            self.view.mouse_pointer(opencode_ui::click_pointer(item.clickable));
+            self.view.mouse_pointer(krnl_ui::click_pointer(item.clickable));
         }
         self.text.set_text(item.text.as_str()).fg(foreground).attributes(if item.state == RowState::Focused {
             Attributes::BOLD
@@ -595,7 +595,7 @@ fn pick(tabs: &[Tab], active: Tab, requested: Option<Tab>, reopened: bool, chose
 
 /// What a session has running (TS `busyCounts`): its own scripts, the subagents in its family that run or own
 /// running jobs, and its shells.
-pub(crate) fn busy(state: &opencode_store::State, session: &SessionID) -> (usize, usize, usize) {
+pub(crate) fn busy(state: &krnl_store::State, session: &SessionID) -> (usize, usize, usize) {
     let jobs = state.jobs(session);
     let scripts = jobs.iter().filter(|job| crate::plugins::host::is_script(job, session)).count();
     let subagents = state

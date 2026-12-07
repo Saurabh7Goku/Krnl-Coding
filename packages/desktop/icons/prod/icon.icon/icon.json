@@ -1,10 +1,10 @@
 {
   "groups": [
     {
-      "name": "OpenCode",
+      "name": "Krnl",
       "layers": [
         {
-          "name": "OpenCode",
+          "name": "Krnl",
           "image-name": "icon.png",
           "glass": false
         }

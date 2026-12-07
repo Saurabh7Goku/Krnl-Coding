@@ -1,9 +1,9 @@
-import { Brand } from "@opencode/util/brand"
-import { Button } from "@opencode/ui/button"
-import { Icon } from "@opencode/ui/icon"
-import { Switch } from "@opencode/ui/switch"
-import { Tabs } from "@opencode/ui/tabs"
-import { isLocationNotFoundError } from "@opencode/client/promise"
+import { Brand } from "@krnl/util/brand"
+import { Button } from "@krnl/ui/button"
+import { Icon } from "@krnl/ui/icon"
+import { Switch } from "@krnl/ui/switch"
+import { Tabs } from "@krnl/ui/tabs"
+import { isLocationNotFoundError } from "@krnl/client/promise"
 import {
   type Component,
   For,
@@ -56,7 +56,7 @@ const ExtensionRow: Component<{
   /** An MCP server's status, shown as a dot in the icon's place, as on the server-wide page. */
   status?: string
   name: string
-  /** Where OpenCode Console manages it; the name links there. */
+  /** Where Krnl Console manages it; the name links there. */
   console?: string
   /** Console's server of the same name, which the user's config replaces. */
   replaces?: string

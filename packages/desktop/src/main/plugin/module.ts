@@ -4,8 +4,8 @@ import {
   inertModule,
   pluginWindowModules,
   type pluginSharedModules,
-} from "@opencode/plugin/gui/host"
-import type { Plugin } from "@opencode/plugin/gui/main"
+} from "@krnl/plugin/gui/host"
+import type { Plugin } from "@krnl/plugin/gui/main"
 
 const native = createRequire(import.meta.url)
 
@@ -13,12 +13,12 @@ const native = createRequire(import.meta.url)
 // checks against. In main, the window SDK's name resolves to the main SDK.
 const shared = {
   effect: () => import("effect"),
-  "@opencode/plugin/gui": () => import("@opencode/plugin/gui/main"),
-  "@opencode/plugin/gui/main": () => import("@opencode/plugin/gui/main"),
-  "@opencode/plugin/rpc": () => import("@opencode/plugin/rpc"),
-  "@opencode/schema/rpc": () => import("@opencode/schema/rpc"),
-  "@opencode/client": () => import("@opencode/client"),
-  "@opencode/client/effect": () => import("@opencode/client/effect"),
+  "@krnl/plugin/gui": () => import("@krnl/plugin/gui/main"),
+  "@krnl/plugin/gui/main": () => import("@krnl/plugin/gui/main"),
+  "@krnl/plugin/rpc": () => import("@krnl/plugin/rpc"),
+  "@krnl/schema/rpc": () => import("@krnl/schema/rpc"),
+  "@krnl/client": () => import("@krnl/client"),
+  "@krnl/client/effect": () => import("@krnl/client/effect"),
 } satisfies Record<(typeof pluginSharedModules)[number], () => Promise<object>>
 
 const windowOnly = new Set<string>(pluginWindowModules)

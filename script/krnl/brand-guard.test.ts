@@ -1,5 +1,5 @@
 /**
- * Fails when an upstream merge brings back OpenCode branding or services Krnl removed.
+ * Fails when an upstream merge brings back Krnl branding or services Krnl removed.
  *   bun test script/krnl
  */
 import { expect, test } from "bun:test"
@@ -25,15 +25,15 @@ test("updater plugin is not registered", async () => {
     expect(await read(file)).not.toContain(`from "./updater"`)
 })
 
-test("OpenCode's hosted provider is not registered", async () => {
-  expect(await read("packages/core/src/plugin/provider.ts")).not.toMatch(/^\s*OpencodePlugin,$/m)
+test("Krnl's hosted provider is not registered", async () => {
+  expect(await read("packages/core/src/plugin/provider.ts")).not.toMatch(/^\s*KrnlPlugin,$/m)
 })
 
 test("installers publish no update feed and use Krnl names", async () => {
   const config = await read("packages/desktop/electron-builder.config.ts")
-  expect(config).not.toContain("opencode.ai/update")
-  expect(config).not.toMatch(/productName: "OpenCode/)
-  expect(config).not.toContain(`schemes: ["opencode"]`)
+  expect(config).not.toContain("krnl-code.vercel.app/update")
+  expect(config).not.toMatch(/productName: "Krnl/)
+  expect(config).not.toContain(`schemes: ["krnl"]`)
 })
 
 test("no telemetry is configured", async () => {
@@ -48,7 +48,7 @@ test("no telemetry is configured", async () => {
   expect(offenders).toEqual([])
 })
 
-test("no hard-coded OpenCode wording in UI source", async () => {
+test("no hard-coded Krnl wording in UI source", async () => {
   const files = await scan(
     ["packages/app/src/**/*.tsx", "packages/ui/src/**/*.tsx", "packages/gui-plugins/src/**/*.tsx", "packages/desktop/src/**/*.tsx"],
     testOrLab,
@@ -60,7 +60,7 @@ test("no hard-coded OpenCode wording in UI source", async () => {
       .replace(/\/\*[\s\S]*?\*\//g, "")
       .replace(/(^|[^:])\/\/.*$/gm, "$1")
     // JSX text or string literals that show the product name.
-    if (/>[^<{]*\bOpenCode\b[^<]*</.test(code) || /(["'`])[^"'`\n]*\bOpenCode\b[^"'`\n]*\1/.test(code)) offenders.push(file)
+    if (/>[^<{]*\bKrnl\b[^<]*</.test(code) || /(["'`])[^"'`\n]*\bKrnl\b[^"'`\n]*\1/.test(code)) offenders.push(file)
   }
 
   expect(offenders).toEqual([])
@@ -80,7 +80,7 @@ test("the client finds the server's registration in the Krnl state folder", asyn
   }
 })
 
-test("no hard-coded opencode state, data or cache folder in runtime source", async () => {
+test("no hard-coded krnl state, data or cache folder in runtime source", async () => {
   const files = await scan(
     ["packages/client/src/**/*.ts", "packages/desktop/src/**/*.ts", "packages/cli/src/**/*.ts"],
     (file) => /\.(test|spec)\.ts$/.test(file),
@@ -88,7 +88,7 @@ test("no hard-coded opencode state, data or cache folder in runtime source", asy
   const offenders: string[] = []
   for (const file of files) {
     const code = await read(file)
-    if (/["']\.local["'],\s*["'](state|share)["']\)?,\s*["']opencode["']/.test(code) || /\.local["'], ["']state["']\),\s*\n?\s*["']opencode["']/.test(code))
+    if (/["']\.local["'],\s*["'](state|share)["']\)?,\s*["']krnl["']/.test(code) || /\.local["'], ["']state["']\),\s*\n?\s*["']krnl["']/.test(code))
       offenders.push(file)
   }
   expect(offenders).toEqual([])

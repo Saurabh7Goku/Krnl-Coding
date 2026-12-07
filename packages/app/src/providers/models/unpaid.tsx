@@ -1,11 +1,11 @@
-import { DialogBody, DialogHeader, DialogTitle, Dialog } from "@opencode/ui/dialog"
-import { Badge } from "@opencode/ui/badge"
-import { Icon } from "@opencode/ui/icon"
-import { MenuScroll } from "@opencode/ui/menu-scroll"
+import { DialogBody, DialogHeader, DialogTitle, Dialog } from "@krnl/ui/dialog"
+import { Badge } from "@krnl/ui/badge"
+import { Icon } from "@krnl/ui/icon"
+import { MenuScroll } from "@krnl/ui/menu-scroll"
 import { ProviderModelIcon } from "@/providers/models/provider-group"
-import { Tooltip } from "@opencode/ui/tooltip"
-import { useDialog } from "@opencode/ui/context/dialog"
-import { useTheme } from "@opencode/ui/theme"
+import { Tooltip } from "@krnl/ui/tooltip"
+import { useDialog } from "@krnl/ui/context/dialog"
+import { useTheme } from "@krnl/ui/theme"
 import { createMemo, onCleanup, onMount, type Component, For, Show } from "solid-js"
 import { useLocal, type ModelSelection } from "@/providers/models/selection"
 import { isFreeModel } from "@/providers/models/models"
@@ -16,7 +16,7 @@ import { ModelTooltip } from "./tooltip"
 
 type ModelState = ModelSelection
 
-const featuredProviders = ["opencode", "openai", "anthropic", "google", "github-copilot"]
+const featuredProviders = ["krnl", "openai", "anthropic", "google", "github-copilot"]
 
 const displayModelName = (name: string) => name.replace(/\s+(?:\(free\)|free)$/i, "")
 
@@ -37,7 +37,7 @@ export const DialogSelectModelUnpaid: Component<{ model?: ModelState }> = (props
   })
 
   const providerName = (provider: { id: string; name: string }) =>
-    provider.id === "opencode" ? language.t("provider.connect.opencode.name") : provider.name
+    provider.id === "krnl" ? language.t("provider.connect.krnl.name") : provider.name
 
   const freeModels = createMemo(() => model.list().filter(isFreeModel))
 
@@ -172,9 +172,9 @@ export const DialogSelectModelUnpaid: Component<{ model?: ModelState }> = (props
                         />
                         <span class="flex min-w-0 flex-col">
                           <span class="truncate">{providerName(provider)}</span>
-                          <Show when={provider.id === "opencode"}>
+                          <Show when={provider.id === "krnl"}>
                             <span class="truncate font-[440] text-v2-text-text-muted">
-                              {language.t("dialog.provider.opencode.note")}
+                              {language.t("dialog.provider.krnl.note")}
                             </span>
                           </Show>
                         </span>

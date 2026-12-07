@@ -1,4 +1,4 @@
-import type { JsonValue, SessionMessageAssistant, SessionMessageAssistantTool } from "@opencode/client/promise"
+import type { JsonValue, SessionMessageAssistant, SessionMessageAssistantTool } from "@krnl/client/promise"
 import { Match, Predicate } from "effect"
 import { currentToolError, currentToolMetadata, currentToolOutput } from "../message/current-tool-state"
 import { scriptChangePaths, toolName, toolStopped } from "../timeline/facts"

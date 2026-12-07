@@ -1,7 +1,7 @@
 export * as Environments from "./environments.js"
 
-import { CrossSpawnSpawner } from "@opencode/util/cross-spawn-spawner"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
+import { CrossSpawnSpawner } from "@krnl/util/cross-spawn-spawner"
+import { makeGlobalNode } from "@krnl/util/effect/app-node"
 import { Context, Effect, Layer } from "effect"
 import { ChildProcessSpawner } from "effect/process/ChildProcessSpawner"
 import { EnvironmentHost } from "./environment/host.js"
@@ -37,7 +37,7 @@ export type Availability =
 const ready: Availability = { _tag: "Ready" }
 const cold: Availability = { _tag: "Cold" }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/Environments") {}
+export class Service extends Context.Service<Service, Interface>()("@krnl/Environments") {}
 
 const layer = Layer.effect(
   Service,

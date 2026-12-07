@@ -1,7 +1,7 @@
 import { lazy, Show, Suspense, type Component, type ComponentProps } from "solid-js"
-import { Button } from "@opencode/ui/button"
-import { TextInput } from "@opencode/ui/text-input"
-import { Wordmark } from "@opencode/ui/wordmark"
+import { Button } from "@krnl/ui/button"
+import { TextInput } from "@krnl/ui/text-input"
+import { Wordmark } from "@krnl/ui/wordmark"
 import { useLanguage } from "@/runtime/i18n/language"
 import { createServerConnectController } from "./controller"
 import { ConnectMethodSwitch } from "./method"
@@ -154,7 +154,7 @@ export function ConnectServerForm(props: {
           <Show when={view().draft.method === "link"}>
             <footer>
               <p>{language.t("server.connect.pair.link")}</p>
-              <code dir="ltr">opencode pair</code>
+              <code dir="ltr">krnl pair</code>
             </footer>
           </Show>
         </Show>

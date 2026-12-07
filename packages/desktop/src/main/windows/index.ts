@@ -197,7 +197,7 @@ export const mainWindows = Effect.fn("Window.make")(function* (input: {
     }
 
     const focusForTests = () => {
-      if (app.isPackaged || process.env.OPENCODE_TEST_ONBOARDING !== "1") return
+      if (app.isPackaged || process.env.KRNL_TEST_ONBOARDING !== "1") return
 
       if (process.platform === "darwin") app.focus({ steal: true })
       win.focus()

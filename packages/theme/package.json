@@ -1,12 +1,12 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@opencode/theme",
+  "name": "@krnl/theme",
   "version": "2.4.5",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/anomalyco/opencode.git",
+    "url": "git+https://github.com/Saurabh7Goku/Krnl-Coding.git",
     "directory": "packages/theme"
   },
   "publishConfig": {

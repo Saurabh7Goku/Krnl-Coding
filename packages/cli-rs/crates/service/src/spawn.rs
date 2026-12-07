@@ -1,4 +1,4 @@
-//! Starts a detached `opencode` service with closed stdin and stdout and a bounded stderr tail.
+//! Starts a detached `krnl` service with closed stdin and stdout and a bounded stderr tail.
 
 use std::ffi::OsString;
 use std::io::Read;
@@ -170,8 +170,8 @@ mod tests {
     #[test]
     fn adds_and_removes_environment_variables_in_its_own_group() {
         let contender = sh(
-            "echo \"$OPENCODE_A-${HOME:-unset}\" >&2; ps -o pgid= -p $$ >&2",
-            &[("OPENCODE_A".to_owned(), Some("set".to_owned())), ("HOME".to_owned(), None)],
+            "echo \"$KRNL_A-${HOME:-unset}\" >&2; ps -o pgid= -p $$ >&2",
+            &[("KRNL_A".to_owned(), Some("set".to_owned())), ("HOME".to_owned(), None)],
         );
         assert!(finished(&contender).success());
         let stderr = contender.stderr();
@@ -182,13 +182,13 @@ mod tests {
 
     #[test]
     fn strips_inherited_appimage_env_unless_explicitly_set() {
-        let stripped = build_command(&["opencode".into()], &[]).unwrap();
+        let stripped = build_command(&["krnl".into()], &[]).unwrap();
         let envs: Vec<_> = stripped.get_envs().collect();
         for name in ["APPIMAGE", "APPDIR", "ARGV0", "OWD"] {
             assert!(envs.contains(&(name.as_ref(), None)), "missing removal for {name}: {envs:?}");
         }
         let explicit =
-            build_command(&["opencode".into()], &[("APPIMAGE".to_owned(), Some("explicit".to_owned()))]).unwrap();
+            build_command(&["krnl".into()], &[("APPIMAGE".to_owned(), Some("explicit".to_owned()))]).unwrap();
         let envs: Vec<_> = explicit.get_envs().collect();
         assert!(envs.contains(&("APPIMAGE".as_ref(), Some("explicit".as_ref()))), "{envs:?}");
         assert!(!envs.contains(&("APPIMAGE".as_ref(), None)), "{envs:?}");
@@ -196,7 +196,7 @@ mod tests {
 
     #[test]
     fn a_missing_program_fails_to_spawn() {
-        assert!(Contender::spawn(&["/nonexistent/opencode".into()], &[]).is_err());
+        assert!(Contender::spawn(&["/nonexistent/krnl".into()], &[]).is_err());
         assert!(Contender::spawn(&[], &[]).is_err());
     }
 

@@ -1,5 +1,5 @@
 import type { Component, Owner } from "solid-js"
-import type { PluginInfo } from "@opencode/client/promise"
+import type { PluginInfo } from "@krnl/client/promise"
 import type {
   CodeBlockProps,
   Context,
@@ -10,9 +10,9 @@ import type {
   SessionRef,
   SessionScreen,
   SetupContext,
-} from "@opencode/plugin/gui"
-import type { BuiltinContext, BuiltinPanelTab } from "@opencode/plugin/gui/builtin"
-import type { Bridge, BridgeMessage, EnableState, Installed } from "@opencode/plugin/gui/host"
+} from "@krnl/plugin/gui"
+import type { BuiltinContext, BuiltinPanelTab } from "@krnl/plugin/gui/builtin"
+import type { Bridge, BridgeMessage, EnableState, Installed } from "@krnl/plugin/gui/host"
 import type { JSHandle } from "@playwright/test"
 import type { mountCodeBlocks, mountThemes } from "./plugin-host.fixture"
 import { expect, sourceURL, test } from "../../lab/playwright/test"
@@ -524,7 +524,7 @@ test("ctx.ui renders the app's components in a contribution, a host menu and a d
   }, fixture)
 
   const root = page.getByTestId("ui-host")
-  await expect(root.locator('svg[data-slot="icon-svg"] > use[href="#opencode-v2-icon-branch"]')).toHaveCount(1)
+  await expect(root.locator('svg[data-slot="icon-svg"] > use[href="#krnl-v2-icon-branch"]')).toHaveCount(1)
   await expect(root.locator('svg[data-component="loader-v2"]')).toHaveAttribute("width", "20")
   await expect(root.locator('[data-component="keybind-v2"]')).toHaveText("CtrlK")
   await expect(root.locator('[data-component="markdown"] h1')).toHaveText("Fixture heading")
@@ -535,7 +535,7 @@ test("ctx.ui renders the app's components in a contribution, a host menu and a d
 
   const apply = root.getByRole("button", { name: "Apply" })
   await expect(apply).toHaveAttribute("data-component", "button-v2")
-  await expect(apply.locator('use[href="#opencode-v2-icon-check"]')).toHaveCount(1)
+  await expect(apply.locator('use[href="#krnl-v2-icon-check"]')).toHaveCount(1)
   await apply.click()
 
   const reload = root.getByRole("button", { name: "Reload" })
@@ -587,7 +587,7 @@ test("ctx.ui renders the app's components in a contribution, a host menu and a d
   await expect(project.getByRole("separator")).toHaveCount(1)
   const usage = project.getByRole("menuitem", { name: "Usage" })
   await expect(usage).toHaveAttribute("data-component", "menu-v2-item")
-  await expect(usage.locator('use[href="#opencode-v2-icon-status"]')).toHaveCount(1)
+  await expect(usage.locator('use[href="#krnl-v2-icon-status"]')).toHaveCount(1)
   await expect(usage.locator('[data-component="keybind-v2"]')).toHaveText("U")
   await usage.click()
   await expect(project).toHaveCount(0)
@@ -1419,7 +1419,7 @@ test("Extensions › Plugins merges the own server's plugins with the desktop GU
         // A plugin without a GUI lists its name only.
         listed("lint-rules", { server: true }),
         // The server's own built-ins are not listed, as on every server.
-        { ...listed("opencode-builtin", { server: true }), source: { type: "builtin" } },
+        { ...listed("krnl-builtin", { server: true }), source: { type: "builtin" } },
       ],
       definitions: [
         { id: "review", windowEntry: async () => ({ default: () => {} }) },
@@ -1729,7 +1729,7 @@ test(
             windowEntry: async () => ({
               default: (ctx: Context) =>
                 void ctx.add(Theme, {
-                  $schema: "https://opencode.ai/desktop-theme.json",
+                  $schema: "https://krnl-code.vercel.app/desktop-theme.json",
                   name: "Midnight",
                   id: "midnight",
                   light: variant,
@@ -1752,7 +1752,7 @@ test(
       const withdrawn = {
         listed: host.options().some((option: { id: string }) => option.id === "acme:midnight"),
         selected: host.selected(),
-        stored: localStorage.getItem("opencode-theme-id"),
+        stored: localStorage.getItem("krnl-theme-id"),
       }
 
       host.enable()
@@ -1780,10 +1780,10 @@ test("a theme preview survives a system light/dark flip and a plugin theme arriv
   const host: JSHandle<ThemesHost> = await page.evaluateHandle(async (fixture) => {
     const { mountThemes, Theme } = await import(fixture)
     // The frame's own provider saved its scheme; this window follows the system.
-    localStorage.setItem("opencode-color-scheme", "system")
-    localStorage.removeItem("opencode-theme-id")
-    localStorage.removeItem("opencode-theme-css-light")
-    localStorage.removeItem("opencode-theme-css-dark")
+    localStorage.setItem("krnl-color-scheme", "system")
+    localStorage.removeItem("krnl-theme-id")
+    localStorage.removeItem("krnl-theme-css-light")
+    localStorage.removeItem("krnl-theme-css-dark")
 
     const variant = {
       palette: {
@@ -1804,7 +1804,7 @@ test("a theme preview survives a system light/dark flip and a plugin theme arriv
           windowEntry: async () => ({
             default: (ctx: Context) =>
               void ctx.add(Theme, {
-                $schema: "https://opencode.ai/desktop-theme.json",
+                $schema: "https://krnl-code.vercel.app/desktop-theme.json",
                 name: "Midnight",
                 id: "midnight",
                 light: variant,
@@ -1825,9 +1825,9 @@ test("a theme preview survives a system light/dark flip and a plugin theme arriv
       theme: document.documentElement.dataset.theme,
       shown: document.documentElement.dataset.colorScheme,
       mode: host.mode(),
-      scheme: localStorage.getItem("opencode-color-scheme"),
-      id: localStorage.getItem("opencode-theme-id"),
-      cached: [localStorage.getItem("opencode-theme-css-light"), localStorage.getItem("opencode-theme-css-dark")].map(
+      scheme: localStorage.getItem("krnl-color-scheme"),
+      id: localStorage.getItem("krnl-theme-id"),
+      cached: [localStorage.getItem("krnl-theme-css-light"), localStorage.getItem("krnl-theme-css-dark")].map(
         (css) => css !== null,
       ),
     }))
@@ -1893,9 +1893,9 @@ test("a selected plugin theme that never returns shows the default theme once pl
     const { mountThemes, until } = await import(fixture)
     const root = document.documentElement
     // The last run picked a theme whose plugin is now uninstalled, and cached its colors.
-    localStorage.setItem("opencode-theme-id", "gone:midnight")
-    localStorage.setItem("opencode-theme-css-dark", "--background-base:#010203;")
-    localStorage.setItem("opencode-theme-css-light", "--background-base:#010203;")
+    localStorage.setItem("krnl-theme-id", "gone:midnight")
+    localStorage.setItem("krnl-theme-css-dark", "--background-base:#010203;")
+    localStorage.setItem("krnl-theme-css-light", "--background-base:#010203;")
 
     const host = mountThemes({ definitions: [], pending: true })
     // The window is ready to show on the cached colors while the plugin list is still on its way.
@@ -1909,8 +1909,8 @@ test("a selected plugin theme that never returns shows the default theme once pl
 
     const settled = {
       selected: host.selected(),
-      stored: localStorage.getItem("opencode-theme-id"),
-      cached: localStorage.getItem("opencode-theme-css-dark") ?? localStorage.getItem("opencode-theme-css-light"),
+      stored: localStorage.getItem("krnl-theme-id"),
+      cached: localStorage.getItem("krnl-theme-css-dark") ?? localStorage.getItem("krnl-theme-css-light"),
     }
 
     host.unmount()

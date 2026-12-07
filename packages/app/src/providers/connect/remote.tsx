@@ -1,5 +1,5 @@
-import { Icon } from "@opencode/ui/icon"
-import { Tooltip } from "@opencode/ui/tooltip"
+import { Icon } from "@krnl/ui/icon"
+import { Tooltip } from "@krnl/ui/tooltip"
 import { useLanguage } from "@/runtime/i18n/language"
 import { ServerConnection, serverName } from "@/runtime/server/registry"
 

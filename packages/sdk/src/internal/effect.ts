@@ -1,15 +1,15 @@
 export * as EffectSdk from "./effect"
 
-import { OpenCode } from "@opencode/client/effect"
-import { Session } from "@opencode/core/session"
-import type { Workspace } from "@opencode/core/workspace"
+import { Krnl } from "@krnl/client/effect"
+import { Session } from "@krnl/core/session"
+import type { Workspace } from "@krnl/core/workspace"
 import { Effect } from "effect"
 import type { Config, Scope } from "effect"
 import { FetchHttpClient, HttpClient } from "effect/http"
-import type { CreateOptions, Interface } from "../effect/opencode"
+import type { CreateOptions, Interface } from "../effect/krnl"
 import { EmbeddedHost } from "./host"
 
-/** `OpenCode.create` with the host hooks a runtime profile (such as workerd) needs. */
+/** `Krnl.create` with the host hooks a runtime profile (such as workerd) needs. */
 export const create = <R = never>(
   options?: CreateOptions<R>,
   embed?: EmbeddedHost.EmbedOptions,
@@ -24,13 +24,13 @@ export const createWithHost: <R = never, H extends EmbeddedHost.RequestHandler =
   { readonly sdk: Interface; readonly host: EmbeddedHost.Interface<H> },
   Config.ConfigError | Error,
   Scope.Scope | R
-> = Effect.fn("OpenCode.create")(function* <
+> = Effect.fn("Krnl.create")(function* <
   R = never,
   H extends EmbeddedHost.RequestHandler = EmbeddedHost.RequestHandler,
 >(options: CreateOptions<R> = {}, embed: EmbeddedHost.EmbedOptions<H> = {}) {
   const host = yield* Effect.acquireRelease(EmbeddedHost.create(options, embed), (host) => Effect.promise(host.close))
   const httpClient = yield* HttpClient.HttpClient.pipe(Effect.provide(FetchHttpClient.layer))
-  const client = yield* OpenCode.make({ baseUrl: "http://opencode.local" }).pipe(
+  const client = yield* Krnl.make({ baseUrl: "http://krnl.local" }).pipe(
     Effect.provideService(
       HttpClient.HttpClient,
       // FetchHttpClient reads Fetch at request time; callers must not replace this host's in-process transport.

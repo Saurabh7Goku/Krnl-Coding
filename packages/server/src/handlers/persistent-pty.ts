@@ -1,17 +1,17 @@
-import { ServerHandoff } from "@opencode/core/codemode/handoff-signal"
-import { PersistentPty } from "@opencode/core/persistent-pty"
-import { PtyTicket } from "@opencode/core/pty/ticket"
+import { ServerHandoff } from "@krnl/core/codemode/handoff-signal"
+import { PersistentPty } from "@krnl/core/persistent-pty"
+import { PtyTicket } from "@krnl/core/pty/ticket"
 import {
   ForbiddenError,
   InvalidRequestError,
   PtyNotFoundError,
   ServiceUnavailableError,
-} from "@opencode/protocol/errors"
+} from "@krnl/protocol/errors"
 import {
   PTY_CONNECT_TICKET_QUERY,
   PTY_CONNECT_TOKEN_HEADER,
   PTY_CONNECT_TOKEN_HEADER_VALUE,
-} from "@opencode/protocol/groups/persistent-pty"
+} from "@krnl/protocol/groups/persistent-pty"
 import { Effect, Queue } from "effect"
 import { HttpServerRequest, HttpServerResponse } from "effect/http"
 import { HttpApiBuilder, HttpApiSchema } from "effect/http-api"

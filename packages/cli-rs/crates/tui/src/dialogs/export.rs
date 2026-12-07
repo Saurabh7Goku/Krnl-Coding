@@ -1,7 +1,7 @@
 //! Session export options and result dialogs.
 
-use opencode_ui::dialog::{FooterAction, FooterProps, layout};
-use opencode_ui::select::{ActionRun, FooterHint, Group, SelectAction};
+use krnl_ui::dialog::{FooterAction, FooterProps, layout};
+use krnl_ui::select::{ActionRun, FooterHint, Group, SelectAction};
 
 use crate::prelude::*;
 

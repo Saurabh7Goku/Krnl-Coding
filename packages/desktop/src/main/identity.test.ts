@@ -44,7 +44,7 @@ test.each([
   },
 )
 
-const installedExe = "C:\\Users\\user\\AppData\\Local\\Programs\\ai.opencode.desktop.dev\\OpenCode Dev.exe"
+const installedExe = "C:\\Users\\user\\AppData\\Local\\Programs\\ai.krnl.desktop.dev\\Krnl Dev.exe"
 
 const devElectron = "D:\\repo\\node_modules\\electron\\dist\\electron.exe"
 

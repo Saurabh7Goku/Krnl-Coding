@@ -1,26 +1,26 @@
 import { describe, expect } from "bun:test"
 import fs from "fs/promises"
 import path from "path"
-import { Bus } from "@opencode/core/bus"
-import { Config } from "@opencode/core/config"
-import { Generate } from "@opencode/core/generate"
-import { Job } from "@opencode/core/job"
-import { Location } from "@opencode/core/location"
-import { Machines } from "@opencode/core/machine/machines"
-import { Model } from "@opencode/core/model"
-import { Permission } from "@opencode/core/permission"
-import { Plugin } from "@opencode/core/plugin"
-import { PluginHost } from "@opencode/core/plugin/host"
-import { Provider } from "@opencode/core/provider"
-import { Session } from "@opencode/core/session"
-import { SessionEvent } from "@opencode/core/session/event"
-import { Tool } from "@opencode/core/tool"
-import { ImageGenerateTool } from "@opencode/core/tool/plugin/image-generate"
-import { OpenCodeTools } from "@opencode/core/tool/plugin/opencode"
-import { Document, Event, Info } from "@opencode/schema/config"
-import { ConfigExperimental } from "@opencode/schema/config/experimental"
-import type { ImageRequest, ImageResult } from "@opencode/schema/generate"
-import { Global } from "@opencode/util/global"
+import { Bus } from "@krnl/core/bus"
+import { Config } from "@krnl/core/config"
+import { Generate } from "@krnl/core/generate"
+import { Job } from "@krnl/core/job"
+import { Location } from "@krnl/core/location"
+import { Machines } from "@krnl/core/machine/machines"
+import { Model } from "@krnl/core/model"
+import { Permission } from "@krnl/core/permission"
+import { Plugin } from "@krnl/core/plugin"
+import { PluginHost } from "@krnl/core/plugin/host"
+import { Provider } from "@krnl/core/provider"
+import { Session } from "@krnl/core/session"
+import { SessionEvent } from "@krnl/core/session/event"
+import { Tool } from "@krnl/core/tool"
+import { ImageGenerateTool } from "@krnl/core/tool/plugin/image-generate"
+import { KrnlTools } from "@krnl/core/tool/plugin/krnl"
+import { Document, Event, Info } from "@krnl/schema/config"
+import { ConfigExperimental } from "@krnl/schema/config/experimental"
+import type { ImageRequest, ImageResult } from "@krnl/schema/generate"
+import { Global } from "@krnl/util/global"
 import { Deferred, Effect, Layer, Schedule, Stream } from "effect"
 import { makeWorker } from "./fixture/machine-worker"
 import { tmpdirScoped } from "./fixture/tmpdir"
@@ -116,7 +116,7 @@ const setup = (providerID = "test") =>
     const location = yield* Location.Service
     const host = yield* PluginHost.make(plugins, "test")
     yield* ImageGenerateTool.Plugin.effect(host)
-    yield* OpenCodeTools.Plugin.effect(host)
+    yield* KrnlTools.Plugin.effect(host)
     const session = yield* sessions.create({
       location: Location.Ref.make({ directory: location.directory }),
       model: Model.Ref.make({ providerID: Provider.ID.make(providerID), id: Model.ID.make("chat") }),
@@ -589,7 +589,7 @@ describe("generate_image", () => {
             type: "tool-call",
             id: `models-${JSON.stringify(input)}`,
             name: "execute",
-            input: { code: `return await tools.opencode.models(${JSON.stringify(input)})` },
+            input: { code: `return await tools.krnl.models(${JSON.stringify(input)})` },
           },
         }).pipe(
           Effect.map((result) =>

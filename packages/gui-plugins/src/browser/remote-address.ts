@@ -1,1 +1,1 @@
-export { remotePath, workspacePrefix } from "@opencode/plugin-browser/preview-path"
+export { remotePath, workspacePrefix } from "@krnl/plugin-browser/preview-path"

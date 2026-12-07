@@ -1,10 +1,10 @@
 export * as PluginInternal from "./internal.js"
 
-import type { Plugin } from "@opencode/plugin/effect/plugin"
-import { LayerNode } from "@opencode/util/effect/layer-node"
+import type { Plugin } from "@krnl/plugin/effect/plugin"
+import { LayerNode } from "@krnl/util/effect/layer-node"
 import type { Generation } from "./service.js"
-import { httpClient, httpFetch } from "@opencode/util/effect/app-node-platform"
-import { AppProcess } from "@opencode/util/process"
+import { httpClient, httpFetch } from "@krnl/util/effect/app-node-platform"
+import { AppProcess } from "@krnl/util/process"
 import { Context, Effect, Scope } from "effect"
 import { Agent } from "../agent.js"
 import { App } from "../app.js"
@@ -41,8 +41,8 @@ import { Generate } from "../generate.js"
 import { Form } from "../form.js"
 import { FileSystem } from "../filesystem.js"
 import { LocationWatcherPolicy } from "../filesystem/location-watcher-policy.js"
-import { FSUtil } from "@opencode/util/fs-util"
-import { Global } from "@opencode/util/global"
+import { FSUtil } from "@krnl/util/fs-util"
+import { Global } from "@krnl/util/global"
 import { Image } from "../image.js"
 import { InstructionDiscovery } from "../instruction-discovery.js"
 import { Integration } from "../integration.js"
@@ -52,7 +52,7 @@ import { Location } from "../location.js"
 import { Machines } from "../machine/machines.js"
 import { ModelsDev } from "../models-dev.js"
 import { Mcp } from "../mcp/index.js"
-import { Npm } from "@opencode/util/npm"
+import { Npm } from "@krnl/util/npm"
 import { Permission } from "../permission.js"
 import { Reference } from "../reference.js"
 import { WebSearch } from "../websearch.js"
@@ -83,7 +83,7 @@ import { CdTool } from "../tool/plugin/cd.js"
 import { MachineTools } from "../tool/plugin/machine.js"
 import { McpEventTools } from "../tool/plugin/mcp-events.js"
 import { McpResourceTools } from "../tool/plugin/mcp-resource.js"
-import { OpenCodeTools } from "../tool/plugin/opencode.js"
+import { KrnlTools } from "../tool/plugin/krnl.js"
 import { QuestionTool } from "../tool/plugin/question.js"
 import { ReadTool } from "../tool/plugin/read.js"
 import { ArtifactTools } from "../tool/plugin/artifact.js"
@@ -104,8 +104,8 @@ import { WebSearchTool } from "../tool/plugin/websearch.js"
 import { WellKnown } from "../wellknown.js"
 import { WriteTool } from "../tool/plugin/write.js"
 import { AgentPlugin } from "./agent.js"
-import BrowserPlugin from "@opencode/plugin-browser"
-import { BrowserTunnelHost } from "@opencode/plugin-browser/experimental/tunnel-host"
+import BrowserPlugin from "@krnl/plugin-browser"
+import { BrowserTunnelHost } from "@krnl/plugin-browser/experimental/tunnel-host"
 import { BrowserTunnelGateway } from "../experimental/browser-tunnel.js"
 import { CommandPlugin } from "./command.js"
 import { IdentityPlugin } from "./identity.js"
@@ -117,7 +117,7 @@ import { ModelsDevPlugin } from "./models-dev.js"
 import { McpCodeModeDefaultsPlugin } from "./mcp-codemode-defaults.js"
 import { ProviderPlugins } from "./provider.js"
 import { DynamicProviderPlugin } from "./provider/dynamic.js"
-import { OpencodePlugin } from "./provider/opencode.js"
+import { KrnlPlugin } from "./provider/krnl.js"
 import { WebSearchPlugins } from "./websearch/index.js"
 import { SkillPlugin } from "./skill.js"
 import { McpSkillPlugin } from "./mcp-skill.js"
@@ -231,7 +231,7 @@ const pre = [
   GrepTool.Plugin,
   ImageGenerateTool.Plugin,
   VideoGenerateTool.Plugin,
-  OpenCodeTools.Plugin,
+  KrnlTools.Plugin,
   McpEventTools.Plugin,
   McpResourceTools.Plugin,
   QuestionTool.Plugin,
@@ -280,7 +280,7 @@ const post = [
 
 // Repository config must not switch off policy enforcement or the Console connection that delivers
 // organization statements, so plugin remove operations skip these IDs.
-export const guarded: ReadonlySet<string> = new Set([OpencodePlugin.id, ConfigPolicyPlugin.Plugin.id])
+export const guarded: ReadonlySet<string> = new Set([KrnlPlugin.id, ConfigPolicyPlugin.Plugin.id])
 
 export const list = Effect.fn("PluginInternal.list")(function* () {
   // Capture only services; activation supplies the child Scope and batching context.

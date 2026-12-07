@@ -19,18 +19,18 @@ import {
 import { createStore } from "solid-js/store"
 import { useLocal, type ModelSelection } from "@/providers/models/selection"
 import { isFreeModel } from "@/providers/models/models"
-import { useDialog } from "@opencode/ui/context/dialog"
+import { useDialog } from "@krnl/ui/context/dialog"
 import { popularProviders } from "@/providers/catalog/providers"
-import { Button } from "@opencode/ui/button"
-import { Badge } from "@opencode/ui/badge"
-import { Dialog, DialogBody, DialogTitle } from "@opencode/ui/dialog"
-import { Icon } from "@opencode/ui/icon"
-import { IconButton } from "@opencode/ui/icon-button"
-import { Keybind } from "@opencode/ui/keybind"
-import { MenuScroll } from "@opencode/ui/menu-scroll"
-import { SearchHighlight, SearchList, type SearchListHandle, type SearchListRow } from "@opencode/ui/search-list"
-import { Tooltip } from "@opencode/ui/tooltip"
-import { TextInput } from "@opencode/ui/text-input"
+import { Button } from "@krnl/ui/button"
+import { Badge } from "@krnl/ui/badge"
+import { Dialog, DialogBody, DialogTitle } from "@krnl/ui/dialog"
+import { Icon } from "@krnl/ui/icon"
+import { IconButton } from "@krnl/ui/icon-button"
+import { Keybind } from "@krnl/ui/keybind"
+import { MenuScroll } from "@krnl/ui/menu-scroll"
+import { SearchHighlight, SearchList, type SearchListHandle, type SearchListRow } from "@krnl/ui/search-list"
+import { Tooltip } from "@krnl/ui/tooltip"
+import { TextInput } from "@krnl/ui/text-input"
 import { ModelTooltip } from "./tooltip"
 import { ModelDetails } from "./details"
 import { useLanguage } from "@/runtime/i18n/language"
@@ -634,7 +634,7 @@ export function DialogSelectModel(props: { provider?: string; model?: ModelState
     signInAccounts(providerAccounts(integrations.list().find((integration) => integration.id === CONSOLE_INTEGRATION))),
   )
 
-  const go = () => controller.all().some((item) => item.provider.id === "opencode-go")
+  const go = () => controller.all().some((item) => item.provider.id === "krnl-go")
 
   // Loaded with the budgets above. Only a workspace the member subscribes to Go in has an allowance.
   const goUsage = () => data.location.usage.limits(location().ref)?.go
@@ -735,8 +735,8 @@ export function DialogSelectModel(props: { provider?: string; model?: ModelState
     void dialog.show(() => <DialogConnectProvider directory={location().directory} selection={props.model} />)
   }
 
-  // Add account signs in to another OpenCode account; Manage accounts opens OpenCode's accounts.
-  const connectOpenCode = async (accounts: boolean) => {
+  // Add account signs in to another Krnl account; Manage accounts opens Krnl's accounts.
+  const connectKrnl = async (accounts: boolean) => {
     const { DialogConnectProvider, useProviderConnectController } = await import("@/providers/connect/dialog")
     const controller = useProviderConnectController()
     controller.select(CONSOLE_INTEGRATION)
@@ -1138,7 +1138,7 @@ export function DialogSelectModel(props: { provider?: string; model?: ModelState
         type="button"
         {...row.attrs}
         // The highlight moves with the arrow keys while the search field keeps focus, so Tab skips the rows and reaches
-        // the controls among them, such as the OpenCode account menu.
+        // the controls among them, such as the Krnl account menu.
         tabIndex={-1}
         data-option-key={row.model.id}
         aria-current={selected() ? "true" : undefined}
@@ -1281,7 +1281,7 @@ export function DialogSelectModel(props: { provider?: string; model?: ModelState
             section={(row) => row.section}
             header={(row) => (
               <span data-slot="model-dialog-header-label" class="flex min-w-0 flex-1 flex-col">
-                {/* OpenCode's or Go's first section carries the signed-in account and its Go usage. */}
+                {/* Krnl's or Go's first section carries the signed-in account and its Go usage. */}
                 <Show
                   when={!row.list && row.section === headed()}
                   fallback={
@@ -1304,8 +1304,8 @@ export function DialogSelectModel(props: { provider?: string; model?: ModelState
                         account,
                       })
                     }
-                    onAdd={() => void connectOpenCode(false)}
-                    onManage={() => void connectOpenCode(true)}
+                    onAdd={() => void connectKrnl(false)}
+                    onManage={() => void connectKrnl(true)}
                     onViewUsage={() => void dialog.show(() => <DialogUsage location={location().ref} />)}
                   />
                 </Show>

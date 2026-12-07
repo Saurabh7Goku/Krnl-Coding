@@ -1,31 +1,31 @@
 import { expect } from "bun:test"
-import { Automation } from "@opencode/core/automation"
-import { AutomationTable } from "@opencode/core/automation/sql"
-import { Agent } from "@opencode/core/agent"
-import { Bus } from "@opencode/core/bus"
-import { Config } from "@opencode/core/config"
-import { Database } from "@opencode/core/database/database"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
-import { LocationLifecycle } from "@opencode/core/location-lifecycle"
-import { LocationActivity } from "@opencode/core/location-activity"
-import { Mcp } from "@opencode/core/mcp/index"
-import { McpClient } from "@opencode/core/mcp/client"
-import { Plugin } from "@opencode/core/plugin"
-import { PluginHooks } from "@opencode/core/plugin/hooks"
-import { PluginSupervisor } from "@opencode/core/plugin/supervisor"
-import { Session } from "@opencode/core/session"
-import { SessionExecution } from "@opencode/core/session/execution"
-import { SessionProjector } from "@opencode/core/session/projector"
-import { SessionMessage } from "@opencode/core/session/message"
-import { Permission } from "@opencode/core/permission"
-import { SessionInboxTable, SessionTable } from "@opencode/core/session/sql"
-import { AbsolutePath } from "@opencode/schema/schema"
-import { Tool } from "@opencode/schema/tool"
-import { Tool as ToolRegistry } from "@opencode/core/tool"
-import { Document, Info } from "@opencode/schema/config"
-import { ConfigExperimental } from "@opencode/schema/config/experimental"
-import { LayerNode } from "@opencode/util/effect/layer-node"
+import { Automation } from "@krnl/core/automation"
+import { AutomationTable } from "@krnl/core/automation/sql"
+import { Agent } from "@krnl/core/agent"
+import { Bus } from "@krnl/core/bus"
+import { Config } from "@krnl/core/config"
+import { Database } from "@krnl/core/database/database"
+import { AppNodeBuilder } from "@krnl/core/effect/app-node-builder"
+import { LocationServiceMap } from "@krnl/core/location-service-map"
+import { LocationLifecycle } from "@krnl/core/location-lifecycle"
+import { LocationActivity } from "@krnl/core/location-activity"
+import { Mcp } from "@krnl/core/mcp/index"
+import { McpClient } from "@krnl/core/mcp/client"
+import { Plugin } from "@krnl/core/plugin"
+import { PluginHooks } from "@krnl/core/plugin/hooks"
+import { PluginSupervisor } from "@krnl/core/plugin/supervisor"
+import { Session } from "@krnl/core/session"
+import { SessionExecution } from "@krnl/core/session/execution"
+import { SessionProjector } from "@krnl/core/session/projector"
+import { SessionMessage } from "@krnl/core/session/message"
+import { Permission } from "@krnl/core/permission"
+import { SessionInboxTable, SessionTable } from "@krnl/core/session/sql"
+import { AbsolutePath } from "@krnl/schema/schema"
+import { Tool } from "@krnl/schema/tool"
+import { Tool as ToolRegistry } from "@krnl/core/tool"
+import { Document, Info } from "@krnl/schema/config"
+import { ConfigExperimental } from "@krnl/schema/config/experimental"
+import { LayerNode } from "@krnl/util/effect/layer-node"
 import { Clock, Context, Duration, Effect, Fiber, Latch, Layer, Schedule, Schema } from "effect"
 import { TestClock } from "effect/testing"
 import { eq } from "drizzle-orm"
@@ -593,7 +593,7 @@ it.effect("validates permission, push capability and arguments before creating a
       sessionID,
       permissions: [
         {
-          action: "opencode_watch_mcp_event",
+          action: "krnl_watch_mcp_event",
           resource: "ci",
           effect: "deny",
         },
@@ -771,7 +771,7 @@ for (const stop of ["terminated", "permission revoked", "expired"]) {
             sessionID,
             permissions: [
               {
-                action: "opencode_watch_mcp_event",
+                action: "krnl_watch_mcp_event",
                 resource: "ci",
                 effect: "deny",
               },

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "opencode",
+  "name": "krnl",
   "description": "AI-powered development tool",
   "version": "2.4.5",
   "private": true,
@@ -8,9 +8,9 @@
   "packageManager": "bun@1.4.4",
   "scripts": {
     "dev": "bun run --cwd packages/cli src/index.ts",
-    "dev:live": "sh -c 'OPENCODE_TUI_CHANNEL=dev OPENCODE_PASSWORD=\"$(opencode service get password)\" exec bun run dev \"$@\" --server \"$(opencode service status)\"' --",
+    "dev:live": "sh -c 'KRNL_TUI_CHANNEL=dev KRNL_PASSWORD=\"$(krnl service get password)\" exec bun run dev \"$@\" --server \"$(krnl service status)\"' --",
     "dev:vite": "bun run --cwd packages/cli --conditions=browser dev/vite.ts",
-    "dev:vite:live": "sh -c 'OPENCODE_TUI_CHANNEL=dev OPENCODE_PASSWORD=\"$(opencode service get password)\" exec bun run dev:vite \"$@\" --server \"$(opencode service status)\"' --",
+    "dev:vite:live": "sh -c 'KRNL_TUI_CHANNEL=dev KRNL_PASSWORD=\"$(krnl service get password)\" exec bun run dev:vite \"$@\" --server \"$(krnl service status)\"' --",
     "dev:desktop": "bun --cwd packages/desktop dev",
     "dev:web": "bun --cwd packages/app dev",
     "lint": "oxlint && ast-grep scan -c script/ast-grep/gui-plugins/sgconfig.yml && ast-grep scan --rule script/ast-grep/dialog-size.yml packages && bun script/sdk-docs.ts && bun script/check-greys.ts",
@@ -29,7 +29,7 @@
     "postinstall": "bun run --cwd packages/core fix-node-pty",
     "prepare": "husky",
     "random": "echo 'Random script'",
-    "sso": "aws sso login --sso-session=opencode --no-browser",
+    "sso": "aws sso login --sso-session=krnl --no-browser",
     "test": "echo 'do not run tests from root' && exit 1",
     "krnl:rebrand": "bun script/krnl/rebrand-strings.ts",
     "krnl:guard": "bun test script/krnl"
@@ -110,7 +110,7 @@
     "@anomaly/tear": "catalog:",
     "@ast-grep/cli": "0.44.0",
     "@hona/strobe": "catalog:",
-    "@opencode/client": "workspace:*",
+    "@krnl/client": "workspace:*",
     "@oxlint/plugins": "1.93.0",
     "@tsconfig/bun": "catalog:",
     "@types/bun": "catalog:",
@@ -125,13 +125,13 @@
     "turbo": "2.10.2"
   },
   "dependencies": {
-    "@opencode/plugin": "workspace:*",
-    "@opencode/script": "workspace:*",
+    "@krnl/plugin": "workspace:*",
+    "@krnl/script": "workspace:*",
     "typescript": "catalog:"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/anomalyco/opencode"
+    "url": "https://github.com/Saurabh7Goku/Krnl-Coding"
   },
   "license": "MIT",
   "prettier": {

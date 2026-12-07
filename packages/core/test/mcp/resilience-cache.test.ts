@@ -1,14 +1,14 @@
 import path from "node:path"
 import { describe, expect } from "bun:test"
 import BunSqlite from "bun:sqlite"
-import { ConfigMCP } from "@opencode/schema/config/mcp"
-import { Database } from "@opencode/core/database/database"
-import { McpResilience } from "@opencode/core/mcp/resilience"
-import { Integration } from "@opencode/core/integration"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { KV } from "@opencode/core/kv"
-import { KVTable } from "@opencode/core/kv/sql"
-import { LayerNode } from "@opencode/util/effect/layer-node"
+import { ConfigMCP } from "@krnl/schema/config/mcp"
+import { Database } from "@krnl/core/database/database"
+import { McpResilience } from "@krnl/core/mcp/resilience"
+import { Integration } from "@krnl/core/integration"
+import { AppNodeBuilder } from "@krnl/core/effect/app-node-builder"
+import { KV } from "@krnl/core/kv"
+import { KVTable } from "@krnl/core/kv/sql"
+import { LayerNode } from "@krnl/util/effect/layer-node"
 import { Clock, Context, Deferred, Effect, Fiber, Layer } from "effect"
 import { TestClock } from "effect/testing"
 import { tmpdirScoped } from "../fixture/tmpdir"
@@ -27,7 +27,7 @@ describe("saved MCP tools", () => {
     Effect.gen(function* () {
       const fake = fakeStdio()
       const cache = yield* tmpdirScoped()
-      const database = path.join(cache.path, "opencode.db")
+      const database = path.join(cache.path, "krnl.db")
       const config = new ConfigMCP.Local({
         type: "local",
         command: ["fake-mcp"],
@@ -96,12 +96,12 @@ describe("saved MCP tools", () => {
     Effect.gen(function* () {
       const fake = fakeStdio()
       const cache = yield* tmpdirScoped()
-      const database = path.join(cache.path, "opencode.db")
+      const database = path.join(cache.path, "krnl.db")
       const config = new ConfigMCP.Local({ type: "local", command: ["fake-mcp"], protocol: "legacy" })
       const first = yield* (yield* worldWith({ database })).open({
         servers: { fixture: config },
         environment: fake.environment,
-        clientInfo: { name: "opencode", version: "1.0.0" },
+        clientInfo: { name: "krnl", version: "1.0.0" },
       })
       yield* first.settled("fixture")
       const listed = yield* first.mcp.tools()
@@ -121,7 +121,7 @@ describe("saved MCP tools", () => {
           }),
         },
         environment: fake.environment,
-        clientInfo: { name: "opencode", version: "2.0.0" },
+        clientInfo: { name: "krnl", version: "2.0.0" },
       })
       expect(yield* upgraded.mcp.tools()).toEqual(listed)
       yield* Deferred.succeed(gate, undefined)
@@ -132,7 +132,7 @@ describe("saved MCP tools", () => {
   it.effect("prunes expired and malformed saved entries", () =>
     Effect.gen(function* () {
       const cache = yield* tmpdirScoped()
-      const database = path.join(cache.path, "opencode.db")
+      const database = path.join(cache.path, "krnl.db")
       // Bootstrap the schema before inserting rows directly to exercise the next service's pruning pass.
       yield* (yield* worldWith({ database })).open({ servers: {} })
       const now = yield* Clock.currentTimeMillis
@@ -267,7 +267,7 @@ describe("saved MCP tools", () => {
   it.effect("runs saved-tool maintenance only once across Locations", () =>
     Effect.gen(function* () {
       const cache = yield* tmpdirScoped()
-      const database = path.join(cache.path, "opencode.db")
+      const database = path.join(cache.path, "krnl.db")
       yield* (yield* worldWith({ database })).open({ servers: {} })
       const now = yield* Clock.currentTimeMillis
       const sqlite = new BunSqlite(database)

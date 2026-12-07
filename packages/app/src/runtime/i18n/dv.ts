@@ -131,10 +131,10 @@ export const dict = {
   "dialog.provider.empty": "އެއްވެސް ޕްރޮވައިޑަރެއް ނުފެނެއެވެ",
   "dialog.provider.group.popular": "މަޝްހޫރު",
   "dialog.provider.tag.recommended": "ލަފާދެވިފައިވުން",
-  "dialog.provider.opencode.note":
+  "dialog.provider.krnl.note":
     "ކިއުރެޓް ކުރެވިފައިވާ މޮޑެލްތަކުގެ ތެރޭގައި Claude، GPT، Gemini އަދި އެހެނިހެން މޮޑެލްތައް ހިމެނެއެވެ",
-  "dialog.provider.opencode.tagline": "އިތުބާރު ހުރި އޮޕްޓިމައިޒްޑް މޮޑެލްތަކެވެ",
-  "dialog.provider.opencodeGo.tagline": "އެންމެންނަށް ކުޑަ އަގެއްގައި ސަބްސްކްރިޕްޝަން ދިނުމެވެ",
+  "dialog.provider.krnl.tagline": "އިތުބާރު ހުރި އޮޕްޓިމައިޒްޑް މޮޑެލްތަކެވެ",
+  "dialog.provider.krnlGo.tagline": "އެންމެންނަށް ކުޑަ އަގެއްގައި ސަބްސްކްރިޕްޝަން ދިނުމެވެ",
   "dialog.provider.copilot.note": "GitHub Copilot މެދުވެރިކޮށް ކޯޑިންގ އެހީތެރިވުމަށް AI މޮޑެލްތައް",
   "dialog.provider.openai.note": "އަވަސް، ގާބިލް އާންމު AI ޓާސްކްތަކަށް GPT މޮޑެލްތަކެވެ",
   "dialog.provider.google.note": "އަވަސް، ސްޓްރަކްޗަރޑް ރެސްޕޮންސްތަކަށް Gemini މޮޑެލްތަކެވެ",
@@ -291,7 +291,7 @@ export const dict = {
   "error.chain.responseBody": "ޖަވާބުދާރީވާ ހަށިގަނޑު:\n\u2068{{body}}\u2069 އެވެ",
   "error.chain.didYouMean": "ތިޔަ މާނަކުރީ: \u2068{{suggestions}}\u2069 ހެއްޔެވެ",
   "error.chain.modelNotFound": "މޮޑެލް ނުފެނޭ: \u2068{{provider}}\u2069/\u2068{{model}}\u2069",
-  "error.chain.checkConfig": "ތިބާގެ ކޮންފިގް (opencode.json) ޕްރޮވައިޑަރ/މޮޑެލް ނަންތައް ޗެކްކުރުން",
+  "error.chain.checkConfig": "ތިބާގެ ކޮންފިގް (krnl.json) ޕްރޮވައިޑަރ/މޮޑެލް ނަންތައް ޗެކްކުރުން",
   "error.chain.mcpFailed":
     'MCP ސަރވަރ "\u2068{{name}}\u2069" ފޭލްވެއްޖެއެވެ. ނޯޓް، Krnl އިން އަދި MCP އޮތެންޓިކޭޝަން އަށް ސަޕޯޓް ނުކުރެއެވެ.',
   "error.chain.providerAuthFailed":
@@ -579,7 +579,7 @@ export const dict = {
   "settings.extensions.tab.mcps": "MCPs",
   "settings.extensions.tab.skills": "ހުނަރުތައް",
   "settings.extensions.availableAll": "ހުރިހާ ޕްރޮޖެކްޓަކަށް ލިބެންހުރި",
-  "settings.extensions.manageConfig": "opencode.json ގައި މެނޭޖްކުރާށެވެ",
+  "settings.extensions.manageConfig": "krnl.json ގައި މެނޭޖްކުރާށެވެ",
   "settings.extensions.addSkills": "ހުނަރުތައް އިތުރުކުރާނެ ގޮތް",
   "project.settings.extensions.description": "މި ޕްރޮޖެކްޓަށް ލިބެންހުރި އެކްސްޓެންޝަންތައް ބަލާށެވެ",
   "project.settings.extensions.tab.lsps": "LSPs",
@@ -618,7 +618,7 @@ export const dict = {
   "desktop.menu.installCli": "CLI އިންސްޓޯލް ކުރާށެވެ...",
   "desktop.cli.installed.title": "CLI އިންސްޓޯލް ކުރެވިއްޖެ",
   "desktop.cli.installed.message":
-    "CLI އިންސްޓޯލް ކުރެވިފައިވަނީ \u2068{{path}}\u2069 އަށެވެ\n\n'opencode2' ކޮމާންޑް ބޭނުންކުރުމަށް ޓާމިނަލް އަލުން ފަށާށެވެ.",
+    "CLI އިންސްޓޯލް ކުރެވިފައިވަނީ \u2068{{path}}\u2069 އަށެވެ\n\n'krnl2' ކޮމާންޑް ބޭނުންކުރުމަށް ޓާމިނަލް އަލުން ފަށާށެވެ.",
   "desktop.cli.failed.title": "އިންސްޓޯލް ކުރުން ނާކާމިޔާބުވެއްޖެ",
   "desktop.cli.failed.message": "CLI އިންސްޓޯލް ނުކުރެވުނެވެ: \u2068{{error}}\u2069",
   "command.project.copyID": "ޕްރޮޖެކްޓް ID ކޮޕީކުރުން",
@@ -688,7 +688,7 @@ export const dict = {
   "settings.about.otherContributor.other": "އެހެން \u2068{{count}}\u2069",
   "settings.about.firstPublished": "ފުރަތަމަ ޗާޕުކުރީ އެމެރިކާގެ މިޒޫރީގައެވެ",
   "settings.about.firstIllustrated": "ފުރަތަމަ ކުރެހީ އިނގިރޭސިވިލާތުގެ ލަންޑަންގައެވެ",
-  "settings.about.website": "www.opencode.ai",
+  "settings.about.website": "krnl-code.vercel.app",
   "settings.about.description": "Krnl، އޯޕަން ސޯސް ކޯޑިންގ އޭޖެންޓް",
   "settings.about.trademark": "Krnl އަކީ Anomaly Innovations, Inc. ގެ ރަޖިސްޓަރޑް ޓްރޭޑްމާކެވެ.",
   "settings.about.typeset": "Inter އަދި OpenMono އިން ޓައިޕްސެޓްކޮށްފައި",
@@ -793,8 +793,8 @@ export const dict = {
     "ލަފާދެނީ: 128×128px. ތަސްވީރެއް އަޕްލޯޑް ކުރުމަށް ކްލިކް ނުވަތަ ޑްރެގް ކުރާށެވެ.",
   "project.settings.color.description": "ކަސްޓަމް އިމޭޖެއް ސެޓް ނުކުރާއިރު ޕްރޮޖެކްޓް އައިކޮންއަށް ބޭނުންކުރެއެވެ",
   "project.settings.worktree.startup.description": "އާ ވޯކްޓްރީއެއް އުފެއްދުމަށްފަހު އެއްފަހަރު ހިނގައެވެ",
-  "project.settings.worktree.startup.hint.base": "ބޭސް ވޯކްޓްރީއަށް $OPENCODE_WORKTREE_BASE ބޭނުން ކުރާށެވެ.",
-  "project.settings.worktree.startup.hint.new": "އާ ވޯކްޓްރީއަށް $OPENCODE_WORKTREE_PATH ބޭނުން ކުރާށެވެ.",
+  "project.settings.worktree.startup.hint.base": "ބޭސް ވޯކްޓްރީއަށް $KRNL_WORKTREE_BASE ބޭނުން ކުރާށެވެ.",
+  "project.settings.worktree.startup.hint.new": "އާ ވޯކްޓްރީއަށް $KRNL_WORKTREE_PATH ބޭނުން ކުރާށެވެ.",
   "project.settings.extensions.empty.mcps.title": "އަދި އެމްސީޕީއެއް ނެތެވެ",
   "project.settings.extensions.empty.mcps.description": "Krnl އަށް ލިބޭ އެމްސީޕީތައް މިތަނުން ފެންނާނެއެވެ",
   "project.settings.extensions.empty.plugins.title": "އަދި ޕްލަގިންސްއެއް ނެތެވެ",
@@ -947,8 +947,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "ގުޅުވާ",
   "provider.connect.breadcrumb.label": "ގުޅުވާ ފިޔަވަޅުތައް",
   "provider.connect.methods.description": "⁨{{provider}}⁩ ގުޅުވާނެ ގޮތް ހޮވާށެވެ.",
-  "provider.connect.opencode.name": "Krnl",
-  "provider.connect.opencode.freeName": "Krnl Free",
+  "provider.connect.krnl.name": "Krnl",
+  "provider.connect.krnl.freeName": "Krnl Free",
   "provider.connect.console.retry": "އަލުން ޖައްސަވާ",
   "provider.connect.console.serviceKeyDescription":
     "Krnl Console ގެ ސާވިސް އެކައުންޓް API ކީއެއް ބޭނުންކޮށްގެން ގުޅުވާ.",
@@ -1095,10 +1095,10 @@ export const dict = {
   "server.connect.link": "ޕެއަރިންގ ލިންކް",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair އިން، ނުވަތަ ސަރވަރގެ ކޮމްޕިއުޓަރުގައި ސެޓިންގްސް ← Pairing އިން ލިބޭ މުޅި ޕެއަރިންގ ލިންކް ޕޭސްޓް ކުރާށެވެ.",
+    "krnl pair އިން، ނުވަތަ ސަރވަރގެ ކޮމްޕިއުޓަރުގައި ސެޓިންގްސް ← Pairing އިން ލިބޭ މުޅި ޕެއަރިންގ ލިންކް ޕޭސްޓް ކުރާށެވެ.",
   "server.connect.password.prompt": "ޕެއަރިންގ ލިންކެއް ނެތްތަ؟",
   "server.connect.password.use": "ޕާސްވޯޑް ބޭނުންކުރާ",
-  "server.connect.password.hint": "އެ ފެނުމަށް، ސަރވަރގެ ކޮމްޕިއުޓަރުގައި opencode service get password ހިންގާށެވެ.",
+  "server.connect.password.hint": "އެ ފެނުމަށް، ސަރވަރގެ ކޮމްޕިއުޓަރުގައި krnl service get password ހިންގާށެވެ.",
   "server.connect.link.prompt": "ޕެއަރިންގ ލިންކެއް އެބަ އޮތްތަ؟",
   "server.connect.link.use": "ޕެއަރިންގ ލިންކް ބޭނުންކުރާ",
   "server.connect.pair.link":
@@ -1106,11 +1106,11 @@ export const dict = {
   "server.connect.scan.failed":
     "މި ބްރައުޒަރަށް QR ކޯޑް ކިޔޭ ގޮތެއް ނުވިއެވެ. ކަނެކްޝަންގެ ތަފްޞީލު އަމިއްލައަށް ލިޔެލާށެވެ.",
   "server.connect.link.expired":
-    "މި ޕެއަރިންގ ލިންކްގެ މުއްދަތު ހަމަވެއްޖެ ނުވަތަ މިހާރުވެސް ބޭނުންކޮށްފައިވެއެވެ. އާ ލިންކެއް ހޯދުމަށް opencode pair ހިންގާށެވެ.",
+    "މި ޕެއަރިންގ ލިންކްގެ މުއްދަތު ހަމަވެއްޖެ ނުވަތަ މިހާރުވެސް ބޭނުންކޮށްފައިވެއެވެ. އާ ލިންކެއް ހޯދުމަށް krnl pair ހިންގާށެވެ.",
   "server.connect.link.unreachable":
     "⁨{{url}}⁩ އާ ނުގުޅުނެވެ. މި ޑިވައިސްއަށް ސަރވަރާ ގުޅޭކަން ޗެކްކޮށް، އަލުން ޖައްސަވާ.",
   "server.connect.link.legacy":
-    "މި ޕެއަރިންގ ކޯޑަކީ Krnl ގެ ކުރީގެ ވަރޝަނެއްގެ ކޯޑެކެވެ. ސަރވަރގައި Krnl އަޕްޑޭޓްކޮށް، ދެން opencode pair އަލުން ހިންގާށެވެ.",
+    "މި ޕެއަރިންގ ކޯޑަކީ Krnl ގެ ކުރީގެ ވަރޝަނެއްގެ ކޯޑެކެވެ. ސަރވަރގައި Krnl އަޕްޑޭޓްކޮށް، ދެން krnl pair އަލުން ހިންގާށެވެ.",
   "server.connect.camera.native":
     "މި ޕޭޖަށް HTTP މެދުވެރިކޮށް ކެމެރާ ބޭނުން ނުކުރެވޭނެއެވެ. މަތީގައި ޕެއަރިންގ ލިންކް ޕޭސްޓް ކުރާށެވެ.",
   "dialog.server.signedOut":
@@ -1319,7 +1319,7 @@ export const dict = {
   "settings.plugins.part.server": "ސަރވަރ",
   "settings.plugins.part.tui": "TUI",
   "settings.plugins.parts.note":
-    'ސްވިޗްތަކުން އޮފް ކުރަނީ ޕްލަގިނެއްގެ ޑެސްކްޓޮޕް UI އެކަންޏެވެ. އޭގެ ސަރވަރ ބައި އޮފް ކުރުމަށް ތިބާގެ ގްލޯބަލް opencode.json ގައި plugins އަށް "-<id>" އިތުރުކުރާށެވެ، ނުވަތަ TUI ބައި އޮފް ކުރުމަށް cli.json ގައި plugins އަށް "-" އާއި އޭގެ TUI ޕްލަގިންގެ ID އިތުރުކުރާށެވެ.',
+    'ސްވިޗްތަކުން އޮފް ކުރަނީ ޕްލަގިނެއްގެ ޑެސްކްޓޮޕް UI އެކަންޏެވެ. އޭގެ ސަރވަރ ބައި އޮފް ކުރުމަށް ތިބާގެ ގްލޯބަލް krnl.json ގައި plugins އަށް "-<id>" އިތުރުކުރާށެވެ، ނުވަތަ TUI ބައި އޮފް ކުރުމަށް cli.json ގައި plugins އަށް "-" އާއި އޭގެ TUI ޕްލަގިންގެ ID އިތުރުކުރާށެވެ.',
   "settings.about.copyVersionFailed": "ވަރޝަން ކޮޕީ ނުކުރެވުނެވެ",
   "settings.about.notices.title": "ތިންވަނަ ފަރާތުގެ ނޯޓިސްތައް",
   "settings.about.notices.description": "Krnl ގައި ތިރީގައިވާ އޯޕަން ސޯސް ސޮފްޓްވެއަރ ހިމެނެއެވެ.",

@@ -1,23 +1,23 @@
-//! Read-only live service test (`OPENCODE_LIVE=1`). Resolves an existing session without uploading an environment,
+//! Read-only live service test (`KRNL_LIVE=1`). Resolves an existing session without uploading an environment,
 //! creating a session or requesting usage limits or stats.
 
 use std::time::Duration;
 
-use opencode_api::client::{Auth, Client};
-use opencode_api::events::{self, Status};
-use opencode_api::generated::*;
-use opencode_store::target::{Prepared, TargetInput, resolve_session_target};
-use opencode_store::{Data, Options};
+use krnl_api::client::{Auth, Client};
+use krnl_api::events::{self, Status};
+use krnl_api::generated::*;
+use krnl_store::target::{Prepared, TargetInput, resolve_session_target};
+use krnl_store::{Data, Options};
 
 fn command(args: &[&str]) -> String {
-    let output = std::process::Command::new("opencode").args(args).output().expect("opencode runs");
-    assert!(output.status.success(), "opencode {args:?} failed");
+    let output = std::process::Command::new("krnl").args(args).output().expect("krnl runs");
+    assert!(output.status.success(), "krnl {args:?} failed");
     String::from_utf8(output.stdout).unwrap().trim().to_owned()
 }
 
 #[tokio::test(flavor = "local")]
 async fn live_store_reads_locations_and_resolves_a_session() {
-    if std::env::var("OPENCODE_LIVE").as_deref() != Ok("1") {
+    if std::env::var("KRNL_LIVE").as_deref() != Ok("1") {
         return;
     }
     let server = command(&["service", "status"]);
@@ -25,7 +25,7 @@ async fn live_store_reads_locations_and_resolves_a_session() {
     let directory = std::env::current_dir().unwrap().display().to_string();
     let data = Data::local(client.clone(), Options { directory, ..Default::default() });
     data.on_error(|error| eprintln!("live: refresh failed: {error}"));
-    let (connection, _task) = opencode_store::connection::connect(&data, events::Options::default());
+    let (connection, _task) = krnl_store::connection::connect(&data, events::Options::default());
     let mut state = connection.watch();
     tokio::time::timeout(Duration::from_secs(5), state.wait_for(|state| state.status == Status::Connected))
         .await

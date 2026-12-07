@@ -1,7 +1,7 @@
 export * as AutomationCode from "./code.js"
 
-import { CodeMode } from "@opencode/codemode"
-import { Automation } from "@opencode/schema/automation"
+import { CodeMode } from "@krnl/codemode"
+import { Automation } from "@krnl/schema/automation"
 import { Array, Effect, Option, Result, Schema } from "effect"
 import { Agent } from "../agent.js"
 import { CodeModeTool } from "../codemode/tool.js"
@@ -40,7 +40,7 @@ const FORBIDDEN_TOOLS = new Set([
   "automation.pause",
   "automation.resume",
   "automation.delete",
-  "opencode.session.move",
+  "krnl.session.move",
 ])
 
 export interface RunInput {

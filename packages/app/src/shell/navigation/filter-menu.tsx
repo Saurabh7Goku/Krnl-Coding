@@ -1,8 +1,8 @@
 import { For, Show, type JSX } from "solid-js"
-import { Icon } from "@opencode/ui/icon"
-import { IconButton } from "@opencode/ui/icon-button"
-import { Menu } from "@opencode/ui/menu"
-import { MenuScroll } from "@opencode/ui/menu-scroll"
+import { Icon } from "@krnl/ui/icon"
+import { IconButton } from "@krnl/ui/icon-button"
+import { Menu } from "@krnl/ui/menu"
+import { MenuScroll } from "@krnl/ui/menu-scroll"
 import { useLanguage } from "@/runtime/i18n/language"
 import { useSettings } from "@/settings/model"
 import {

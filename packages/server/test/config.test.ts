@@ -1,19 +1,19 @@
 import fs from "node:fs/promises"
 import path from "node:path"
 import { expect } from "bun:test"
-import { Config } from "@opencode/schema/config"
+import { Config } from "@krnl/schema/config"
 import { Effect, Schema } from "effect"
 import { tmpdir } from "../../core/test/fixture/tmpdir"
 import { it } from "../../core/test/lib/effect"
 import { startServer } from "./fixture/server"
-import { AbsolutePath } from "@opencode/schema/schema"
+import { AbsolutePath } from "@krnl/schema/schema"
 
 it.live("returns ordered config entries for the requested directory", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-config-endpoint-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("krnl-config-endpoint-")))
     const global = path.join(tmp.path, "global")
     const project = path.join(tmp.path, "project")
-    const config = path.join(project, "opencode.json")
+    const config = path.join(project, "krnl.json")
     yield* Effect.promise(() =>
       Promise.all([fs.mkdir(global, { recursive: true }), fs.mkdir(project, { recursive: true })]),
     )
@@ -61,9 +61,9 @@ it.live("returns ordered config entries for the requested directory", () =>
 
 it.live("updates the global shell without replacing unrelated JSONC", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-config-shells-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("krnl-config-shells-")))
     const global = path.join(tmp.path, "global")
-    const config = path.join(global, "opencode.jsonc")
+    const config = path.join(global, "krnl.jsonc")
     yield* Effect.promise(() => fs.mkdir(global, { recursive: true }))
     yield* Effect.promise(() =>
       fs.writeFile(
@@ -101,9 +101,9 @@ it.live("updates the global shell without replacing unrelated JSONC", () =>
 
 it.live("updates and clears the global title agent model without replacing unrelated JSONC", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-config-title-model-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("krnl-config-title-model-")))
     const global = path.join(tmp.path, "global")
-    const config = path.join(global, "opencode.jsonc")
+    const config = path.join(global, "krnl.jsonc")
     yield* Effect.promise(() => fs.mkdir(global, { recursive: true }))
     yield* Effect.promise(() =>
       fs.writeFile(
@@ -158,9 +158,9 @@ it.live("updates and clears the global title agent model without replacing unrel
 
 it.live("preserves sibling title fields and other agents when clearing agents.title.model", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-config-title-siblings-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("krnl-config-title-siblings-")))
     const global = path.join(tmp.path, "global")
-    const config = path.join(global, "opencode.jsonc")
+    const config = path.join(global, "krnl.jsonc")
     yield* Effect.promise(() => fs.mkdir(global, { recursive: true }))
     yield* Effect.promise(() =>
       fs.writeFile(
@@ -197,9 +197,9 @@ it.live("preserves sibling title fields and other agents when clearing agents.ti
 
 it.live("overrides legacy small_model with an empty native title entry when cleared to automatic", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-config-title-legacy-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("krnl-config-title-legacy-")))
     const global = path.join(tmp.path, "global")
-    const config = path.join(global, "opencode.jsonc")
+    const config = path.join(global, "krnl.jsonc")
     yield* Effect.promise(() => fs.mkdir(global, { recursive: true }))
     yield* Effect.promise(() =>
       fs.writeFile(

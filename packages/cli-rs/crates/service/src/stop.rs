@@ -1,7 +1,7 @@
 //! Stops the registered service and waits for its process to exit.
 
-use opencode_api::transport::Transport;
-use opencode_local::registration::{self, Registration};
+use krnl_api::transport::Transport;
+use krnl_local::registration::{self, Registration};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
@@ -38,7 +38,7 @@ pub enum Error {
     #[error("Server process {0} is still running")]
     StillRunning(u32),
     #[error(
-        "Process {pid} is not the OpenCode server registered in {}, so it was not stopped. Remove that file if the server is gone.",
+        "Process {pid} is not the Krnl server registered in {}, so it was not stopped. Remove that file if the server is gone.",
         file.display()
     )]
     NotTheServer { pid: u32, file: PathBuf },
@@ -134,7 +134,7 @@ pub(crate) fn signal(pid: u32, signal: Signal) {
     #[cfg(windows)]
     {
         let _ = signal;
-        let _ = opencode_util::win::terminate(pid);
+        let _ = krnl_util::win::terminate(pid);
     }
 }
 
@@ -147,7 +147,7 @@ pub(crate) fn running(pid: u32) -> bool {
         .and_then(rustix::process::Pid::from_raw)
         .is_some_and(|pid| rustix::process::test_kill_process(pid).is_ok());
     #[cfg(windows)]
-    return opencode_util::win::process_alive(pid);
+    return krnl_util::win::process_alive(pid);
 }
 
 async fn stopped(pid: u32, poll: Poll) -> bool {

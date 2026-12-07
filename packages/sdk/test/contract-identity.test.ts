@@ -1,36 +1,36 @@
 import { expect, test } from "bun:test"
-import { EnvironmentDriver } from "@opencode/core/environment/driver"
-import { EnvironmentFiles } from "@opencode/core/environment/files"
-import { Location as CoreLocation } from "@opencode/core/location"
-import { Identity } from "@opencode/core/machine/identity"
-import { WorkerClient } from "@opencode/core/machine/worker-client"
-import { WorkspaceDriver } from "@opencode/core/workspace/driver"
-import { SessionInbox as CoreSessionInbox } from "@opencode/core/session/inbox"
-import { SessionMessage as CoreSessionMessage } from "@opencode/core/session/message"
-import { Agent } from "@opencode/schema/agent"
-import { Config } from "@opencode/schema/config"
-import { Event } from "@opencode/schema/event"
-import { Location } from "@opencode/schema/location"
-import { Model } from "@opencode/schema/model"
-import { Project } from "@opencode/schema/project"
-import { Provider } from "@opencode/schema/provider"
-import { WebSearch } from "@opencode/schema/websearch"
-import { Session } from "@opencode/schema/session"
-import { SessionInbox } from "@opencode/schema/session-inbox"
-import { SessionMessage } from "@opencode/schema/session-message"
-import { Workspace } from "@opencode/schema/workspace"
-import { Worktree } from "@opencode/schema/worktree"
-import { Api } from "@opencode/server/api"
-import { ClientApi, clientNamespace, groupNames, promiseOmitEndpoints } from "@opencode/protocol/client"
-import { compile, emitPromise } from "@opencode/httpapi-codegen"
+import { EnvironmentDriver } from "@krnl/core/environment/driver"
+import { EnvironmentFiles } from "@krnl/core/environment/files"
+import { Location as CoreLocation } from "@krnl/core/location"
+import { Identity } from "@krnl/core/machine/identity"
+import { WorkerClient } from "@krnl/core/machine/worker-client"
+import { WorkspaceDriver } from "@krnl/core/workspace/driver"
+import { SessionInbox as CoreSessionInbox } from "@krnl/core/session/inbox"
+import { SessionMessage as CoreSessionMessage } from "@krnl/core/session/message"
+import { Agent } from "@krnl/schema/agent"
+import { Config } from "@krnl/schema/config"
+import { Event } from "@krnl/schema/event"
+import { Location } from "@krnl/schema/location"
+import { Model } from "@krnl/schema/model"
+import { Project } from "@krnl/schema/project"
+import { Provider } from "@krnl/schema/provider"
+import { WebSearch } from "@krnl/schema/websearch"
+import { Session } from "@krnl/schema/session"
+import { SessionInbox } from "@krnl/schema/session-inbox"
+import { SessionMessage } from "@krnl/schema/session-message"
+import { Workspace } from "@krnl/schema/workspace"
+import { Worktree } from "@krnl/schema/worktree"
+import { Api } from "@krnl/server/api"
+import { ClientApi, clientNamespace, groupNames, promiseOmitEndpoints } from "@krnl/protocol/client"
+import { compile, emitPromise } from "@krnl/httpapi-codegen"
 
 const SDK = await import("../src/index")
 const SDKEffect = await import("../src/effect")
-const CoreAgent = await import("@opencode/core/agent")
-const CoreModel = await import("@opencode/core/model")
-const CoreProject = await import("@opencode/core/project")
-const CoreSession = await import("@opencode/core/session")
-const CoreWorktree = await import("@opencode/core/worktree")
+const CoreAgent = await import("@krnl/core/agent")
+const CoreModel = await import("@krnl/core/model")
+const CoreProject = await import("@krnl/core/project")
+const CoreSession = await import("@krnl/core/session")
+const CoreWorktree = await import("@krnl/core/worktree")
 
 test("re-exports canonical contracts directly from Schema", () => {
   expect(SDK.Agent).toBe(Agent)
@@ -53,7 +53,7 @@ test("re-exports canonical contracts directly from Schema", () => {
     "Integration",
     "Location",
     "Model",
-    "OpenCode",
+    "Krnl",
     "Permission",
     "PermissionSaved",
     "Project",
@@ -105,7 +105,7 @@ test("client and Server contracts generate identically", () => {
   expect(emitPromise(client)).toEqual(emitPromise(server))
 })
 
-test("re-exports workspace and environment driver contracts from @opencode/sdk/effect", () => {
+test("re-exports workspace and environment driver contracts from @krnl/sdk/effect", () => {
   expect(SDKEffect.WorkspaceDriver).toBe(WorkspaceDriver)
   expect(SDKEffect.EnvironmentDriver).toBe(EnvironmentDriver)
   expect(SDKEffect.EnvironmentFiles).toBe(EnvironmentFiles)

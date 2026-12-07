@@ -2,32 +2,32 @@
   "build": { "command": "bun run build", "cwd": "packages/app", "output": "packages/app/dist" },
   "serve": { "command": "bun e2e/utils/serve.ts --host 127.0.0.1 --port {port}", "cwd": "packages/app" },
   "apps": {
-    "opencode": {
+    "krnl": {
       "exe": {
-        "windows": "%LOCALAPPDATA%/Programs/ai.opencode.desktop/OpenCode.exe",
-        "macos": "/Applications/OpenCode.app/Contents/MacOS/OpenCode"
+        "windows": "%LOCALAPPDATA%/Programs/ai.krnl.desktop/Krnl.exe",
+        "macos": "/Applications/Krnl.app/Contents/MacOS/Krnl"
       },
-      "unset": ["OPENCODE_*", "OTEL_*", "SENTRY_*"],
+      "unset": ["KRNL_*", "OTEL_*", "SENTRY_*"],
       "env": {
-        "OPENCODE_DB": "{home}/.local/share/opencode/opencode.db",
-        "OPENCODE_CONFIG_DIR": "{home}/.config/opencode",
+        "KRNL_DB": "{home}/.local/share/krnl/krnl.db",
+        "KRNL_CONFIG_DIR": "{home}/.config/krnl",
         "HTTP_PROXY": "http://127.0.0.1:9",
         "HTTPS_PROXY": "http://127.0.0.1:9",
         "NO_PROXY": "localhost,127.0.0.1,::1"
       },
-      "dirs": [".local/share/opencode"],
+      "dirs": [".local/share/krnl"],
       "files": {
-        ".config/opencode/service.json": { "port": "{port}" },
-        "AppData/Local/@opencodedesktop-updater": "a file, not a folder: the updater cannot stage a download while strobe measures"
+        ".config/krnl/service.json": { "port": "{port}" },
+        "AppData/Local/@krnldesktop-updater": "a file, not a folder: the updater cannot stage a download while strobe measures"
       },
-      "guard": [{ "file": "~/.local/state/opencode/service.json", "pid": "pid", "url": "url" }],
-      "protocols": ["opencode"]
+      "guard": [{ "file": "~/.local/state/krnl/service.json", "pid": "pid", "url": "url" }],
+      "protocols": ["krnl"]
     },
-    "opencode-beta": {
-      "extends": "opencode",
+    "krnl-beta": {
+      "extends": "krnl",
       "exe": {
-        "windows": "%LOCALAPPDATA%/Programs/ai.opencode.desktop.beta/OpenCode Beta.exe",
-        "macos": "/Applications/OpenCode Beta.app/Contents/MacOS/OpenCode Beta"
+        "windows": "%LOCALAPPDATA%/Programs/ai.krnl.desktop.beta/Krnl Beta.exe",
+        "macos": "/Applications/Krnl Beta.app/Contents/MacOS/Krnl Beta"
       }
     }
   }

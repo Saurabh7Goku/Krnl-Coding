@@ -4,11 +4,11 @@ import { accountSection, FREE_GROUP_KEY, pickerSections, signInAccounts, splitFr
 const provider = (id: string, name: string, integrationID = id) => ({ id, name, integrationID })
 
 // Names are opaque display values: nothing about the sections depends on them.
-const root = provider("opencode", "xyz", "opencode")
+const root = provider("krnl", "xyz", "krnl")
 
-const go = provider("opencode-go", "Foo", "opencode")
+const go = provider("krnl-go", "Foo", "krnl")
 
-const google = provider("console-google", "Bar / Baz", "opencode")
+const google = provider("console-google", "Bar / Baz", "krnl")
 
 const anthropic = provider("anthropic", "Qux")
 
@@ -29,8 +29,8 @@ const gemini = model(google, "gemini")
 const sonnet = model(anthropic, "sonnet")
 
 const groups = [
-  { category: "opencode-go", items: [kimi] },
-  { category: "opencode", items: [pickle, opus] },
+  { category: "krnl-go", items: [kimi] },
+  { category: "krnl", items: [pickle, opus] },
   { category: "anthropic", items: [sonnet] },
   { category: "console-google", items: [gemini] },
 ]
@@ -52,7 +52,7 @@ const sections = (
 
 test("lists every provider as its own section in the catalog's order, and the free models last", () => {
   const list = sections()
-  expect(list.map((section) => section.key)).toEqual(["opencode-go", "opencode", "anthropic", "console-google", "free"])
+  expect(list.map((section) => section.key)).toEqual(["krnl-go", "krnl", "anthropic", "console-google", "free"])
   expect(list[1].items).toEqual([opus])
   expect(list[4]).toEqual({ key: "free", list: "free", items: [pickle] })
 })
@@ -60,25 +60,25 @@ test("lists every provider as its own section in the catalog's order, and the fr
 test("a favorite free model leaves the Free group, which stays last while searching", () => {
   expect(sections({ favorites: [pickle] }).map((section) => section.key)).toEqual([
     "favorite",
-    "opencode-go",
-    "opencode",
+    "krnl-go",
+    "krnl",
     "anthropic",
     "console-google",
   ])
   expect(sections({ favorites: [pickle], searching: true }).map((section) => section.key)).toEqual([
-    "opencode-go",
-    "opencode",
+    "krnl-go",
+    "krnl",
     "anthropic",
     "console-google",
     "free",
   ])
 })
 
-test("the free group keeps OpenCode's key only when OpenCode has no paid models listed", () => {
+test("the free group keeps Krnl's key only when Krnl has no paid models listed", () => {
   expect(splitFreeModels(groups).free?.category).toBe(FREE_GROUP_KEY)
-  expect(splitFreeModels([{ category: "opencode", items: [pickle] }])).toEqual({
+  expect(splitFreeModels([{ category: "krnl", items: [pickle] }])).toEqual({
     groups: [],
-    free: { category: "opencode", items: [pickle] },
+    free: { category: "krnl", items: [pickle] },
   })
   expect(splitFreeModels([{ category: "anthropic", items: [sonnet] }])).toEqual({
     groups: [{ category: "anthropic", items: [sonnet] }],
@@ -88,7 +88,7 @@ test("the free group keeps OpenCode's key only when OpenCode has no paid models 
 
 test("omits hidden models from Favorites and Recent when they are absent from visible groups", () => {
   const visibleGroups = [
-    { category: "opencode-go", items: [kimi] },
+    { category: "krnl-go", items: [kimi] },
     { category: "anthropic", items: [sonnet] },
   ]
 
@@ -109,20 +109,20 @@ test("omits hidden models from Favorites and Recent when they are absent from vi
     recent: [pickle],
   })
 
-  expect(allHidden.map((section) => section.key)).toEqual(["opencode-go", "anthropic"])
+  expect(allHidden.map((section) => section.key)).toEqual(["krnl-go", "anthropic"])
 })
 
-test("the account header goes on OpenCode's or Go's first section, whichever is still listed", () => {
-  expect(accountSection(sections())).toBe("opencode-go")
-  expect(accountSection(sections({ groups: groups.filter((group) => group.category !== "opencode-go") }))).toBe(
-    "opencode",
+test("the account header goes on Krnl's or Go's first section, whichever is still listed", () => {
+  expect(accountSection(sections())).toBe("krnl-go")
+  expect(accountSection(sections({ groups: groups.filter((group) => group.category !== "krnl-go") }))).toBe(
+    "krnl",
   )
-  // All of OpenCode's paid models moved to Favorites and Go is not listed: no provider section can carry it.
+  // All of Krnl's paid models moved to Favorites and Go is not listed: no provider section can carry it.
   expect(
-    accountSection(sections({ groups: groups.filter((group) => group.category !== "opencode-go"), favorites: [opus] })),
+    accountSection(sections({ groups: groups.filter((group) => group.category !== "krnl-go"), favorites: [opus] })),
   ).toBeUndefined()
-  expect(accountSection(sections({ groups: [{ category: "opencode-go", items: [kimi] }], searching: true }))).toBe(
-    "opencode-go",
+  expect(accountSection(sections({ groups: [{ category: "krnl-go", items: [kimi] }], searching: true }))).toBe(
+    "krnl-go",
   )
 })
 

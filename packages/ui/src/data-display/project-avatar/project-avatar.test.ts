@@ -11,10 +11,10 @@ describe("getProjectAvatarSource", () => {
     expect(getProjectAvatarSource("abc", { url: "data:auto" })).toBe("data:auto")
   })
 
-  test("recognizes the OpenCode repository by its remote-derived project ID", () => {
-    const id = createHash("sha1").update("git-remote:github.com/anomalyco/opencode").digest("hex")
+  test("recognizes the Krnl repository by its remote-derived project ID", () => {
+    const id = createHash("sha1").update("git-remote:github.com/Saurabh7Goku/Krnl-Coding").digest("hex")
 
-    expect(getProjectAvatarSource(id)).toBe("https://opencode.ai/favicon.svg")
+    expect(getProjectAvatarSource(id)).toBe("https://krnl-code.vercel.app/favicon.svg")
     expect(getProjectAvatarSource(id, { override: "data:custom" })).toBe("data:custom")
     expect(getProjectAvatarSource(id, { color: "blue" })).toBeUndefined()
   })

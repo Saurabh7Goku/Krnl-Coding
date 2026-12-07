@@ -1,5 +1,5 @@
 import { Effect, Option, Schema } from "effect"
-import { Tool } from "@opencode/schema/tool"
+import { Tool } from "@krnl/schema/tool"
 import { Api } from "../api.js"
 import { Framing } from "../route/framing.js"
 import { HttpTransport } from "../route/transport/http.js"

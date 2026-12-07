@@ -29,10 +29,10 @@ import { getBundledThemeSwatch, resolveThemeSwatch, type ThemeSwatchColors } fro
 export type { ColorScheme } from "./machine"
 
 const STORAGE_KEYS = {
-  THEME_ID: "opencode-theme-id",
-  COLOR_SCHEME: "opencode-color-scheme",
-  THEME_CSS_LIGHT: "opencode-theme-css-light",
-  THEME_CSS_DARK: "opencode-theme-css-dark",
+  THEME_ID: "krnl-theme-id",
+  COLOR_SCHEME: "krnl-color-scheme",
+  THEME_CSS_LIGHT: "krnl-theme-css-light",
+  THEME_CSS_DARK: "krnl-theme-css-dark",
 } as const
 
 const THEME_STYLE_ID = "oc-theme"

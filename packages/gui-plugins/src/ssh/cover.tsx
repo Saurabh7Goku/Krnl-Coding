@@ -1,8 +1,8 @@
-import { Button } from "@opencode/ui/button"
-import { Icon } from "@opencode/ui/icon"
-import { Loader } from "@opencode/ui/loader"
+import { Button } from "@krnl/ui/button"
+import { Icon } from "@krnl/ui/icon"
+import { Loader } from "@krnl/ui/loader"
 import { Show } from "solid-js"
-import { createKeyed, usePlugin } from "@opencode/plugin/gui"
+import { createKeyed, usePlugin } from "@krnl/plugin/gui"
 import { sshName } from "./name"
 import type { SshController } from "./state"
 

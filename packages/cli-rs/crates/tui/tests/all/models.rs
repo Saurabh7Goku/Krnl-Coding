@@ -6,21 +6,21 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use opencode_api::client::Client;
-use opencode_api::transport::{BoxFuture, Request, Response, Transport};
-use opencode_local::model_pref::Model;
-use opencode_local::storage::Storage;
-use opencode_parity::fixtures_dir;
-use opencode_store::{Data, Options as StoreOptions};
-use opencode_tui::dialogs::go_upsell::{self, Offer};
-use opencode_tui::dialogs::model;
-use opencode_tui::dialogs::{agent, speed, usage, usage_model, variant};
-use opencode_tui::local::{Files, Local};
-use opencode_tui::{Deps, Route};
-use opencode_ui::dialog::{DialogKeymap, Dialogs, route_keys};
-use opencode_ui::keymap::{Keybinds, Options};
-use opencode_ui::theme::{Catalog, Theme, ThemeMode};
-use opencode_ui::toast::Toasts;
+use krnl_api::client::Client;
+use krnl_api::transport::{BoxFuture, Request, Response, Transport};
+use krnl_local::model_pref::Model;
+use krnl_local::storage::Storage;
+use krnl_parity::fixtures_dir;
+use krnl_store::{Data, Options as StoreOptions};
+use krnl_tui::dialogs::go_upsell::{self, Offer};
+use krnl_tui::dialogs::model;
+use krnl_tui::dialogs::{agent, speed, usage, usage_model, variant};
+use krnl_tui::local::{Files, Local};
+use krnl_tui::{Deps, Route};
+use krnl_ui::dialog::{DialogKeymap, Dialogs, route_keys};
+use krnl_ui::keymap::{Keybinds, Options};
+use krnl_ui::theme::{Catalog, Theme, ThemeMode};
+use krnl_ui::toast::Toasts;
 use opentui::prelude::*;
 use opentui::testing::TestApp;
 use serde_json::{Value, json};
@@ -99,7 +99,7 @@ fn shift_resets(value: &mut Value) {
     match value {
         Value::Object(fields) => fields.iter_mut().for_each(|(key, field)| match field.as_i64() {
             Some(at) if key == "resetsAt" => {
-                *field = json!(at - i64::from(opencode_util::time::Zone::Local.offset(at)) * 1000)
+                *field = json!(at - i64::from(krnl_util::time::Zone::Local.offset(at)) * 1000)
             }
             _ => shift_resets(field),
         }),
@@ -114,12 +114,12 @@ fn preferences() -> Value {
 }
 
 fn theme() -> Theme {
-    Catalog::default().load("opencode", ThemeMode::Dark).unwrap().theme
+    Catalog::default().load("krnl", ThemeMode::Dark).unwrap().theme
 }
 
 /// A temporary state directory holding the fixture's `model.json`.
-fn state() -> opencode_util::temp::TempDir {
-    let dir = opencode_util::temp::tempdir().unwrap();
+fn state() -> krnl_util::temp::TempDir {
+    let dir = krnl_util::temp::tempdir().unwrap();
     std::fs::write(dir.path().join("model.json"), preferences().to_string()).unwrap();
     dir
 }
@@ -129,7 +129,7 @@ struct Kit {
     local: Rc<Local>,
     data: Data,
     fixture: Arc<Server>,
-    _state: opencode_util::temp::TempDir,
+    _state: krnl_util::temp::TempDir,
 }
 
 fn kit(width: u16, height: u16) -> Kit {
@@ -142,7 +142,7 @@ fn kit_with(width: u16, height: u16, fixture: Arc<Server>) -> Kit {
     route_keys(&app, keymap.clone());
     let toasts = Toasts::new(&app, theme(), &app.root());
     let dialogs = Dialogs::new(&app, keymap, theme());
-    let client = Client::with_transport("http://opencode.local", fixture.clone()).unwrap();
+    let client = Client::with_transport("http://krnl.local", fixture.clone()).unwrap();
     let state = state();
     let data = support::store(&app, client, StoreOptions { directory: "/project".into(), ..StoreOptions::default() });
     let local = Local::new(
@@ -186,7 +186,7 @@ fn a_connection_reads_the_catalogs_again_after_the_server_answered_before_its_pr
     assert!(kit.local.current().is_none());
 
     fixture.models_empty.store(false, std::sync::atomic::Ordering::SeqCst);
-    kit.local.sync(&opencode_store::Changes::everything(&kit.data));
+    kit.local.sync(&krnl_store::Changes::everything(&kit.data));
     let loaded = kit.app.wait_until(WAIT, || !kit.local.models(|models| models.is_empty()));
     assert!(loaded, "the catalogs were not read again: {:?}", fixture.seen());
     let reads =
@@ -278,16 +278,16 @@ fn go_upsell_art_moves_while_animations_run() {
         Offer { reset: Some("3:00 PM".into()), can_continue: Rc::new(|| true), on_subscribe: Rc::new(|| {}) },
     );
     kit.wait_for("subscribe");
-    let first = opencode_parity::Fixture::from_capture(&kit.app.render());
+    let first = krnl_parity::Fixture::from_capture(&kit.app.render());
     kit.app.advance(Duration::from_millis(500));
-    let later = opencode_parity::Fixture::from_capture(&kit.app.render());
-    assert!(!opencode_parity::compare(&first, &later).is_equal());
+    let later = krnl_parity::Fixture::from_capture(&kit.app.render());
+    assert!(!krnl_parity::compare(&first, &later).is_equal());
 }
 
 #[test]
 fn go_upsell_art_matches_typescript_when_still() {
     let kit = kit(90, 34);
-    opencode_ui::motion::set_running(&kit.app, false);
+    krnl_ui::motion::set_running(&kit.app, false);
     go_upsell::show(
         &kit.local,
         Offer { reset: Some("3:00 PM".into()), can_continue: Rc::new(|| true), on_subscribe: Rc::new(|| {}) },
@@ -295,16 +295,16 @@ fn go_upsell_art_matches_typescript_when_still() {
     kit.wait_for("subscribe");
     support::wait_fixture(&kit.app, "E.16/go-upsell-art");
     // Without truecolor the reference uses full blocks for the logo; this renderer keeps its half blocks.
-    let fixtures = opencode_parity::fixtures_dir();
-    let expected = opencode_parity::Fixture::load(fixtures.join("E.16/go-upsell-art-256.json")).unwrap();
-    let comparison = opencode_parity::compare(&expected, &opencode_parity::Fixture::from_capture(&kit.app.render()));
+    let fixtures = krnl_parity::fixtures_dir();
+    let expected = krnl_parity::Fixture::load(fixtures.join("E.16/go-upsell-art-256.json")).unwrap();
+    let comparison = krnl_parity::compare(&expected, &krnl_parity::Fixture::from_capture(&kit.app.render()));
     assert!(fixtures.join("../deviations/DLG07-go-upsell-art.md").exists());
     assert_eq!(comparison.differences.len(), 7, "{comparison}");
     assert!(
         comparison.differences.iter().all(|&(x, y)| expected.cell(x, y).is_some_and(|cell| cell.symbol == "█")),
         "{comparison}"
     );
-    opencode_ui::motion::set_running(&kit.app, true);
+    krnl_ui::motion::set_running(&kit.app, true);
 }
 
 #[test]
@@ -339,13 +339,13 @@ struct Models {
     harness: Harness,
     fixture: Arc<Server>,
     state: PathBuf,
-    _home: opencode_util::temp::TempDir,
+    _home: krnl_util::temp::TempDir,
 }
 
 deref_harness!(Models);
 
 fn mount() -> Models {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = krnl_util::temp::tempdir().unwrap();
     let paths = support::home_paths(home.path());
     std::fs::create_dir_all(&paths.state).unwrap();
     std::fs::write(paths.state.join("model.json"), preferences().to_string()).unwrap();
@@ -426,7 +426,7 @@ fn a_search_with_spaces_ranks_by_its_words_across_title_and_provider() {
     h.app.press("ctrl+x");
     h.app.press("m");
     h.wait_for("Search models");
-    // fuzzysort's default score sums each word's best key: "Grok Code" (OpenCode) before "Claude Haiku".
+    // fuzzysort's default score sums each word's best key: "Grok Code" (Krnl) before "Claude Haiku".
     h.app.type_text("o c");
     let screen = h.wait_for("Grok Code");
     let at = |name: &str| screen.find(name).unwrap_or_else(|| panic!("no {name}:\n{screen}"));
@@ -509,10 +509,10 @@ fn a_reload_that_read_the_file_before_a_pending_write_keeps_the_change() {
     let local = h.tui.local.clone();
     // Holding the lock keeps the variant's write from landing.
     let file = h.state.join("model.json");
-    let lock = opencode_local::lock::acquire(
+    let lock = krnl_local::lock::acquire(
         &h.state.join("locks"),
         &file.to_string_lossy(),
-        &opencode_local::lock::Options::default(),
+        &krnl_local::lock::Options::default(),
     )
     .unwrap();
     h.app.press("ctrl+t");
@@ -568,7 +568,7 @@ fn a_speed_switches_the_model_and_shows_beside_its_name() {
 
 #[test]
 fn a_model_runs_at_its_last_speed_and_lists_name_it_once() {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = krnl_util::temp::tempdir().unwrap();
     let paths = support::home_paths(home.path());
     std::fs::create_dir_all(&paths.state).unwrap();
     let fast = model_ref("anthropic", "claude-sonnet-fast");
@@ -596,7 +596,7 @@ fn a_model_runs_at_its_last_speed_and_lists_name_it_once() {
 
 #[test]
 fn a_speed_switch_uses_the_targets_legacy_variant_instead_of_its_siblings() {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = krnl_util::temp::tempdir().unwrap();
     let paths = support::home_paths(home.path());
     std::fs::create_dir_all(&paths.state).unwrap();
     // Saved before speeds shared their model's variant.
@@ -620,7 +620,7 @@ fn a_speed_switch_uses_the_targets_legacy_variant_instead_of_its_siblings() {
 
 #[test]
 fn a_session_switched_to_a_hidden_agent_reports_it_as_current_without_listing_it() {
-    use opencode_api::memory::{Memory, Route as MemoryRoute};
+    use krnl_api::memory::{Memory, Route as MemoryRoute};
     let dir = "/project";
     let location = json!({ "directory": dir, "project": { "id": "p", "directory": dir, "canonical": dir } });
     let list = |data: Value| json!({ "location": location, "data": data });
@@ -748,7 +748,7 @@ fn go_upsell_is_offered_once_a_day_and_remembers_dont_show() {
 
 #[test]
 fn lists_every_provider_of_the_integration_just_connected() {
-    let dir = "/tmp/opencode/app";
+    let dir = "/tmp/krnl/app";
     let fake = support::Fake::new(move |seen| match (seen.method.as_str(), seen.path.as_str()) {
         ("GET", "/api/location") => (200, support::location(dir)),
         ("GET", "/api/session") => (200, json!({ "data": [], "cursor": {} })),
@@ -757,9 +757,9 @@ fn lists_every_provider_of_the_integration_just_connected() {
             support::list(
                 dir,
                 json!([{
-                    "id": "opencode",
-                    "name": "OpenCode",
-                    "methods": [{ "type": "oauth", "id": "oauth", "label": "OpenCode account" }],
+                    "id": "krnl",
+                    "name": "Krnl",
+                    "methods": [{ "type": "oauth", "id": "oauth", "label": "Krnl account" }],
                     "connections": [{ "type": "credential", "id": "cred_1", "label": "Personal", "method": "oauth" }],
                 }]),
             ),
@@ -770,12 +770,12 @@ fn lists_every_provider_of_the_integration_just_connected() {
                 dir,
                 json!([
                     {
-                        "id": "opencode", "name": "Personal / OpenCode", "integrationID": "opencode",
-                        "activation": "enabled", "package": "opencode",
+                        "id": "krnl", "name": "Personal / Krnl", "integrationID": "krnl",
+                        "activation": "enabled", "package": "krnl",
                     },
                     {
-                        "id": "opencode-go", "name": "OpenCode Go", "integrationID": "opencode",
-                        "activation": "enabled", "package": "opencode",
+                        "id": "krnl-go", "name": "Krnl Go", "integrationID": "krnl",
+                        "activation": "enabled", "package": "krnl",
                     },
                     { "id": "ollama", "name": "Ollama", "activation": "enabled", "package": "openai-compatible" },
                 ]),
@@ -786,15 +786,15 @@ fn lists_every_provider_of_the_integration_just_connected() {
             support::list(
                 dir,
                 json!([
-                    support::model("opencode", "zen", "Zen Model"),
-                    support::model("opencode-go", "go", "Go Model"),
+                    support::model("krnl", "zen", "Zen Model"),
+                    support::model("krnl-go", "go", "Go Model"),
                     support::model("ollama", "local", "Local Model"),
                 ]),
             ),
         ),
         _ => support::base(seen, dir),
     });
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = krnl_util::temp::tempdir().unwrap();
     let deps = Deps {
         directory: dir.into(),
         roots: support::roots(support::home_paths(home.path()), "test"),
@@ -804,7 +804,7 @@ fn lists_every_provider_of_the_integration_just_connected() {
     let h = support::mount(100, 34, deps);
     let local = h.tui.local.clone();
     assert!(h.app.wait_until(WAIT, || local.ready() && local.catalog_ready() && local.connected()));
-    model::show(&local, Some("opencode".into()));
+    model::show(&local, Some("krnl".into()));
     let screen = h.wait_for("Search models");
     assert!(screen.contains("Zen Model"), "{screen}");
     assert!(screen.contains("Go Model"), "{screen}");
@@ -813,9 +813,9 @@ fn lists_every_provider_of_the_integration_just_connected() {
 
 #[test]
 fn lists_models_of_a_provider_declared_only_in_config() {
-    let dir = "/tmp/opencode/app";
+    let dir = "/tmp/krnl/app";
     let free = support::merge(
-        support::model("opencode", "free", "Free Model"),
+        support::model("krnl", "free", "Free Model"),
         json!({ "cost": [{ "input": 0, "output": 0, "cache": { "read": 0, "write": 0 } }] }),
     );
     let local_model = support::model("ollama", "local", "Local Model");
@@ -839,7 +839,7 @@ fn lists_models_of_a_provider_declared_only_in_config() {
             support::list(
                 dir,
                 json!([
-                    { "id": "opencode", "name": "OpenCode", "activation": "auto", "package": "opencode" },
+                    { "id": "krnl", "name": "Krnl", "activation": "auto", "package": "krnl" },
                     { "id": "ollama", "name": "Ollama", "activation": "enabled", "package": "openai-compatible" },
                 ]),
             ),
@@ -847,7 +847,7 @@ fn lists_models_of_a_provider_declared_only_in_config() {
         ("GET", "/api/model") => (200, support::list(dir, json!([free.clone(), local_model.clone()]))),
         _ => support::base(seen, dir),
     });
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = krnl_util::temp::tempdir().unwrap();
     let deps = Deps {
         directory: dir.into(),
         roots: support::roots(support::home_paths(home.path()), "test"),
@@ -890,10 +890,10 @@ fn search_ties_keep_the_servers_newest_first_order() {
 
 #[test]
 fn free_model_search_ties_keep_the_servers_order() {
-    let provider = json!({ "id": "opencode", "name": "OpenCode", "activation": "auto", "package": "opencode" });
+    let provider = json!({ "id": "krnl", "name": "Krnl", "activation": "auto", "package": "krnl" });
     let free = json!({ "cost": [{ "input": 0, "output": 0, "cache": { "read": 0, "write": 0 } }] });
     let models = ["Pickle 3", "Pickle 2", "Pickle 1", "Grok"]
-        .map(|name| support::merge(support::model("opencode", name, name), free.clone()));
+        .map(|name| support::merge(support::model("krnl", name, name), free.clone()));
     let (h, _home) = picker(provider, json!(models));
     h.wait_for("Free models");
     h.app.type_text("pickle");
@@ -904,8 +904,8 @@ fn free_model_search_ties_keep_the_servers_order() {
 }
 
 /// Opens the model picker on a server with one provider and `models` in server order. The directory is the home.
-fn picker(provider: Value, models: Value) -> (support::Harness, opencode_util::temp::TempDir) {
-    let dir = "/tmp/opencode/app";
+fn picker(provider: Value, models: Value) -> (support::Harness, krnl_util::temp::TempDir) {
+    let dir = "/tmp/krnl/app";
     let fake = support::Fake::new(move |seen| match (seen.method.as_str(), seen.path.as_str()) {
         ("GET", "/api/location") => (200, support::location(dir)),
         ("GET", "/api/session") => (200, json!({ "data": [], "cursor": {} })),
@@ -913,7 +913,7 @@ fn picker(provider: Value, models: Value) -> (support::Harness, opencode_util::t
         ("GET", "/api/model") => (200, support::list(dir, models.clone())),
         _ => support::base(seen, dir),
     });
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = krnl_util::temp::tempdir().unwrap();
     let deps = Deps {
         directory: dir.into(),
         roots: support::roots(support::home_paths(home.path()), "test"),
@@ -931,9 +931,9 @@ fn picker(provider: Value, models: Value) -> (support::Harness, opencode_util::t
 }
 #[test]
 fn opens_the_free_models_list_without_a_connection_or_a_configured_provider() {
-    let dir = "/tmp/opencode/app";
+    let dir = "/tmp/krnl/app";
     let free = support::merge(
-        support::model("opencode", "free", "Free Model"),
+        support::model("krnl", "free", "Free Model"),
         json!({ "cost": [{ "input": 0, "output": 0, "cache": { "read": 0, "write": 0 } }] }),
     );
     let fake = support::Fake::new(move |seen| match (seen.method.as_str(), seen.path.as_str()) {
@@ -943,13 +943,13 @@ fn opens_the_free_models_list_without_a_connection_or_a_configured_provider() {
             200,
             support::list(
                 dir,
-                json!([{ "id": "opencode", "name": "OpenCode", "activation": "auto", "package": "opencode" }]),
+                json!([{ "id": "krnl", "name": "Krnl", "activation": "auto", "package": "krnl" }]),
             ),
         ),
         ("GET", "/api/model") => (200, support::list(dir, json!([free.clone()]))),
         _ => support::base(seen, dir),
     });
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = krnl_util::temp::tempdir().unwrap();
     let deps = Deps {
         directory: dir.into(),
         roots: support::roots(support::home_paths(home.path()), "test"),
@@ -991,6 +991,6 @@ fn assert_no_writes(fixture: &Server) {
 }
 
 fn run(script: &Path, args: &[&str]) -> Value {
-    let cache = std::env::temp_dir().join("opencode-rs-e16-bun-cache");
+    let cache = std::env::temp_dir().join("krnl-rs-e16-bun-cache");
     support::bun_json(Command::new("bun").arg(script).args(args).env("BUN_RUNTIME_TRANSPILER_CACHE_PATH", cache), None)
 }

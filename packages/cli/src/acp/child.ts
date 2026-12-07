@@ -1,7 +1,7 @@
 import type { SessionUpdate } from "@agentclientprotocol/sdk"
 
-export const UpdateMethod = "opencode/session/child_update"
-export const MetaKey = "opencode/child-session"
+export const UpdateMethod = "krnl/session/child_update"
+export const MetaKey = "krnl/child-session"
 
 export type Session = {
   readonly id: string

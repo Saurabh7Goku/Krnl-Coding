@@ -1,9 +1,9 @@
 import { createSignal, Match, onCleanup, onMount, Show, Switch } from "solid-js"
-import { FileIcon } from "@opencode/ui/file-icon"
-import { Icon } from "@opencode/ui/icon"
-import { useI18n } from "@opencode/ui/context/i18n"
-import { getFilenameTruncated } from "@opencode/util/path"
-import { Tooltip } from "@opencode/ui/tooltip"
+import { FileIcon } from "@krnl/ui/file-icon"
+import { Icon } from "@krnl/ui/icon"
+import { useI18n } from "@krnl/ui/context/i18n"
+import { getFilenameTruncated } from "@krnl/util/path"
+import { Tooltip } from "@krnl/ui/tooltip"
 import { AttachmentCard } from "./attachment-card"
 
 /**

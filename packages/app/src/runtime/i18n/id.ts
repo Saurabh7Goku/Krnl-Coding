@@ -140,9 +140,9 @@ export const dict = {
   "dialog.provider.empty": "Penyedia tidak ditemukan",
   "dialog.provider.group.popular": "Populer",
   "dialog.provider.tag.recommended": "Direkomendasikan",
-  "dialog.provider.opencode.note": "Model pilihan, termasuk Claude, GPT, Gemini, dan lainnya",
-  "dialog.provider.opencode.tagline": "Model andal yang dioptimalkan",
-  "dialog.provider.opencodeGo.tagline": "Langganan terjangkau untuk semua orang",
+  "dialog.provider.krnl.note": "Model pilihan, termasuk Claude, GPT, Gemini, dan lainnya",
+  "dialog.provider.krnl.tagline": "Model andal yang dioptimalkan",
+  "dialog.provider.krnlGo.tagline": "Langganan terjangkau untuk semua orang",
   "dialog.provider.anthropic.note": "Akses langsung ke model Claude melalui kunci API",
   "dialog.provider.copilot.note": "Model AI untuk bantuan pengodean melalui GitHub Copilot",
   "dialog.provider.openai.note": "Model GPT untuk tugas AI umum yang cepat dan mumpuni",
@@ -332,7 +332,7 @@ export const dict = {
   "error.chain.responseBody": "Isi respons:\n{{body}}",
   "error.chain.didYouMean": "Maksud Anda: {{suggestions}}",
   "error.chain.modelNotFound": "Model tidak ditemukan: {{provider}}/{{model}}",
-  "error.chain.checkConfig": "Periksa nama penyedia/model di konfigurasi Anda (opencode.json)",
+  "error.chain.checkConfig": "Periksa nama penyedia/model di konfigurasi Anda (krnl.json)",
   "error.chain.mcpFailed": 'Server MCP "{{name}}" gagal. Catatan: Krnl belum mendukung autentikasi MCP.',
   "error.chain.providerAuthFailed": "Autentikasi penyedia gagal ({{provider}}): {{message}}",
   "error.chain.providerInitFailed":
@@ -464,7 +464,7 @@ export const dict = {
   "settings.extensions.tab.mcps": "MCP",
   "settings.extensions.tab.skills": "Keahlian",
   "settings.extensions.availableAll": "Tersedia untuk semua proyek",
-  "settings.extensions.manageConfig": "Kelola di opencode.json",
+  "settings.extensions.manageConfig": "Kelola di krnl.json",
   "settings.extensions.addSkills": "Cara menambahkan keahlian",
 
   "project.settings.extensions.description": "Lihat ekstensi yang tersedia untuk proyek ini",
@@ -671,7 +671,7 @@ export const dict = {
   "desktop.menu.installCli": "Instal CLI...",
   "desktop.cli.installed.title": "CLI Terinstal",
   "desktop.cli.installed.message":
-    "CLI terinstal di {{path}}\n\nMulai ulang terminal untuk menggunakan perintah 'opencode2'.",
+    "CLI terinstal di {{path}}\n\nMulai ulang terminal untuk menggunakan perintah 'krnl2'.",
   "desktop.cli.failed.title": "Instalasi Gagal",
   "desktop.cli.failed.message": "Gagal menginstal CLI: {{error}}",
   "command.project.copyID": "Salin ID Proyek",
@@ -740,7 +740,7 @@ export const dict = {
   "settings.about.otherContributor.other": "{{count}} lainnya",
   "settings.about.firstPublished": "Pertama kali diterbitkan di Missouri, AS",
   "settings.about.firstIllustrated": "Pertama kali diilustrasikan di London, Inggris",
-  "settings.about.website": "www.opencode.ai",
+  "settings.about.website": "krnl-code.vercel.app",
   "settings.about.description": "Krnl, agen pengkodean sumber terbuka",
   "settings.about.trademark": "Krnl adalah merek dagang terdaftar dari Anomaly Innovations, Inc.",
   "settings.about.typeset": "Pengesetan di Inter dan OpenMono",
@@ -792,8 +792,8 @@ export const dict = {
   "server.connect.address.invalid": "Masukkan alamat server HTTP atau HTTPS yang valid.",
   "server.connect.failed": "Tidak dapat terhubung. Periksa alamat server dan kata sandi, lalu coba lagi.",
   "server.connect.scan": "Pindai kode QR",
-  "server.connect.scan.description": "Arahkan kamera Anda ke kode QR yang ditampilkan oleh opencode pair.",
-  "server.connect.scan.invalid": "Ini bukan kode pemasangan Krnl. Pindai kode yang ditampilkan oleh opencode pair.",
+  "server.connect.scan.description": "Arahkan kamera Anda ke kode QR yang ditampilkan oleh krnl pair.",
+  "server.connect.scan.invalid": "Ini bukan kode pemasangan Krnl. Pindai kode yang ditampilkan oleh krnl pair.",
   "server.connect.camera": "Kamera pemasangan",
   "server.connect.camera.starting": "Membuka kamera…",
   "server.connect.mixedContent":
@@ -837,8 +837,8 @@ export const dict = {
   "project.settings.icon.description": "Disarankan: 128×128px. Klik atau seret untuk mengunggah gambar.",
   "project.settings.color.description": "Digunakan untuk ikon proyek saat tidak ada gambar khusus yang disetel",
   "project.settings.worktree.startup.description": "Dijalankan sekali setelah membuat worktree baru",
-  "project.settings.worktree.startup.hint.base": "Gunakan $OPENCODE_WORKTREE_BASE untuk worktree dasar.",
-  "project.settings.worktree.startup.hint.new": "Gunakan $OPENCODE_WORKTREE_PATH untuk worktree baru.",
+  "project.settings.worktree.startup.hint.base": "Gunakan $KRNL_WORKTREE_BASE untuk worktree dasar.",
+  "project.settings.worktree.startup.hint.new": "Gunakan $KRNL_WORKTREE_PATH untuk worktree baru.",
   "project.settings.extensions.empty.mcps.title": "Belum ada MCP",
   "project.settings.extensions.empty.mcps.description": "MCP yang tersedia untuk Krnl akan muncul di sini",
   "project.settings.extensions.empty.plugins.title": "Belum ada plugin",
@@ -981,8 +981,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Hubungkan",
   "provider.connect.breadcrumb.label": "Langkah koneksi",
   "provider.connect.methods.description": "Pilih cara menghubungkan {{provider}}.",
-  "provider.connect.opencode.name": "Krnl",
-  "provider.connect.opencode.freeName": "Krnl Free",
+  "provider.connect.krnl.name": "Krnl",
+  "provider.connect.krnl.freeName": "Krnl Free",
   "provider.connect.console.retry": "Coba lagi",
   "provider.connect.console.serviceKeyDescription":
     "Hubungkan menggunakan kunci API akun layanan dari Krnl Console.",
@@ -1125,21 +1125,21 @@ export const dict = {
   "server.connect.link": "Tautan pemasangan",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Tempel tautan pemasangan lengkap dari opencode pair, atau dari Pengaturan → Pemasangan di komputer server.",
+    "Tempel tautan pemasangan lengkap dari krnl pair, atau dari Pengaturan → Pemasangan di komputer server.",
   "server.connect.password.prompt": "Tidak punya tautan pemasangan?",
   "server.connect.password.use": "Gunakan kata sandi",
-  "server.connect.password.hint": "Untuk melihatnya, jalankan opencode service get password di komputer server.",
+  "server.connect.password.hint": "Untuk melihatnya, jalankan krnl service get password di komputer server.",
   "server.connect.link.prompt": "Punya tautan pemasangan?",
   "server.connect.link.use": "Gunakan tautan pemasangan",
   "server.connect.pair.link":
     "Jalankan perintah ini di komputer server untuk mendapatkan tautan pemasangan dan kode QR.",
   "server.connect.scan.failed": "Peramban ini tidak dapat membaca kode QR. Masukkan detail koneksi Anda secara manual.",
   "server.connect.link.expired":
-    "Tautan pemasangan ini kedaluwarsa atau sudah digunakan. Jalankan opencode pair untuk mendapatkan yang baru.",
+    "Tautan pemasangan ini kedaluwarsa atau sudah digunakan. Jalankan krnl pair untuk mendapatkan yang baru.",
   "server.connect.link.unreachable":
     "Tidak dapat menjangkau {{url}}. Pastikan perangkat ini dapat menjangkau server, lalu coba lagi.",
   "server.connect.link.legacy":
-    "Kode pemasangan ini berasal dari versi Krnl yang lebih lama. Perbarui Krnl di server, lalu jalankan opencode pair lagi.",
+    "Kode pemasangan ini berasal dari versi Krnl yang lebih lama. Perbarui Krnl di server, lalu jalankan krnl pair lagi.",
   "server.connect.camera.native":
     "Halaman ini tidak dapat menggunakan kamera melalui HTTP. Tempel tautan pemasangan di atas.",
   "dialog.server.signedOut":
@@ -1345,7 +1345,7 @@ export const dict = {
   "settings.plugins.part.server": "Server",
   "settings.plugins.part.tui": "TUI",
   "settings.plugins.parts.note":
-    'Sakelar hanya menonaktifkan UI desktop plugin. Tambahkan "-<id>" ke plugins di opencode.json global Anda untuk menonaktifkan bagian servernya, atau "-" beserta ID plugin TUI-nya ke plugins di cli.json untuk menonaktifkan bagian TUI-nya.',
+    'Sakelar hanya menonaktifkan UI desktop plugin. Tambahkan "-<id>" ke plugins di krnl.json global Anda untuk menonaktifkan bagian servernya, atau "-" beserta ID plugin TUI-nya ke plugins di cli.json untuk menonaktifkan bagian TUI-nya.',
   "settings.about.copyVersionFailed": "Gagal menyalin versi",
   "settings.about.notices.title": "Pemberitahuan pihak ketiga",
   "settings.about.notices.description": "Krnl menyertakan perangkat lunak sumber terbuka berikut.",

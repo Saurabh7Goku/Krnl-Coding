@@ -1,15 +1,15 @@
 use std::sync::Arc;
 
-use opencode_api::client::Client;
-use opencode_api::generated::{FileListInput, LocationGetInput, LocationQueryInput, SessionID};
-use opencode_api::transport::Reqwest;
-use opencode_local::channel::Channels;
-use opencode_local::cli_config::{CliConfig, Resolved};
-use opencode_local::paths::{self, Paths};
-use opencode_service::connect::{self, Env, Options, Source};
-use opencode_tui::plugins::host::External;
-use opencode_tui::{Args, Deps, Launch, Route, app::Roots};
-use opencode_util::{err, error};
+use krnl_api::client::Client;
+use krnl_api::generated::{FileListInput, LocationGetInput, LocationQueryInput, SessionID};
+use krnl_api::transport::Reqwest;
+use krnl_local::channel::Channels;
+use krnl_local::cli_config::{CliConfig, Resolved};
+use krnl_local::paths::{self, Paths};
+use krnl_service::connect::{self, Env, Options, Source};
+use krnl_tui::plugins::host::External;
+use krnl_tui::{Args, Deps, Launch, Route, app::Roots};
+use krnl_util::{err, error};
 
 use super::Context;
 use crate::args::RootArgs;
@@ -19,7 +19,7 @@ use crate::output::Exit;
 pub fn run(context: &Context, args: &RootArgs) -> error::Result<()> {
     // TS changes directory only for an explicit one.
     let directory = match &args.directory {
-        // `opencode login` reads as a mistyped command more often than a directory, so answer with help, not ENOENT.
+        // `krnl login` reads as a mistyped command more often than a directory, so answer with help, not ENOENT.
         Some(directory) if !std::path::Path::new(directory).is_dir() => return not_a_directory(directory),
         Some(directory) => paths::enter(std::path::Path::new(directory))?,
         None => paths::current_dir()?,
@@ -29,7 +29,7 @@ pub fn run(context: &Context, args: &RootArgs) -> error::Result<()> {
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
-        .thread_name("opencode-tui")
+        .thread_name("krnl-tui")
         .build()?;
     let transport = Arc::new(Reqwest::default());
     let env = Env::from_env();
@@ -59,13 +59,13 @@ pub fn run(context: &Context, args: &RootArgs) -> error::Result<()> {
         },
     ))?;
     // A managed service's client follows the service when it restarts on a new port or password.
-    let client = opencode_service::follow::client(transport, &connection, &paths, &env)?;
+    let client = krnl_service::follow::client(transport, &connection, &paths, &env)?;
     // A `--session` ID the server does not know becomes the ID of the session the first prompt creates.
     let session = match &args.session {
         Some(id) => {
             let id = SessionID(id.clone());
             let found = runtime
-                .block_on(opencode_store::target::find_session(&client, &id))
+                .block_on(krnl_store::target::find_session(&client, &id))
                 .map_err(|error| err!(error.error_message()))?;
             Some((id, found.is_some()))
         }
@@ -80,9 +80,9 @@ pub fn run(context: &Context, args: &RootArgs) -> error::Result<()> {
     let location = runtime.block_on(server_directory(&client, &directory.to_string_lossy()))?;
     let route = match &session {
         Some((id, true)) => Route::Session { id: id.clone() },
-        _ => std::env::var("OPENCODE_ROUTE")
+        _ => std::env::var("KRNL_ROUTE")
             .ok()
-            .and_then(|value| opencode_tui::features::startup::env_route(&value))
+            .and_then(|value| krnl_tui::features::startup::env_route(&value))
             .unwrap_or(Route::Home),
     };
     // Managed and standalone servers run here; an explicit `--server` may be on another machine.
@@ -95,14 +95,14 @@ pub fn run(context: &Context, args: &RootArgs) -> error::Result<()> {
         managed: matches!(connection.source, Source::Service { .. }),
         server_executable: connection.executable(),
         auto: args.permissions.auto(),
-        environment: local.then(opencode_store::environment::session_environment),
+        environment: local.then(krnl_store::environment::session_environment),
         no_plugins: args.no_plugins,
         ..Args::default()
     };
     let plugins = External { config_dir: paths.config.clone(), cwd: directory.clone() };
     // The TUI's tasks run on this runtime: `App::runtime` uses the multi-threaded runtime it starts in.
     let _guard = runtime.enter();
-    opencode_tui::run(Launch {
+    krnl_tui::run(Launch {
         deps: Deps {
             client,
             directory: location,
@@ -112,7 +112,7 @@ pub fn run(context: &Context, args: &RootArgs) -> error::Result<()> {
             // With `--session` too, TS opens that session, then the continued one replaces it.
             continue_: args.continue_,
             events: true,
-            builtins: vec![opencode_mermaid::plugin().into(), opencode_latex::plugin().into()],
+            builtins: vec![krnl_mermaid::plugin().into(), krnl_latex::plugin().into()],
         },
         args: tui_args,
         keep: Box::new(connection),
@@ -144,12 +144,12 @@ async fn server_directory(client: &Client, directory: &str) -> error::Result<Str
 mod tests {
     use std::sync::Arc;
 
-    use opencode_api::client::Client;
-    use opencode_api::memory::{Memory, Route};
+    use krnl_api::client::Client;
+    use krnl_api::memory::{Memory, Route};
     use serde_json::json;
 
     fn directory(routes: Vec<Route>) -> String {
-        let client = Client::with_transport("http://opencode.local", Arc::new(Memory::new(routes))).unwrap();
+        let client = Client::with_transport("http://krnl.local", Arc::new(Memory::new(routes))).unwrap();
         let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
         runtime.block_on(super::server_directory(&client, "/project/")).unwrap()
     }

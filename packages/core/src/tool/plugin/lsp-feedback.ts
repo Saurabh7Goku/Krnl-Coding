@@ -1,5 +1,5 @@
-import { lspFor } from "@opencode/lsp/registry"
-import type { LspConfig } from "@opencode/lsp/servers"
+import { lspFor } from "@krnl/lsp/registry"
+import type { LspConfig } from "@krnl/lsp/servers"
 import { Effect, Option } from "effect"
 import { Config } from "../../config.js"
 import { Location } from "../../location.js"
@@ -17,7 +17,7 @@ const WAIT_MS = 3000
 export function diagnosticsFeedback(input: { directory: string; file: string; config?: LspConfig }) {
   return Effect.promise(async () => {
     // Tests assert exact tool output and must not spawn language servers.
-    if (process.env.OPENCODE_TEST_HOME !== undefined) return ""
+    if (process.env.KRNL_TEST_HOME !== undefined) return ""
     const file = path.resolve(input.directory, input.file)
     const lsp = lspFor(input.directory, input.config)
 

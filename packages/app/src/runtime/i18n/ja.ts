@@ -134,9 +134,9 @@ export const dict = {
   "dialog.provider.empty": "プロバイダーが見つかりません",
   "dialog.provider.group.popular": "人気",
   "dialog.provider.tag.recommended": "推奨",
-  "dialog.provider.opencode.note": "Claude, GPT, Geminiなどを含む厳選されたモデル",
-  "dialog.provider.opencode.tagline": "信頼性の高い最適化モデル",
-  "dialog.provider.opencodeGo.tagline": "すべての人に低価格のサブスクリプション",
+  "dialog.provider.krnl.note": "Claude, GPT, Geminiなどを含む厳選されたモデル",
+  "dialog.provider.krnl.tagline": "信頼性の高い最適化モデル",
+  "dialog.provider.krnlGo.tagline": "すべての人に低価格のサブスクリプション",
   "dialog.provider.anthropic.note": "APIキーでClaudeモデルに直接アクセス",
   "dialog.provider.copilot.note": "GitHub Copilotを通じてコーディングを支援するAIモデル",
   "dialog.provider.openai.note": "高速で高性能な汎用AIタスク向けのGPTモデル",
@@ -292,7 +292,7 @@ export const dict = {
   "error.chain.responseBody": "レスポンス本文:\n{{body}}",
   "error.chain.didYouMean": "もしかして: {{suggestions}}",
   "error.chain.modelNotFound": "モデルが見つかりません: {{provider}}/{{model}}",
-  "error.chain.checkConfig": "config (opencode.json) のプロバイダー/モデル名を確認してください",
+  "error.chain.checkConfig": "config (krnl.json) のプロバイダー/モデル名を確認してください",
   "error.chain.mcpFailed": 'MCPサーバー "{{name}}" が失敗しました。注意: KrnlはまだMCP認証をサポートしていません。',
   "error.chain.providerAuthFailed": "プロバイダー認証に失敗しました ({{provider}}): {{message}}",
   "error.chain.providerInitFailed":
@@ -385,7 +385,7 @@ export const dict = {
   "settings.extensions.tab.mcps": "MCP",
   "settings.extensions.tab.skills": "スキル",
   "settings.extensions.availableAll": "すべてのプロジェクトで利用可能",
-  "settings.extensions.manageConfig": "opencode.jsonで管理",
+  "settings.extensions.manageConfig": "krnl.jsonで管理",
   "settings.extensions.addSkills": "スキルの追加方法",
   "project.settings.extensions.description": "このプロジェクトで利用可能な拡張機能を表示します",
   "project.settings.extensions.tab.lsps": "LSP",
@@ -616,7 +616,7 @@ export const dict = {
   "desktop.menu.installCli": "CLI をインストール...",
   "desktop.cli.installed.title": "CLI をインストールしました",
   "desktop.cli.installed.message":
-    "CLI を {{path}} にインストールしました\n\n「opencode2」コマンドを使用するには、ターミナルを再起動してください。",
+    "CLI を {{path}} にインストールしました\n\n「krnl2」コマンドを使用するには、ターミナルを再起動してください。",
   "desktop.cli.failed.title": "インストールに失敗しました",
   "desktop.cli.failed.message": "CLI をインストールできませんでした: {{error}}",
   "command.project.copyID": "プロジェクト ID をコピー",
@@ -686,7 +686,7 @@ export const dict = {
   "settings.about.otherContributor.other": "他{{count}}人",
   "settings.about.firstPublished": "米国ミズーリ州で初公開",
   "settings.about.firstIllustrated": "イングランド、ロンドンで最初のイラスト",
-  "settings.about.website": "www.opencode.ai",
+  "settings.about.website": "krnl-code.vercel.app",
   "settings.about.description": "オープンソースのコーディングエージェントであるKrnl",
   "settings.about.trademark": "KrnlはAnomaly Innovations, Inc.の登録商標です。",
   "settings.about.typeset": "InterおよびOpenMonoのタイプセット",
@@ -739,9 +739,9 @@ export const dict = {
   "server.connect.address.invalid": "有効なHTTPまたはHTTPSサーバーアドレスを入力してください。",
   "server.connect.failed": "接続できませんでした。サーバーアドレスとパスワードを確認して、もう一度お試しください。",
   "server.connect.scan": "QRコードをスキャン",
-  "server.connect.scan.description": "opencode pair に表示されたQRコードにカメラを向けてください。",
+  "server.connect.scan.description": "krnl pair に表示されたQRコードにカメラを向けてください。",
   "server.connect.scan.invalid":
-    "これはKrnlのペアリングコードではありません。opencode pair に表示されたコードをスキャンしてください。",
+    "これはKrnlのペアリングコードではありません。krnl pair に表示されたコードをスキャンしてください。",
   "server.connect.camera": "ペアリング用カメラ",
   "server.connect.camera.starting": "カメラを開いています…",
   "server.connect.mixedContent":
@@ -784,8 +784,8 @@ export const dict = {
   "project.settings.icon.description": "推奨: 128×128px。クリックまたはドラッグして画像をアップロード",
   "project.settings.color.description": "カスタム画像が設定されていない場合のプロジェクトアイコンとして使用されます",
   "project.settings.worktree.startup.description": "新しいワークツリー作成後に一度実行されます",
-  "project.settings.worktree.startup.hint.base": "ベースワークツリーには $OPENCODE_WORKTREE_BASE を使用してください。",
-  "project.settings.worktree.startup.hint.new": "新しいワークツリーには $OPENCODE_WORKTREE_PATH を使用してください。",
+  "project.settings.worktree.startup.hint.base": "ベースワークツリーには $KRNL_WORKTREE_BASE を使用してください。",
+  "project.settings.worktree.startup.hint.new": "新しいワークツリーには $KRNL_WORKTREE_PATH を使用してください。",
   "project.settings.extensions.empty.mcps.title": "まだMCPはありません",
   "project.settings.extensions.empty.mcps.description": "Krnlで利用可能なMCPはここに表示されます",
   "project.settings.extensions.empty.plugins.title": "まだプラグインはありません",
@@ -927,8 +927,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "接続",
   "provider.connect.breadcrumb.label": "接続手順",
   "provider.connect.methods.description": "{{provider}}の接続方法を選択してください。",
-  "provider.connect.opencode.name": "Krnl",
-  "provider.connect.opencode.freeName": "Krnl Free",
+  "provider.connect.krnl.name": "Krnl",
+  "provider.connect.krnl.freeName": "Krnl Free",
   "provider.connect.console.retry": "再試行",
   "provider.connect.console.serviceKeyDescription":
     "Krnl Consoleのサービスアカウント用APIキーを使用して接続します。",
@@ -1070,22 +1070,22 @@ export const dict = {
   "server.connect.link": "ペアリングリンク",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair、またはサーバーのコンピューターの「設定 → ペアリング」で表示されるペアリングリンクを完全な形で貼り付けてください。",
+    "krnl pair、またはサーバーのコンピューターの「設定 → ペアリング」で表示されるペアリングリンクを完全な形で貼り付けてください。",
   "server.connect.password.prompt": "ペアリングリンクがありませんか？",
   "server.connect.password.use": "パスワードを使用",
   "server.connect.password.hint":
-    "パスワードを確認するには、サーバーのコンピューターで opencode service get password を実行してください。",
+    "パスワードを確認するには、サーバーのコンピューターで krnl service get password を実行してください。",
   "server.connect.link.prompt": "ペアリングリンクをお持ちですか？",
   "server.connect.link.use": "ペアリングリンクを使用",
   "server.connect.pair.link":
     "サーバーのコンピューターでこのコマンドを実行して、ペアリングリンクとQRコードを取得してください。",
   "server.connect.scan.failed": "このブラウザーではQRコードを読み取れませんでした。接続情報を手動で入力してください。",
   "server.connect.link.expired":
-    "このペアリングリンクは期限切れか、すでに使用されています。opencode pair を実行して新しいリンクを取得してください。",
+    "このペアリングリンクは期限切れか、すでに使用されています。krnl pair を実行して新しいリンクを取得してください。",
   "server.connect.link.unreachable":
     "{{url}}にアクセスできませんでした。このデバイスからサーバーにアクセスできることを確認して、再試行してください。",
   "server.connect.link.legacy":
-    "このペアリングコードは古いバージョンのKrnlのものです。サーバーのKrnlを更新してから、もう一度 opencode pair を実行してください。",
+    "このペアリングコードは古いバージョンのKrnlのものです。サーバーのKrnlを更新してから、もう一度 krnl pair を実行してください。",
   "server.connect.camera.native":
     "このページではHTTP経由でカメラを使用できません。上にペアリングリンクを貼り付けてください。",
   "dialog.server.signedOut":
@@ -1291,7 +1291,7 @@ export const dict = {
   "settings.plugins.part.server": "サーバー",
   "settings.plugins.part.tui": "TUI",
   "settings.plugins.parts.note":
-    'スイッチでオフになるのはプラグインのデスクトップUIのみです。サーバー部分をオフにするには、グローバルの opencode.json の plugins に "-<id>" を追加します。TUI部分をオフにするには、cli.json の plugins に "-" とそのTUIプラグインのIDを追加します。',
+    'スイッチでオフになるのはプラグインのデスクトップUIのみです。サーバー部分をオフにするには、グローバルの krnl.json の plugins に "-<id>" を追加します。TUI部分をオフにするには、cli.json の plugins に "-" とそのTUIプラグインのIDを追加します。',
   "settings.about.copyVersionFailed": "バージョンをコピーできませんでした",
   "settings.about.notices.title": "サードパーティに関する通知",
   "settings.about.notices.description": "Krnlには次のオープンソースソフトウェアが含まれています。",

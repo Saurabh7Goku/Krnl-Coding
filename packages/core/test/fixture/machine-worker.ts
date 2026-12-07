@@ -1,6 +1,6 @@
 import { posix, win32 } from "node:path"
-import { Environment } from "@opencode/core/environment/index"
-import { Machine } from "@opencode/core/machine/index"
+import { Environment } from "@krnl/core/environment/index"
+import { Machine } from "@krnl/core/machine/index"
 import { Cause, Deferred, Effect, Fiber, Queue, Result, Schema, Stream } from "effect"
 
 /** A process the fake worker ran. The test decides what it prints and when it exits. */

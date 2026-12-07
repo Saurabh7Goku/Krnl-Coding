@@ -129,9 +129,9 @@ export const dict = {
   "dialog.provider.empty": "Няма намерени доставчици",
   "dialog.provider.group.popular": "Популярни",
   "dialog.provider.tag.recommended": "Препоръчва се",
-  "dialog.provider.opencode.note": "Подбрани модели, включително Claude, GPT, Gemini и други",
-  "dialog.provider.opencode.tagline": "Надеждни оптимизирани модели",
-  "dialog.provider.opencodeGo.tagline": "Абонамент на ниска цена за всеки",
+  "dialog.provider.krnl.note": "Подбрани модели, включително Claude, GPT, Gemini и други",
+  "dialog.provider.krnl.tagline": "Надеждни оптимизирани модели",
+  "dialog.provider.krnlGo.tagline": "Абонамент на ниска цена за всеки",
   "dialog.provider.copilot.note": "AI модели за помощ при кодиране чрез GitHub Copilot",
   "dialog.provider.openai.note": "GPT модели за бързи, способни общи задачи с изкуствен интелект",
   "dialog.provider.google.note": "Gemini модели за бързи, структурирани отговори",
@@ -286,7 +286,7 @@ export const dict = {
   "error.chain.responseBody": "Тяло на отговора:\n{{body}}",
   "error.chain.didYouMean": "Може би имахте предвид: {{suggestions}}",
   "error.chain.modelNotFound": "Моделът не е намерен: {{provider}}/{{model}}",
-  "error.chain.checkConfig": "Проверете имената на доставчика/модела на вашата конфигурация (opencode.json).",
+  "error.chain.checkConfig": "Проверете имената на доставчика/модела на вашата конфигурация (krnl.json).",
   "error.chain.mcpFailed":
     'MCP сървър "{{name}}" не успя. Имайте предвид, че Krnl все още не поддържа MCP удостоверяване.',
   "error.chain.providerAuthFailed": "Неуспешно удостоверяване на доставчика ({{provider}}): {{message}}",
@@ -567,7 +567,7 @@ export const dict = {
   "settings.extensions.tab.mcps": "MCPs",
   "settings.extensions.tab.skills": "Умения",
   "settings.extensions.availableAll": "Предлага се за всички проекти",
-  "settings.extensions.manageConfig": "Управление в opencode.json",
+  "settings.extensions.manageConfig": "Управление в krnl.json",
   "settings.extensions.addSkills": "Как да добавите умения",
   "project.settings.extensions.description": "Вижте разширенията, налични за този проект",
   "project.settings.extensions.tab.lsps": "LSPs",
@@ -608,7 +608,7 @@ export const dict = {
   "desktop.menu.installCli": "Инсталиране на CLI...",
   "desktop.cli.installed.title": "CLI е инсталиран",
   "desktop.cli.installed.message":
-    "CLI е инсталиран в {{path}}\n\nРестартирайте терминала, за да използвате командата 'opencode2'.",
+    "CLI е инсталиран в {{path}}\n\nРестартирайте терминала, за да използвате командата 'krnl2'.",
   "desktop.cli.failed.title": "Неуспешна инсталация",
   "desktop.cli.failed.message": "CLI не можа да бъде инсталиран: {{error}}",
   "command.project.copyID": "Копиране на идентификатора на проекта",
@@ -677,7 +677,7 @@ export const dict = {
   "settings.about.otherContributor.other": "{{count}} други",
   "settings.about.firstPublished": "Първо публикувано в Мисури, САЩ",
   "settings.about.firstIllustrated": "Първо илюстрирано в Лондон, Англия",
-  "settings.about.website": "www.opencode.ai",
+  "settings.about.website": "krnl-code.vercel.app",
   "settings.about.description": "Krnl, агентът за кодиране с отворен код",
   "settings.about.trademark": "Krnl е регистрирана търговска марка на Anomaly Innovations, Inc.",
   "settings.about.typeset": "Набор в Inter и OpenMono",
@@ -730,8 +730,8 @@ export const dict = {
   "server.connect.address.invalid": "Въведете валиден HTTP или HTTPS адрес на сървър.",
   "server.connect.failed": "Свързването е неуспешно. Проверете адреса и паролата на сървъра и опитайте отново.",
   "server.connect.scan": "Сканиране на QR код",
-  "server.connect.scan.description": "Насочете камерата към QR кода, показан от opencode pair.",
-  "server.connect.scan.invalid": "Това не е код за сдвояване с Krnl. Сканирайте кода, показан от opencode pair.",
+  "server.connect.scan.description": "Насочете камерата към QR кода, показан от krnl pair.",
+  "server.connect.scan.invalid": "Това не е код за сдвояване с Krnl. Сканирайте кода, показан от krnl pair.",
   "server.connect.camera": "Камера за сдвояване",
   "server.connect.camera.starting": "Отваряне на камерата…",
   "server.connect.mixedContent":
@@ -776,8 +776,8 @@ export const dict = {
   "project.settings.color.description":
     "Използва се за иконата на проекта, когато няма зададено персонализирано изображение",
   "project.settings.worktree.startup.description": "Изпълнява се веднъж след създаването на ново работно дърво",
-  "project.settings.worktree.startup.hint.base": "Използвайте $OPENCODE_WORKTREE_BASE за основното работно дърво.",
-  "project.settings.worktree.startup.hint.new": "Използвайте $OPENCODE_WORKTREE_PATH за новото работно дърво.",
+  "project.settings.worktree.startup.hint.base": "Използвайте $KRNL_WORKTREE_BASE за основното работно дърво.",
+  "project.settings.worktree.startup.hint.new": "Използвайте $KRNL_WORKTREE_PATH за новото работно дърво.",
   "project.settings.extensions.empty.mcps.title": "Все още няма MCP сървъри",
   "project.settings.extensions.empty.mcps.description": "Наличните за Krnl MCP сървъри ще се показват тук",
   "project.settings.extensions.empty.plugins.title": "Все още няма добавки",
@@ -924,8 +924,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Свързване",
   "provider.connect.breadcrumb.label": "Стъпки за свързване",
   "provider.connect.methods.description": "Изберете как да свържете {{provider}}.",
-  "provider.connect.opencode.name": "Krnl",
-  "provider.connect.opencode.freeName": "Krnl Free",
+  "provider.connect.krnl.name": "Krnl",
+  "provider.connect.krnl.freeName": "Krnl Free",
   "provider.connect.console.retry": "Опитайте отново",
   "provider.connect.console.serviceKeyDescription": "Свързване с API ключ на служебен акаунт от Krnl Console.",
   "provider.connect.console.instructions":
@@ -1070,21 +1070,21 @@ export const dict = {
   "server.connect.link": "Връзка за сдвояване",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Поставете пълната връзка за сдвояване от opencode pair или от Настройки → Сдвояване на компютъра със сървъра.",
+    "Поставете пълната връзка за сдвояване от krnl pair или от Настройки → Сдвояване на компютъра със сървъра.",
   "server.connect.password.prompt": "Нямате връзка за сдвояване?",
   "server.connect.password.use": "Използване на парола",
-  "server.connect.password.hint": "За да я видите, изпълнете opencode service get password на компютъра със сървъра.",
+  "server.connect.password.hint": "За да я видите, изпълнете krnl service get password на компютъра със сървъра.",
   "server.connect.link.prompt": "Имате връзка за сдвояване?",
   "server.connect.link.use": "Използване на връзка за сдвояване",
   "server.connect.pair.link":
     "Изпълнете тази команда на компютъра със сървъра, за да получите връзка за сдвояване и QR код.",
   "server.connect.scan.failed": "Този браузър не можа да прочете QR кода. Въведете ръчно данните за връзка.",
   "server.connect.link.expired":
-    "Тази връзка за сдвояване е изтекла или вече е използвана. Изпълнете opencode pair, за да получите нова.",
+    "Тази връзка за сдвояване е изтекла или вече е използвана. Изпълнете krnl pair, за да получите нова.",
   "server.connect.link.unreachable":
     "Няма връзка с {{url}}. Проверете дали това устройство има достъп до сървъра и опитайте отново.",
   "server.connect.link.legacy":
-    "Този код за сдвояване е от по-стара версия на Krnl. Актуализирайте Krnl на сървъра и изпълнете opencode pair отново.",
+    "Този код за сдвояване е от по-стара версия на Krnl. Актуализирайте Krnl на сървъра и изпълнете krnl pair отново.",
   "server.connect.camera.native":
     "Тази страница не може да използва камерата през HTTP. Поставете връзката за сдвояване по-горе.",
   "dialog.server.signedOut":
@@ -1292,7 +1292,7 @@ export const dict = {
   "settings.plugins.part.server": "Сървър",
   "settings.plugins.part.tui": "TUI",
   "settings.plugins.parts.note":
-    'Превключвателите изключват само десктоп интерфейса на плъгина. Добавете "-<id>" в plugins в глобалния opencode.json, за да изключите сървърната му част, или "-" и ID на TUI плъгина му в plugins в cli.json, за да изключите TUI частта му.',
+    'Превключвателите изключват само десктоп интерфейса на плъгина. Добавете "-<id>" в plugins в глобалния krnl.json, за да изключите сървърната му част, или "-" и ID на TUI плъгина му в plugins в cli.json, за да изключите TUI частта му.',
   "settings.about.copyVersionFailed": "Версията не можа да бъде копирана",
   "settings.about.notices.title": "Известия за трети страни",
   "settings.about.notices.description": "Krnl включва следния софтуер с отворен код.",

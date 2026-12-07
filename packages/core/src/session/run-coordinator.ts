@@ -1,6 +1,6 @@
 export * as SessionRunCoordinator from "./run-coordinator.js"
 
-import { withoutParentSpan } from "@opencode/util/observability/tracing"
+import { withoutParentSpan } from "@krnl/util/observability/tracing"
 import { Deferred, Effect, Exit, Fiber, FiberSet, Scope } from "effect"
 import type { Promotable } from "./inbox.js"
 

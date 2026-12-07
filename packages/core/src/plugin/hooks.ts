@@ -1,14 +1,14 @@
 export * as PluginHooks from "./hooks.js"
 
-import type { AISDKHooks } from "@opencode/plugin/effect/aisdk"
-import type { SessionHooks } from "@opencode/plugin/effect/session"
-import type { ShellHooks } from "@opencode/plugin/effect/shell"
-import type { ToolFailures, ToolHooks } from "@opencode/plugin/effect/tool"
-import type { ModelHookOptions } from "@opencode/plugin/effect/registration"
-import type { PermissionHooks } from "@opencode/plugin/effect/permission"
-import type { PushHooks } from "@opencode/plugin/effect/push"
+import type { AISDKHooks } from "@krnl/plugin/effect/aisdk"
+import type { SessionHooks } from "@krnl/plugin/effect/session"
+import type { ShellHooks } from "@krnl/plugin/effect/shell"
+import type { ToolFailures, ToolHooks } from "@krnl/plugin/effect/tool"
+import type { ModelHookOptions } from "@krnl/plugin/effect/registration"
+import type { PermissionHooks } from "@krnl/plugin/effect/permission"
+import type { PushHooks } from "@krnl/plugin/effect/push"
 import { Context, Effect, Layer, Scope } from "effect"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
+import { makeLocationNode } from "@krnl/util/effect/app-node"
 import { State } from "../state.js"
 
 export interface Domains {
@@ -61,7 +61,7 @@ export interface Interface {
   ) => Effect.Effect<Domains[Domain][Name], Failures[Domain][Name]>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/PluginHooks") {}
+export class Service extends Context.Service<Service, Interface>()("@krnl/PluginHooks") {}
 
 const layer = Layer.effect(
   Service,

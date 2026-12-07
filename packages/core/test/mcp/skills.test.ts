@@ -1,11 +1,11 @@
 import path from "node:path"
 import { describe, expect, test } from "bun:test"
-import { Mcp } from "@opencode/core/mcp/index"
-import type { McpClient } from "@opencode/core/mcp/client"
-import { PermissionPolicy } from "@opencode/core/permission/policy"
-import { McpSkillPlugin } from "@opencode/core/plugin/mcp-skill"
-import { Skill } from "@opencode/core/skill"
-import { Agent } from "@opencode/schema/agent"
+import { Mcp } from "@krnl/core/mcp/index"
+import type { McpClient } from "@krnl/core/mcp/client"
+import { PermissionPolicy } from "@krnl/core/permission/policy"
+import { McpSkillPlugin } from "@krnl/core/plugin/mcp-skill"
+import { Skill } from "@krnl/core/skill"
+import { Agent } from "@krnl/schema/agent"
 import { Effect, Layer } from "effect"
 import { tmpdirScoped } from "../fixture/tmpdir"
 import { testEffect } from "../lib/effect"
@@ -150,7 +150,7 @@ describe("MCP skills", () => {
 
   it.live("stay listed while their server is down, and across a restart", () =>
     Effect.gen(function* () {
-      const database = path.join((yield* tmpdirScoped()).path, "opencode.db")
+      const database = path.join((yield* tmpdirScoped()).path, "krnl.db")
       const down = { value: false }
       const server = yield* serve({ era: "legacy", skills: true })
       server.intercept((request) =>

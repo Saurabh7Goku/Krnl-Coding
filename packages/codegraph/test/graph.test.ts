@@ -138,7 +138,7 @@ describe("import resolution", () => {
   })
 
   test("workspace packages by trailing segments", () => {
-    expect(resolve("x.ts", "@opencode/util/brand", "typescript")).toEqual(["packages/util/src/brand.ts"])
+    expect(resolve("x.ts", "@krnl/util/brand", "typescript")).toEqual(["packages/util/src/brand.ts"])
     expect(resolve("x.ts", "react", "typescript")).toEqual([])
   })
 

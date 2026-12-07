@@ -1,5 +1,5 @@
-import { getDirectory, getFilename, isMachinePath } from "@opencode/util/path"
-import type { OpenCodeClient } from "@opencode/client/promise"
+import { getDirectory, getFilename, isMachinePath } from "@krnl/util/path"
+import type { KrnlClient } from "@krnl/client/promise"
 
 const types = new Map([
   ["png", "image/png"],
@@ -14,7 +14,7 @@ const types = new Map([
 ])
 
 export async function readLocalImage(
-  api: Pick<OpenCodeClient, "file" | "experimental">,
+  api: Pick<KrnlClient, "file" | "experimental">,
   directory: string,
   path: string,
   signal: AbortSignal,

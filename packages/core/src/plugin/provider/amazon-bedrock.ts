@@ -1,16 +1,16 @@
 import { Effect } from "effect"
 import path from "node:path"
-import { define } from "@opencode/plugin/effect/plugin"
-import { FSUtil } from "@opencode/util/fs-util"
-import { Global } from "@opencode/util/global"
+import { define } from "@krnl/plugin/effect/plugin"
+import { FSUtil } from "@krnl/util/fs-util"
+import { Global } from "@krnl/util/global"
 import { Provider } from "../../provider.js"
 import { credentialSettings, metadataSettings } from "./credential-settings.js"
-import { registerCredentialSource } from "@opencode/ai/providers/amazon-bedrock"
+import { registerCredentialSource } from "@krnl/ai/providers/amazon-bedrock"
 import { activeCredential } from "./credential-settings.js"
 import { AWS_SSO_CREDENTIAL_SOURCE, AWS_SSO_METHOD, awsSsoMethod, roleCredentialSource } from "./aws-sso-method.js"
 
 // Ambient inputs the AWS default credential chain can turn into credentials
-// without any key stored in opencode. Mirrors the presence checks the AWS CLI
+// without any key stored in krnl. Mirrors the presence checks the AWS CLI
 // and SDK use before consulting shared config.
 const CHAIN_ENV = [
   "AWS_PROFILE",
@@ -21,10 +21,10 @@ const CHAIN_ENV = [
 ]
 
 const isBedrock = (item: { readonly package: string }) =>
-  item.package.startsWith("@opencode/ai/providers/amazon-bedrock")
+  item.package.startsWith("@krnl/ai/providers/amazon-bedrock")
 
 export const AmazonBedrockPlugin = define({
-  id: "opencode.provider.amazon.bedrock",
+  id: "krnl.provider.amazon.bedrock",
   effect: Effect.fn(function* (ctx) {
     const fs = yield* FSUtil.Service
     const paths = [

@@ -1,5 +1,5 @@
 import { spyOn } from "bun:test"
-import type { LocationRef, ModelListOutput, OpenCodeClient, ProviderListOutput } from "@opencode/client/promise"
+import type { LocationRef, ModelListOutput, KrnlClient, ProviderListOutput } from "@krnl/client/promise"
 
 export function catalogProvider(id: string, name: string): ProviderListOutput["data"][number] {
   return {
@@ -38,7 +38,7 @@ export function catalogModel(input: {
 }
 
 export function stubCatalogLists(
-  sdk: OpenCodeClient,
+  sdk: KrnlClient,
   input: {
     location?: LocationRef
     providers?: ProviderListOutput["data"]

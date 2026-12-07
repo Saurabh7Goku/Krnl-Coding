@@ -27,7 +27,7 @@ export const make = Effect.fn("Updater.platform")(function* (
     readonly onQuitPendingChanged?: () => void
   },
 ) {
-  const userAgent = `opencode/${channel === "prod" ? "latest" : channel}/${app.getVersion()}/desktop`
+  const userAgent = `krnl/${channel === "prod" ? "latest" : channel}/${app.getVersion()}/desktop`
   const runFork = Effect.runForkWith(yield* Effect.context())
 
   const quitState = {

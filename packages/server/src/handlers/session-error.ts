@@ -1,7 +1,7 @@
-import { Session } from "@opencode/core/session"
-import type { Snapshot } from "@opencode/core/snapshot"
-import { Skill } from "@opencode/core/skill"
-import { MessageNotFoundError, SessionNotFoundError, SkillLoadError, UnknownError } from "@opencode/protocol/errors"
+import { Session } from "@krnl/core/session"
+import type { Snapshot } from "@krnl/core/snapshot"
+import { Skill } from "@krnl/core/skill"
+import { MessageNotFoundError, SessionNotFoundError, SkillLoadError, UnknownError } from "@krnl/protocol/errors"
 import { Effect } from "effect"
 
 export function missingSession(error: Session.NotFoundError) {

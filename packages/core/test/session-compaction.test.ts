@@ -1,4 +1,4 @@
-import { TestAI } from "@opencode/ai/testing"
+import { TestAI } from "@krnl/ai/testing"
 import { expect, test } from "bun:test"
 import {
   AIError,
@@ -8,47 +8,47 @@ import {
   Message,
   ToolDefinition,
   type LLMRequest,
-} from "@opencode/ai/effect"
-import { OpenAIChat } from "@opencode/ai/internal/protocols"
-import { Database } from "@opencode/core/database/database"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { aiClient } from "@opencode/core/effect/app-node-platform"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Bus } from "@opencode/core/bus"
-import { EventTable } from "@opencode/core/event/sql"
-import { Instructions } from "@opencode/core/instructions/index"
-import { Flag } from "@opencode/core/flag"
-import { Job } from "@opencode/core/job"
-import { SessionCompaction } from "@opencode/core/session/compaction"
-import { SessionCompactionBackground } from "@opencode/core/session/compaction-background"
-import { CodeModeAgents } from "@opencode/core/codemode/agents"
-import { SessionCompactionSubagents } from "@opencode/core/session/compaction-subagents"
-import type { SessionContext } from "@opencode/core/session/context"
-import { MessageDecodeError } from "@opencode/core/session/error"
-import { SessionEvent } from "@opencode/core/session/event"
-import { SessionHistory } from "@opencode/core/session/history"
-import { SessionMessage } from "@opencode/core/session/message"
-import { SessionModelRequest } from "@opencode/core/session/model-request"
-import { PluginHooks } from "@opencode/core/plugin/hooks"
-import { Token } from "@opencode/core/util/token"
-import { SessionProjector } from "@opencode/core/session/projector"
-import { SessionRecentText } from "@opencode/core/session/recent-text"
-import { SessionRunnerModel } from "@opencode/core/session/runner/model"
-import { toLLMMessages } from "@opencode/core/session/runner/to-llm-message"
-import { SessionMessageTable, SessionTable } from "@opencode/core/session/sql"
-import { SessionStore } from "@opencode/core/session/store"
-import { Session } from "@opencode/core/session"
-import { Location } from "@opencode/core/location"
-import { Project } from "@opencode/core/project"
-import { ProjectTable } from "@opencode/core/project/sql"
-import { App } from "@opencode/core/app"
-import { Agent } from "@opencode/core/agent"
-import { Model } from "@opencode/core/model"
-import { Provider } from "@opencode/core/provider"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Money } from "@opencode/schema/money"
-import { Skill } from "@opencode/schema/skill"
-import { Shell } from "@opencode/schema/shell"
+} from "@krnl/ai/effect"
+import { OpenAIChat } from "@krnl/ai/internal/protocols"
+import { Database } from "@krnl/core/database/database"
+import { AppNodeBuilder } from "@krnl/core/effect/app-node-builder"
+import { aiClient } from "@krnl/core/effect/app-node-platform"
+import { LayerNode } from "@krnl/util/effect/layer-node"
+import { Bus } from "@krnl/core/bus"
+import { EventTable } from "@krnl/core/event/sql"
+import { Instructions } from "@krnl/core/instructions/index"
+import { Flag } from "@krnl/core/flag"
+import { Job } from "@krnl/core/job"
+import { SessionCompaction } from "@krnl/core/session/compaction"
+import { SessionCompactionBackground } from "@krnl/core/session/compaction-background"
+import { CodeModeAgents } from "@krnl/core/codemode/agents"
+import { SessionCompactionSubagents } from "@krnl/core/session/compaction-subagents"
+import type { SessionContext } from "@krnl/core/session/context"
+import { MessageDecodeError } from "@krnl/core/session/error"
+import { SessionEvent } from "@krnl/core/session/event"
+import { SessionHistory } from "@krnl/core/session/history"
+import { SessionMessage } from "@krnl/core/session/message"
+import { SessionModelRequest } from "@krnl/core/session/model-request"
+import { PluginHooks } from "@krnl/core/plugin/hooks"
+import { Token } from "@krnl/core/util/token"
+import { SessionProjector } from "@krnl/core/session/projector"
+import { SessionRecentText } from "@krnl/core/session/recent-text"
+import { SessionRunnerModel } from "@krnl/core/session/runner/model"
+import { toLLMMessages } from "@krnl/core/session/runner/to-llm-message"
+import { SessionMessageTable, SessionTable } from "@krnl/core/session/sql"
+import { SessionStore } from "@krnl/core/session/store"
+import { Session } from "@krnl/core/session"
+import { Location } from "@krnl/core/location"
+import { Project } from "@krnl/core/project"
+import { ProjectTable } from "@krnl/core/project/sql"
+import { App } from "@krnl/core/app"
+import { Agent } from "@krnl/core/agent"
+import { Model } from "@krnl/core/model"
+import { Provider } from "@krnl/core/provider"
+import { AbsolutePath } from "@krnl/core/schema"
+import { Money } from "@krnl/schema/money"
+import { Skill } from "@krnl/schema/skill"
+import { Shell } from "@krnl/schema/shell"
 import { DateTime, Deferred, Effect, Fiber, Layer, Schema, Stream, Tracer } from "effect"
 import { TestClock } from "effect/testing"
 import { asc, eq, inArray, sql } from "drizzle-orm"
@@ -707,15 +707,15 @@ it.effect("manual compaction summarizes short context instead of no-op", () =>
     expect(requests).toHaveLength(1)
     expect(requests[0]?.affinity).toBe(parentID)
     expect(requests[0]?.http?.headers).toEqual({
-      "x-opencode-session-id": session.id,
-      "x-opencode-parent-session-id": parentID,
+      "x-krnl-session-id": session.id,
+      "x-krnl-parent-session-id": parentID,
       "x-session-affinity": parentID,
       "X-Session-Id": parentID,
       "x-parent-session-id": parentID,
       "User-Agent": App.useragent(App.make()),
-      "x-opencode-project": Project.ID.global,
-      "x-opencode-session": parentID,
-      "x-opencode-client": "opencode",
+      "x-krnl-project": Project.ID.global,
+      "x-krnl-session": parentID,
+      "x-krnl-client": "krnl",
     })
     expect(requests[0]?.maxTokens).toBe(30_000)
     expect(JSON.stringify(requests[0]?.messages)).toContain("Manual compaction should include this short conversation.")

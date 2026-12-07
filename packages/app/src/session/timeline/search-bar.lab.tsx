@@ -1,8 +1,8 @@
-import type { SessionMessageInfo } from "@opencode/client/promise"
-import type { SessionDocument } from "@opencode/session-ui/document"
-import { CurrentSessionProviders, emptySessionDocument, LAB_MODEL, LAB_TIME } from "@opencode/session-ui/lab"
-import { SessionTimeline } from "@opencode/session-ui/timeline"
-import { Button } from "@opencode/ui/button"
+import type { SessionMessageInfo } from "@krnl/client/promise"
+import type { SessionDocument } from "@krnl/session-ui/document"
+import { CurrentSessionProviders, emptySessionDocument, LAB_MODEL, LAB_TIME } from "@krnl/session-ui/lab"
+import { SessionTimeline } from "@krnl/session-ui/timeline"
+import { Button } from "@krnl/ui/button"
 import { createEffect, createSignal, on, Show } from "solid-js"
 import { TimelineSearchBar } from "./search-bar"
 import { createTranscriptSearch } from "./search-controller"
@@ -105,7 +105,7 @@ function FindLab(props: Args) {
 }
 
 export default {
-  title: "OpenCode/Session/Find in transcript",
+  title: "Krnl/Session/Find in transcript",
   id: "session-transcript-find",
   args: { query: "trail", open: true, empty: false } satisfies Args,
   render: (args: Args) => <FindLab {...args} />,

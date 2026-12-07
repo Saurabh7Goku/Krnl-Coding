@@ -1,26 +1,26 @@
 import { describe, expect } from "bun:test"
 import { and, asc, eq } from "drizzle-orm"
 import { Effect, Schema } from "effect"
-import { Database } from "@opencode/core/database/database"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Bus } from "@opencode/core/bus"
-import { Event } from "@opencode/schema/event"
-import { EventTable } from "@opencode/core/event/sql"
-import { InstructionDiscovery } from "@opencode/core/instruction-discovery"
-import { Instructions } from "@opencode/core/instructions/index"
-import { Project } from "@opencode/core/project"
-import { ProjectTable } from "@opencode/core/project/sql"
-import { AbsolutePath } from "@opencode/core/schema"
-import { InstructionState } from "@opencode/core/session/instruction-state"
-import { SessionProjector } from "@opencode/core/session/projector"
-import { SessionSchema } from "@opencode/core/session/schema"
+import { Database } from "@krnl/core/database/database"
+import { AppNodeBuilder } from "@krnl/core/effect/app-node-builder"
+import { LayerNode } from "@krnl/util/effect/layer-node"
+import { Bus } from "@krnl/core/bus"
+import { Event } from "@krnl/schema/event"
+import { EventTable } from "@krnl/core/event/sql"
+import { InstructionDiscovery } from "@krnl/core/instruction-discovery"
+import { Instructions } from "@krnl/core/instructions/index"
+import { Project } from "@krnl/core/project"
+import { ProjectTable } from "@krnl/core/project/sql"
+import { AbsolutePath } from "@krnl/core/schema"
+import { InstructionState } from "@krnl/core/session/instruction-state"
+import { SessionProjector } from "@krnl/core/session/projector"
+import { SessionSchema } from "@krnl/core/session/schema"
 import {
   InstructionBlobTable,
   InstructionStateTable,
   SessionMessageTable,
   SessionTable,
-} from "@opencode/core/session/sql"
+} from "@krnl/core/session/sql"
 import { testEffect } from "./lib/effect"
 
 const it = testEffect(

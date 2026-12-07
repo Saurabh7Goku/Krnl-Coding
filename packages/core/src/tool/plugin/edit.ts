@@ -6,8 +6,8 @@
  */
 export * as EditTool from "./edit.js"
 
-import type { Context } from "@opencode/plugin/effect/plugin"
-import { ToolFailure } from "@opencode/ai/effect"
+import type { Context } from "@krnl/plugin/effect/plugin"
+import { ToolFailure } from "@krnl/ai/effect"
 import { Effect, Schema } from "effect"
 import { Flag } from "../../flag.js"
 import { toolFailure } from "../runtime.js"
@@ -254,7 +254,7 @@ const countBefore = (positions: number[], offset: number) => {
 // TODO: Add snapshots / undo after design exists.
 
 export const Plugin = {
-  id: "opencode.tool.edit",
+  id: "krnl.tool.edit",
   effect: Effect.fn("EditTool.Plugin")(function* (ctx: Context) {
     const fileMutation = yield* FileMutation.Service
     const fileWrite = yield* FileWrite.Service

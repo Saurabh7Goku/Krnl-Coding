@@ -291,7 +291,7 @@
       {
         "id": "big-pickle",
         "modelID": "big-pickle",
-        "providerID": "opencode",
+        "providerID": "krnl",
         "name": "Big Pickle",
         "status": "active",
         "enabled": true,
@@ -327,7 +327,7 @@
       {
         "id": "grok-code",
         "modelID": "grok-code",
-        "providerID": "opencode",
+        "providerID": "krnl",
         "name": "Grok Code",
         "status": "active",
         "enabled": true,
@@ -375,9 +375,9 @@
         "package": "@ai-sdk/test"
       },
       {
-        "id": "opencode",
-        "name": "OpenCode",
-        "integrationID": "opencode",
+        "id": "krnl",
+        "name": "Krnl",
+        "integrationID": "krnl",
         "activation": "auto",
         "package": "@ai-sdk/test"
       }
@@ -430,13 +430,13 @@
     ],
     "/api/integration": [
       {
-        "id": "opencode",
-        "name": "OpenCode Console",
+        "id": "krnl",
+        "name": "Krnl Console",
         "methods": [
           {
             "id": "device",
             "type": "oauth",
-            "label": "Sign in with OpenCode"
+            "label": "Sign in with Krnl"
           }
         ],
         "connections": [

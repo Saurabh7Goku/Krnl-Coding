@@ -1,5 +1,5 @@
 [package]
-name = "opencode-mini"
+name = "krnl-mini"
 description = "mini: the split-footer interface (M.1 to M.4)."
 version.workspace = true
 edition.workspace = true
@@ -11,11 +11,11 @@ workspace = true
 
 [dependencies]
 opentui.workspace = true
-opencode-api.workspace = true
-opencode-ui.workspace = true
-opencode-store.workspace = true
-opencode-local.workspace = true
-opencode-util.workspace = true
+krnl-api.workspace = true
+krnl-ui.workspace = true
+krnl-store.workspace = true
+krnl-local.workspace = true
+krnl-util.workspace = true
 futures-util.workspace = true
 indexmap.workspace = true
 log.workspace = true

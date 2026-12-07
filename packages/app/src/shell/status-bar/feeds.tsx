@@ -1,5 +1,5 @@
 import { createEffect, createMemo, onCleanup, Show } from "solid-js"
-import { useDialog } from "@opencode/ui/context/dialog"
+import { useDialog } from "@krnl/ui/context/dialog"
 import { useIntegrations } from "@/providers/catalog/integrations"
 import { ServerProvider } from "@/runtime/server/current"
 import { useServers } from "@/runtime/server/registry"

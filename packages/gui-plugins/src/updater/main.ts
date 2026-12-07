@@ -2,9 +2,9 @@ import { existsSync } from "node:fs"
 import { join } from "node:path"
 import { dialog } from "electron"
 import { Effect, Exit, Schema, Scope } from "effect"
-import { builtinMainContext } from "@opencode/plugin/gui/builtin"
-import { MenubarItem, type Plugin } from "@opencode/plugin/gui/main"
-import { Updater } from "@opencode/plugin/gui/updater"
+import { builtinMainContext } from "@krnl/plugin/gui/builtin"
+import { MenubarItem, type Plugin } from "@krnl/plugin/gui/main"
+import { Updater } from "@krnl/plugin/gui/updater"
 import { UpdaterPreferences } from "./contract"
 import { logContext } from "./log"
 import { make } from "./machine"
@@ -14,7 +14,7 @@ const setup: Plugin.MainSetup = async (ctx) => {
   const build = ctx.app
   const lifecycle = builtin.lifecycle
   // electron-updater reads its feed from app-update.yml. Distro packages that update the app themselves (such as the
-  // AUR's opencode-desktop-bin) delete it, and every check would then fail.
+  // AUR's krnl-desktop-bin) delete it, and every check would then fail.
   const enabled = build.packaged && existsSync(join(process.resourcesPath, "app-update.yml"))
   // Holds no resources, so it needs no cleanup.
   const context = logContext(ctx.log.write)
@@ -27,7 +27,7 @@ const setup: Plugin.MainSetup = async (ctx) => {
   const ready = builtin.storage.store("ready", {
     schema: Schema.NullOr(Schema.Struct({ version: Schema.String })),
     initial: null,
-    from: { settings: "ready", file: "opencode.updater" },
+    from: { settings: "ready", file: "krnl.updater" },
   })
 
   // Opt-out preference: check for updates at launch and every 10 minutes. Networks that block the update service

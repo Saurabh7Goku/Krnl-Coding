@@ -1,8 +1,8 @@
 import { Schema, SchemaGetter, Struct } from "effect"
-import { checksum } from "@opencode/util/encode"
-import { SessionMessage } from "@opencode/schema/session-message"
-import { Skill } from "@opencode/schema/skill"
-import { Session } from "@opencode/schema/session"
+import { checksum } from "@krnl/util/encode"
+import { SessionMessage } from "@krnl/schema/session-message"
+import { Skill } from "@krnl/schema/skill"
+import { Session } from "@krnl/schema/session"
 import { Persistence } from "@/runtime/persistence/schema"
 import { FileSelection, SelectedLineRange } from "@/workspaces/files/types"
 

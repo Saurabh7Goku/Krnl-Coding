@@ -1,7 +1,7 @@
 import { createEffect, createMemo, createSignal, onMount, untrack, type Accessor } from "solid-js"
-import type { ConfigEntry, ConfigShellOption } from "@opencode/client/promise"
-import type { ColorScheme } from "@opencode/ui/theme/context"
-import { useTheme } from "@opencode/ui/theme/context"
+import type { ConfigEntry, ConfigShellOption } from "@krnl/client/promise"
+import type { ColorScheme } from "@krnl/ui/theme/context"
+import { useTheme } from "@krnl/ui/theme/context"
 import {
   monoDefault,
   monoFontFamily,

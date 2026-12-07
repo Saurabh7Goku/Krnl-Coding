@@ -1,27 +1,27 @@
 import { describe, expect } from "bun:test"
-import { Agent } from "@opencode/core/agent"
-import { CodeModeApi } from "@opencode/core/codemode/api"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { Environment } from "@opencode/core/environment/index"
-import { FileMutation } from "@opencode/core/file-mutation"
-import { FileWrite } from "@opencode/core/file-write"
-import { Flag } from "@opencode/core/flag"
-import { Formatter } from "@opencode/core/formatter"
-import { InstructionBuiltIns } from "@opencode/core/instructions/builtins"
-import { InstructionDiscovery } from "@opencode/core/instruction-discovery"
-import { Instructions } from "@opencode/core/instructions/index"
-import { Location } from "@opencode/core/location"
-import { Mcp } from "@opencode/core/mcp/index"
-import { Model } from "@opencode/core/model"
-import { Project } from "@opencode/core/project"
-import { Provider } from "@opencode/core/provider"
-import { ReferenceInstructions } from "@opencode/core/reference/instructions"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Session } from "@opencode/core/session"
-import { SessionContext } from "@opencode/core/session/context"
-import { SkillInstructions } from "@opencode/core/skill/instructions"
-import { Workspace } from "@opencode/core/workspace"
-import { LayerNode } from "@opencode/util/effect/layer-node"
+import { Agent } from "@krnl/core/agent"
+import { CodeModeApi } from "@krnl/core/codemode/api"
+import { AppNodeBuilder } from "@krnl/core/effect/app-node-builder"
+import { Environment } from "@krnl/core/environment/index"
+import { FileMutation } from "@krnl/core/file-mutation"
+import { FileWrite } from "@krnl/core/file-write"
+import { Flag } from "@krnl/core/flag"
+import { Formatter } from "@krnl/core/formatter"
+import { InstructionBuiltIns } from "@krnl/core/instructions/builtins"
+import { InstructionDiscovery } from "@krnl/core/instruction-discovery"
+import { Instructions } from "@krnl/core/instructions/index"
+import { Location } from "@krnl/core/location"
+import { Mcp } from "@krnl/core/mcp/index"
+import { Model } from "@krnl/core/model"
+import { Project } from "@krnl/core/project"
+import { Provider } from "@krnl/core/provider"
+import { ReferenceInstructions } from "@krnl/core/reference/instructions"
+import { AbsolutePath } from "@krnl/core/schema"
+import { Session } from "@krnl/core/session"
+import { SessionContext } from "@krnl/core/session/context"
+import { SkillInstructions } from "@krnl/core/skill/instructions"
+import { Workspace } from "@krnl/core/workspace"
+import { LayerNode } from "@krnl/util/effect/layer-node"
 import { Effect, Layer } from "effect"
 import { testEffect } from "./lib/effect"
 import { toolIdentity } from "./lib/tool"
@@ -104,17 +104,17 @@ const localRef = Location.Ref.make({ directory: AbsolutePath.make("/project") })
 const sandboxRef = Location.Ref.make({ directory, workspaceID })
 
 describe("SessionContext Code Mode API", () => {
-  local.effect("reaches the server's API through opencode:// fetch on the local environment", () =>
+  local.effect("reaches the server's API through krnl:// fetch on the local environment", () =>
     Effect.gen(function* () {
-      expect(yield* run(localRef, 'return await (await fetch("opencode:///api/info")).text()')).toBe("api-ok")
+      expect(yield* run(localRef, 'return await (await fetch("krnl:///api/info")).text()')).toBe("api-ok")
     }),
   )
 
   sandbox.effect("makes CodeModeApi unavailable in a wrk_ workspace environment", () =>
     Effect.gen(function* () {
       expect(
-        yield* run(sandboxRef, 'try { await fetch("opencode:///api/info") } catch (error) { return error.message }'),
-      ).toContain("opencode:// URLs are unavailable in this environment.")
+        yield* run(sandboxRef, 'try { await fetch("krnl:///api/info") } catch (error) { return error.message }'),
+      ).toContain("krnl:// URLs are unavailable in this environment.")
     }),
   )
 })

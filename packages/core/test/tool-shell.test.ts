@@ -19,54 +19,54 @@ import {
   Tracer,
 } from "effect"
 import { TestClock } from "effect/testing"
-import { ToolFailure } from "@opencode/ai/effect"
-import { CodeMode, Tool } from "@opencode/codemode"
-import { Money } from "@opencode/schema/money"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { makeGlobalNode, makeLocationNode } from "@opencode/util/effect/app-node"
-import { filesystem } from "@opencode/util/effect/app-node-platform"
-import { Database } from "@opencode/core/database/database"
-import { Bus } from "@opencode/core/bus"
-import { CodeModeAgents } from "@opencode/core/codemode/agents"
-import { CodeModeCatalog } from "@opencode/core/codemode/catalog"
-import { CodeModeJob } from "@opencode/core/codemode/job"
-import { CodeModeTool } from "@opencode/core/codemode/tool"
-import { Config } from "@opencode/core/config"
-import { Environment } from "@opencode/core/environment/index"
-import { FSUtil } from "@opencode/util/fs-util"
-import { Global } from "@opencode/util/global"
-import { Location } from "@opencode/core/location"
-import { FileAccess } from "@opencode/core/file-access"
-import { Flag } from "@opencode/core/flag"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
-import { Model } from "@opencode/core/model"
-import { Provider } from "@opencode/core/provider"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Agent } from "@opencode/core/agent"
-import { Automation } from "@opencode/schema/automation"
-import { Job } from "@opencode/core/job"
-import { Session } from "@opencode/core/session"
-import { SessionEvent } from "@opencode/core/session/event"
-import { SessionExecution } from "@opencode/core/session/execution"
-import { SessionMessage } from "@opencode/core/session/message"
-import { SessionStore } from "@opencode/core/session/store"
-import { Permission } from "@opencode/core/permission"
-import { PermissionSaved } from "@opencode/core/permission/saved"
-import { Plugin } from "@opencode/core/plugin"
-import { PluginSupervisor } from "@opencode/core/plugin/supervisor"
-import { RipgrepBinary } from "@opencode/core/ripgrep/binary"
-import { Shell } from "@opencode/core/shell"
-import { ShellSelect } from "@opencode/core/shell/select"
-import { ShellResult } from "@opencode/core/shell/result"
-import { ID } from "@opencode/schema/shell"
-import { ShellTool } from "@opencode/core/tool/plugin/shell"
-import { ToolOutput } from "@opencode/core/tool-output"
-import { CallID, Service, durable as durableExecute, durablePhases, node } from "@opencode/core/tool"
-import type { Context, Info, Interface, Metadata } from "@opencode/core/tool"
-import { PluginHooks } from "@opencode/core/plugin/hooks"
-import { SessionStep } from "@opencode/core/session/runner/step"
-import { PersistentPty } from "@opencode/core/persistent-pty"
+import { ToolFailure } from "@krnl/ai/effect"
+import { CodeMode, Tool } from "@krnl/codemode"
+import { Money } from "@krnl/schema/money"
+import { AppNodeBuilder } from "@krnl/core/effect/app-node-builder"
+import { LayerNode } from "@krnl/util/effect/layer-node"
+import { makeGlobalNode, makeLocationNode } from "@krnl/util/effect/app-node"
+import { filesystem } from "@krnl/util/effect/app-node-platform"
+import { Database } from "@krnl/core/database/database"
+import { Bus } from "@krnl/core/bus"
+import { CodeModeAgents } from "@krnl/core/codemode/agents"
+import { CodeModeCatalog } from "@krnl/core/codemode/catalog"
+import { CodeModeJob } from "@krnl/core/codemode/job"
+import { CodeModeTool } from "@krnl/core/codemode/tool"
+import { Config } from "@krnl/core/config"
+import { Environment } from "@krnl/core/environment/index"
+import { FSUtil } from "@krnl/util/fs-util"
+import { Global } from "@krnl/util/global"
+import { Location } from "@krnl/core/location"
+import { FileAccess } from "@krnl/core/file-access"
+import { Flag } from "@krnl/core/flag"
+import { LocationServiceMap } from "@krnl/core/location-service-map"
+import { Model } from "@krnl/core/model"
+import { Provider } from "@krnl/core/provider"
+import { AbsolutePath } from "@krnl/core/schema"
+import { Agent } from "@krnl/core/agent"
+import { Automation } from "@krnl/schema/automation"
+import { Job } from "@krnl/core/job"
+import { Session } from "@krnl/core/session"
+import { SessionEvent } from "@krnl/core/session/event"
+import { SessionExecution } from "@krnl/core/session/execution"
+import { SessionMessage } from "@krnl/core/session/message"
+import { SessionStore } from "@krnl/core/session/store"
+import { Permission } from "@krnl/core/permission"
+import { PermissionSaved } from "@krnl/core/permission/saved"
+import { Plugin } from "@krnl/core/plugin"
+import { PluginSupervisor } from "@krnl/core/plugin/supervisor"
+import { RipgrepBinary } from "@krnl/core/ripgrep/binary"
+import { Shell } from "@krnl/core/shell"
+import { ShellSelect } from "@krnl/core/shell/select"
+import { ShellResult } from "@krnl/core/shell/result"
+import { ID } from "@krnl/schema/shell"
+import { ShellTool } from "@krnl/core/tool/plugin/shell"
+import { ToolOutput } from "@krnl/core/tool-output"
+import { CallID, Service, durable as durableExecute, durablePhases, node } from "@krnl/core/tool"
+import type { Context, Info, Interface, Metadata } from "@krnl/core/tool"
+import { PluginHooks } from "@krnl/core/plugin/hooks"
+import { SessionStep } from "@krnl/core/session/runner/step"
+import { PersistentPty } from "@krnl/core/persistent-pty"
 import { disabledPersistentPtyLayer } from "./fixture/persistent-pty"
 import { fakeDaemon } from "./fixture/persistent-pty-daemon"
 import { tmpdir, tmpdirScoped, withTempDir } from "./fixture/tmpdir"
@@ -193,7 +193,7 @@ const nodes = LayerNode.group([
   Global.node,
 ])
 // Stands in for the rg the search tools resolve, so no command downloads one.
-const ripgrepDirectory = path.join(os.tmpdir(), "opencode-shell-test-ripgrep")
+const ripgrepDirectory = path.join(os.tmpdir(), "krnl-shell-test-ripgrep")
 const ripgrep = RipgrepBinary.node.replace(
   Layer.succeed(
     RipgrepBinary.Service,
@@ -1677,11 +1677,11 @@ describe("ShellTool", () => {
             const sessions = yield* Session.Service
             yield* sessions.environment({
               sessionID,
-              variables: { OPENCODE_SESSION_ENV_TEST: "from-session" },
+              variables: { KRNL_SESSION_ENV_TEST: "from-session" },
             })
             const command = isWindows
-              ? "[Console]::Out.Write($env:OPENCODE_SESSION_ENV_TEST)"
-              : 'printf %s "$OPENCODE_SESSION_ENV_TEST"'
+              ? "[Console]::Out.Write($env:KRNL_SESSION_ENV_TEST)"
+              : 'printf %s "$KRNL_SESSION_ENV_TEST"'
 
             const settled = yield* executeTool(registry, call({ command }))
 
@@ -1703,15 +1703,15 @@ describe("ShellTool", () => {
             const sessions = yield* Session.Service
             yield* sessions.environment({
               sessionID,
-              variables: { AGENT: "0", OPENCODE: "0", AI_AGENT: "", OPENCODE_SESSION_ID: "stale" },
+              variables: { AGENT: "0", KRNL: "0", AI_AGENT: "", KRNL_SESSION_ID: "stale" },
             })
             const command = isWindows
-              ? '[Console]::Out.Write("$env:AGENT|$env:OPENCODE|$env:AI_AGENT|$env:OPENCODE_SESSION_ID")'
-              : 'printf %s "$AGENT|$OPENCODE|$AI_AGENT|$OPENCODE_SESSION_ID"'
+              ? '[Console]::Out.Write("$env:AGENT|$env:KRNL|$env:AI_AGENT|$env:KRNL_SESSION_ID")'
+              : 'printf %s "$AGENT|$KRNL|$AI_AGENT|$KRNL_SESSION_ID"'
             const settled = yield* executeTool(registry, call({ command }))
 
             expect(settled.status).toBe("completed")
-            expect(settled.content?.[0]).toEqual({ type: "text", text: `1|1|opencode|${sessionID}` })
+            expect(settled.content?.[0]).toEqual({ type: "text", text: `1|1|krnl|${sessionID}` })
           }),
         )
       }),
@@ -1952,7 +1952,7 @@ describe("ShellTool", () => {
           name: `test/shell-plugins-${channel}`,
           layer: Layer.effectDiscard(
             registerToolPlugin(ShellTool.Plugin, {
-              app: { name: "opencode", version: "test", channel },
+              app: { name: "krnl", version: "test", channel },
             }),
           ),
           deps: [
@@ -2485,7 +2485,7 @@ describe("ShellTool", () => {
       return Effect.gen(function* () {
         yield* Effect.promise(() =>
           Bun.write(
-            path.join(tmp.path, "opencode.json"),
+            path.join(tmp.path, "krnl.json"),
             JSON.stringify({ tool_output: { max_lines: 2, max_bytes: 1_000 } }),
           ),
         )
@@ -2653,14 +2653,14 @@ describe("ShellTool", () => {
                 .filter((span) => span.name === name && span.attributes.get("gen_ai.tool.call.id") === callID)
                 .map((span) => Object.fromEntries(span.attributes))
             expect(attributes("Shell.create", "call-traced")).toEqual([
-              expect.objectContaining({ "session.id": sessionID, "opencode.shell.command": bodyExitCommand }),
+              expect.objectContaining({ "session.id": sessionID, "krnl.shell.command": bodyExitCommand }),
             ])
-            expect(attributes("Shell.create", "call-traced")[0]).not.toHaveProperty("opencode.shell.background")
+            expect(attributes("Shell.create", "call-traced")[0]).not.toHaveProperty("krnl.shell.background")
             expect(attributes("Shell.result", "call-traced")).toEqual([
               expect.objectContaining({ "session.id": sessionID, "process.exit.code": 7 }),
             ])
             expect(attributes("Shell.create", "call-traced-background")).toEqual([
-              expect.objectContaining({ "session.id": sessionID, "opencode.shell.background": true }),
+              expect.objectContaining({ "session.id": sessionID, "krnl.shell.background": true }),
             ])
           }),
         ),

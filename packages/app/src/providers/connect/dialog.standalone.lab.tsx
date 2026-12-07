@@ -1,7 +1,7 @@
-import { Button } from "@opencode/ui/button"
-import { useDialog } from "@opencode/ui/context/dialog"
+import { Button } from "@krnl/ui/button"
+import { useDialog } from "@krnl/ui/context/dialog"
 import { onMount } from "solid-js"
-import type { IntegrationInfo } from "@opencode/client/promise"
+import type { IntegrationInfo } from "@krnl/client/promise"
 import type { ServerConnection } from "@/runtime/server/registry"
 import { DialogLabRuntime, LAB_DIRECTORY, LAB_LOCKED_SERVER } from "@/lab/dialog-runtime"
 import { DialogConnectProvider, useProviderConnectController } from "./dialog"
@@ -89,23 +89,23 @@ export const Picker = {
 }
 
 export const ChooseMethod = {
-  render: renderConnection("opencode"),
+  render: renderConnection("krnl"),
 }
 
-/** OpenCode through a remote server: pick "Use an API key instead" to see the note on a form. */
-export const ConsoleRemote = { render: renderConnection("opencode", { servers: [REMOTE_SERVER] }) }
+/** Krnl through a remote server: pick "Use an API key instead" to see the note on a form. */
+export const ConsoleRemote = { render: renderConnection("krnl", { servers: [REMOTE_SERVER] }) }
 
 // Console with only its browser sign-in, so the page starts on the device code.
 const consoleAccountOnly: IntegrationInfo[] = [
   {
-    id: "opencode",
-    name: "OpenCode Console",
-    methods: [{ type: "oauth", id: "console", label: "OpenCode Console account" }],
+    id: "krnl",
+    name: "Krnl Console",
+    methods: [{ type: "oauth", id: "console", label: "Krnl Console account" }],
     connections: [],
   },
 ]
 
-export const ConsoleSignIn = { render: renderConnection("opencode", { integrations: consoleAccountOnly }) }
+export const ConsoleSignIn = { render: renderConnection("krnl", { integrations: consoleAccountOnly }) }
 
 export const ApiKey = {
   render: renderConnection("openrouter"),
@@ -181,7 +181,7 @@ export const Failed = { render: renderConnection("acme-broken") }
 export const LockedRemoteServer = {
   render: () => (
     <DialogLabRuntime servers={[LAB_LOCKED_SERVER]}>
-      <ProviderConnectionDialogLab provider="opencode" />
+      <ProviderConnectionDialogLab provider="krnl" />
     </DialogLabRuntime>
   ),
 }

@@ -1,7 +1,7 @@
 export * as SessionInterruptTool from "./session-interrupt.js"
 
-import { ToolFailure } from "@opencode/ai/effect"
-import type { Context } from "@opencode/plugin/effect/plugin"
+import { ToolFailure } from "@krnl/ai/effect"
+import type { Context } from "@krnl/plugin/effect/plugin"
 import { Effect, Schema } from "effect"
 import { Flag } from "../../flag.js"
 import { Job } from "../../job.js"
@@ -13,7 +13,7 @@ export const Input = Schema.Struct({
 })
 
 export const Plugin = {
-  id: "opencode.tool.session-interrupt",
+  id: "krnl.tool.session-interrupt",
   effect: Effect.fn("SessionInterruptTool.Plugin")(function* (ctx: Context) {
     const sessions = yield* Session.Service
     const jobs = yield* Job.Service
@@ -38,7 +38,7 @@ export const Plugin = {
           description: "Interrupt a session, and stop its background commands and subagents too.",
           input: Input,
           output: Schema.String,
-          options: { namespace: "opencode.session", codemode: true },
+          options: { namespace: "krnl.session", codemode: true },
           execute: (input, context) =>
             Effect.gen(function* () {
               yield* sessions.get(input.sessionID)

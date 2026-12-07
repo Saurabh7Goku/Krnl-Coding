@@ -1,6 +1,6 @@
-import type { VcsApi } from "@opencode/client/promise/api"
-import type { FileDiff } from "@opencode/schema/file-diff"
-import type { Vcs } from "@opencode/schema/vcs"
+import type { VcsApi } from "@krnl/client/promise/api"
+import type { FileDiff } from "@krnl/schema/file-diff"
+import type { Vcs } from "@krnl/schema/vcs"
 import type { Transform } from "./registration.js"
 
 export interface VcsScope {

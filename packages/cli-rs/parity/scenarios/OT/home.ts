@@ -2,7 +2,7 @@
 const config = JSON.stringify({ experimental: { "new-designs": true }, debug: { devtools: false } })
 
 export const home = {
-  env: { OPENCODE_CLI_CONFIG_CONTENT: config },
+  env: { KRNL_CLI_CONFIG_CONTENT: config },
   server: { fallback: "tui" as const },
 }
 

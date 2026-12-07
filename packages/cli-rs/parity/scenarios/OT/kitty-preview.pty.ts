@@ -9,7 +9,7 @@ import { deflateSync } from "node:zlib"
 import { definePty } from "../../pty/run"
 import { homeMasks, paste, press, release } from "./home"
 
-const png = path.join(tmpdir(), "opencode-parity-kitty-preview.png")
+const png = path.join(tmpdir(), "krnl-parity-kitty-preview.png")
 const config = { experimental: { "new-designs": true }, debug: { devtools: false }, prompt: { image_preview: true } }
 // Block glyphs other than the logo's (`█▀▄`).
 const quadrants = /[▖▗▘▙▚▛▜▝▞▟▌▐]/
@@ -18,7 +18,7 @@ export default definePty({
   args: [],
   cols: 120,
   rows: 40,
-  env: { OPENCODE_CLI_CONFIG_CONTENT: JSON.stringify(config) },
+  env: { KRNL_CLI_CONFIG_CONTENT: JSON.stringify(config) },
   server: { fallback: "tui" },
   graphics: { cell: 20 },
   setup: async () => {

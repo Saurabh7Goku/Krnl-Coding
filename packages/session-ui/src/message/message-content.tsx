@@ -16,8 +16,8 @@ import {
 } from "solid-js"
 import { createMediaQuery } from "@solid-primitives/media"
 import { useData } from "../context"
-import { useDialog } from "@opencode/ui/context/dialog"
-import { useI18n } from "@opencode/ui/context/i18n"
+import { useDialog } from "@krnl/ui/context/dialog"
+import { useI18n } from "@krnl/ui/context/i18n"
 import { Markdown } from "../components/markdown"
 import { linkSegments } from "../components/link-segments"
 import { LinkedText } from "../components/linked-text"
@@ -30,22 +30,22 @@ import { useMarkdown } from "../context/markdown"
 import { useSources } from "../context/sources"
 import { SourcesChip } from "../sources/sources-chip"
 import type { TurnSources } from "../sources/sources"
-import { ImagePreview } from "@opencode/ui/image-preview"
-import { getFilename } from "@opencode/util/path"
+import { ImagePreview } from "@krnl/ui/image-preview"
+import { getFilename } from "@krnl/util/path"
 import { AttachmentCard } from "./attachment-card"
 import { UserMessageQuotes } from "./user-message-quotes"
 import { TimelineSeparator } from "../components/timeline-separator"
-import { Tooltip } from "@opencode/ui/tooltip"
-import { IconButton } from "@opencode/ui/icon-button"
-import { Menu } from "@opencode/ui/menu"
-import { Icon } from "@opencode/ui/icon"
-import { TextReveal } from "@opencode/ui/text-reveal"
-import { TextShimmer } from "@opencode/ui/text-shimmer"
+import { Tooltip } from "@krnl/ui/tooltip"
+import { IconButton } from "@krnl/ui/icon-button"
+import { Menu } from "@krnl/ui/menu"
+import { Icon } from "@krnl/ui/icon"
+import { TextReveal } from "@krnl/ui/text-reveal"
+import { TextShimmer } from "@krnl/ui/text-shimmer"
 import { BasicTool } from "../components/basic-tool"
 import { createDisclosure } from "../components/disclosure"
 import { reasoningHeading } from "../timeline/projection"
-import { Card } from "@opencode/ui/card"
-import { springStyle } from "@opencode/ui/motion/solid"
+import { Card } from "@krnl/ui/card"
+import { springStyle } from "@krnl/ui/motion/solid"
 import { userRunSpring, type UserRun } from "../timeline/user-runs"
 import type {
   PromptAgentAttachment,
@@ -54,7 +54,7 @@ import type {
   SessionMessageAssistantReasoning,
   SessionMessageCompaction,
   SessionMessageUser,
-} from "@opencode/client/promise"
+} from "@krnl/client/promise"
 import type { SessionUserActions, SessionUserAttachmentReference, SessionUserComment } from "../actions"
 import { agentLabel } from "./agent-label"
 import { relativeAge, useNow } from "./relative-time"
@@ -691,7 +691,7 @@ export function CurrentUserMessageDisplay(props: {
   )
 }
 
-// The OpenCode iOS app's fold (UserBubbleFold): a message past 12 lines shows its first 8, so a fold always hides at
+// The Krnl iOS app's fold (UserBubbleFold): a message past 12 lines shows its first 8, so a fold always hides at
 // least 5 lines and a message just past the limit never folds away a line or two.
 const USER_MESSAGE_FOLD = { over: 12, show: 8 }
 

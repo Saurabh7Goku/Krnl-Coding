@@ -129,9 +129,9 @@ export const dict = {
   "dialog.provider.empty": "Ягон провайдер ёфт нашуд",
   "dialog.provider.group.popular": "Маъмул",
   "dialog.provider.tag.recommended": "Тавсия дода мешавад",
-  "dialog.provider.opencode.note": "Моделҳои интихобшуда, аз ҷумла Claude, GPT, Gemini ва ғайра",
-  "dialog.provider.opencode.tagline": "Моделҳои боэътимоди оптимизатсияшуда",
-  "dialog.provider.opencodeGo.tagline": "Обунаи арзон барои ҳама",
+  "dialog.provider.krnl.note": "Моделҳои интихобшуда, аз ҷумла Claude, GPT, Gemini ва ғайра",
+  "dialog.provider.krnl.tagline": "Моделҳои боэътимоди оптимизатсияшуда",
+  "dialog.provider.krnlGo.tagline": "Обунаи арзон барои ҳама",
   "dialog.provider.copilot.note": "Моделҳои AI барои кӯмаки рамзгузорӣ тавассути GitHub Copilot",
   "dialog.provider.openai.note": "GPT моделҳо барои вазифаҳои зуд ва тавонои умумии AI",
   "dialog.provider.google.note": "Gemini моделҳо барои посухҳои зуд ва сохторӣ",
@@ -286,7 +286,7 @@ export const dict = {
   "error.chain.responseBody": "Мақомоти вокуниш:\n{{body}}",
   "error.chain.didYouMean": "Оё шумо дар назар доштед: {{suggestions}}",
   "error.chain.modelNotFound": "Модели ёфт нашуд: {{provider}}/{{model}}",
-  "error.chain.checkConfig": "Номҳои провайдери конфигуратсияи худро (opencode.json) санҷед",
+  "error.chain.checkConfig": "Номҳои провайдери конфигуратсияи худро (krnl.json) санҷед",
   "error.chain.mcpFailed":
     'MCP сервери "{{name}}" ноком шуд. Дар хотир доред, ки Krnl тасдиқи MCP-ро ҳанӯз дастгирӣ намекунад.',
   "error.chain.providerAuthFailed": "Аутентификатсияи провайдер ноком шуд ({{provider}}): {{message}}",
@@ -561,7 +561,7 @@ export const dict = {
   "settings.extensions.tab.mcps": "MCP-ҳо",
   "settings.extensions.tab.skills": "Малакаҳо",
   "settings.extensions.availableAll": "Барои ҳамаи лоиҳаҳо дастрас аст",
-  "settings.extensions.manageConfig": "Дар opencode.json идора кунед",
+  "settings.extensions.manageConfig": "Дар krnl.json идора кунед",
   "settings.extensions.addSkills": "Тарзи илова кардани малакаҳо",
   "project.settings.extensions.description": "Васеъкуниҳои барои ин лоиҳа дастрасро бинед",
   "project.settings.extensions.tab.lsps": "LSP-ҳо",
@@ -605,7 +605,7 @@ export const dict = {
   "desktop.menu.installCli": "Насб кардани CLI...",
   "desktop.cli.installed.title": "CLI насб шуд",
   "desktop.cli.installed.message":
-    "CLI дар {{path}} насб шуд\n\nБарои истифодаи фармони 'opencode2' терминалро аз нав оғоз кунед.",
+    "CLI дар {{path}} насб шуд\n\nБарои истифодаи фармони 'krnl2' терминалро аз нав оғоз кунед.",
   "desktop.cli.failed.title": "Насбкунӣ ноком шуд",
   "desktop.cli.failed.message": "Насб кардани CLI муяссар нашуд: {{error}}",
   "command.project.copyID": "Нусхабардории ID-и лоиҳа",
@@ -675,7 +675,7 @@ export const dict = {
   "settings.about.otherContributor.other": "{{count}} нафари дигар",
   "settings.about.firstPublished": "Бори аввал дар Миссури, ИМА нашр шудааст",
   "settings.about.firstIllustrated": "Бори аввал дар Лондон, Англия мусаввар шудааст",
-  "settings.about.website": "www.opencode.ai",
+  "settings.about.website": "krnl-code.vercel.app",
   "settings.about.description": "Krnl, агенти рамзнависии манбаи кушода",
   "settings.about.trademark": "Krnl тамғаи тиҷории бақайдгирифтаи Anomaly Innovations, Inc. мебошад.",
   "settings.about.typeset": "Бо Inter ва OpenMono ҳуруфчинӣ шудааст",
@@ -728,9 +728,9 @@ export const dict = {
   "server.connect.address.invalid": "Суроғаи сервери дурусти HTTP ё HTTPS-ро ворид кунед.",
   "server.connect.failed": "Пайваст шуда натавонист. Суроғаи сервер ва паролро тафтиш кунед ва аз нав кӯшиш кунед.",
   "server.connect.scan": "Рамзи QR-ро скан кунед",
-  "server.connect.scan.description": "Камераро ба рамзи QR, ки opencode pair нишон медиҳад, равона кунед.",
+  "server.connect.scan.description": "Камераро ба рамзи QR, ки krnl pair нишон медиҳад, равона кунед.",
   "server.connect.scan.invalid":
-    "Ин рамзи ҷуфткунии Krnl нест. Рамзеро, ки opencode pair нишон медиҳад, скан кунед.",
+    "Ин рамзи ҷуфткунии Krnl нест. Рамзеро, ки krnl pair нишон медиҳад, скан кунед.",
   "server.connect.camera": "Камераи ҷуфткунӣ",
   "server.connect.camera.starting": "Кушодани камера…",
   "server.connect.mixedContent":
@@ -777,8 +777,8 @@ export const dict = {
   "project.settings.color.description":
     "Барои тасвири лоиҳа истифода мешавад, вақте ки ягон тасвири фармоишӣ муқаррар карда нашудааст",
   "project.settings.worktree.startup.description": "Пас аз сохтани дарахти нави корӣ як маротиба иҷро мешавад",
-  "project.settings.worktree.startup.hint.base": "Барои дарахти кории асосӣ $OPENCODE_WORKTREE_BASE-ро истифода баред.",
-  "project.settings.worktree.startup.hint.new": "Барои дарахти нави корӣ $OPENCODE_WORKTREE_PATH-ро истифода баред.",
+  "project.settings.worktree.startup.hint.base": "Барои дарахти кории асосӣ $KRNL_WORKTREE_BASE-ро истифода баред.",
+  "project.settings.worktree.startup.hint.new": "Барои дарахти нави корӣ $KRNL_WORKTREE_PATH-ро истифода баред.",
   "project.settings.extensions.empty.mcps.title": "Ҳанӯз MCP нест",
   "project.settings.extensions.empty.mcps.description": "MCP-ҳои барои Krnl дастрас дар ин ҷо пайдо мешаванд",
   "project.settings.extensions.empty.plugins.title": "Ҳоло ягон плагинҳо нест",
@@ -927,8 +927,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Пайвастшавӣ",
   "provider.connect.breadcrumb.label": "Қадамҳои пайвастшавӣ",
   "provider.connect.methods.description": "Тарзи пайваст кардани {{provider}}-ро интихоб кунед.",
-  "provider.connect.opencode.name": "Krnl",
-  "provider.connect.opencode.freeName": "Krnl Free",
+  "provider.connect.krnl.name": "Krnl",
+  "provider.connect.krnl.freeName": "Krnl Free",
   "provider.connect.console.retry": "Аз нав кӯшиш кунед",
   "provider.connect.console.serviceKeyDescription":
     "Бо калиди API-и ҳисоби хизматрасонӣ аз Krnl Console пайваст шавед.",
@@ -1073,21 +1073,21 @@ export const dict = {
   "server.connect.link": "Пайванди ҷуфткунӣ",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Пайванди пурраи ҷуфткуниро аз opencode pair ё аз Танзимот → Ҷуфткунӣ дар компютери сервер гузоред.",
+    "Пайванди пурраи ҷуфткуниро аз krnl pair ё аз Танзимот → Ҷуфткунӣ дар компютери сервер гузоред.",
   "server.connect.password.prompt": "Пайванди ҷуфткунӣ надоред?",
   "server.connect.password.use": "Истифодаи парол",
-  "server.connect.password.hint": "Барои дидани он дар компютери сервер opencode service get password-ро иҷро кунед.",
+  "server.connect.password.hint": "Барои дидани он дар компютери сервер krnl service get password-ро иҷро кунед.",
   "server.connect.link.prompt": "Пайванди ҷуфткунӣ доред?",
   "server.connect.link.use": "Истифодаи пайванди ҷуфткунӣ",
   "server.connect.pair.link":
     "Барои гирифтани пайванди ҷуфткунӣ ва рамзи QR ин фармонро дар компютери сервер иҷро кунед.",
   "server.connect.scan.failed": "Ин браузер рамзи QR-ро хонда натавонист. Тафсилоти пайвасти худро дастӣ ворид кунед.",
   "server.connect.link.expired":
-    "Мӯҳлати ин пайванди ҷуфткунӣ гузашт ё он аллакай истифода шудааст. Барои гирифтани пайванди нав opencode pair-ро иҷро кунед.",
+    "Мӯҳлати ин пайванди ҷуфткунӣ гузашт ё он аллакай истифода шудааст. Барои гирифтани пайванди нав krnl pair-ро иҷро кунед.",
   "server.connect.link.unreachable":
     "Ба {{url}} расида натавонист. Санҷед, ки ин дастгоҳ ба сервер дастрасӣ дорад, баъд аз нав кӯшиш кунед.",
   "server.connect.link.legacy":
-    "Ин рамзи ҷуфткунӣ аз версияи кӯҳнаи Krnl аст. Krnl-ро дар сервер навсозӣ кунед, баъд opencode pair-ро аз нав иҷро кунед.",
+    "Ин рамзи ҷуфткунӣ аз версияи кӯҳнаи Krnl аст. Krnl-ро дар сервер навсозӣ кунед, баъд krnl pair-ро аз нав иҷро кунед.",
   "server.connect.camera.native":
     "Ин саҳифа камераро тавассути HTTP истифода бурда наметавонад. Пайванди ҷуфткуниро дар боло гузоред.",
   "dialog.server.signedOut":
@@ -1295,7 +1295,7 @@ export const dict = {
   "settings.plugins.part.server": "Сервер",
   "settings.plugins.part.tui": "TUI",
   "settings.plugins.parts.note":
-    'Гузарандаҳо танҳо интерфейси мизи кории плагинро хомӯш мекунанд. Барои хомӯш кардани қисми сервери он "-<id>"-ро ба plugins дар opencode.json-и глобалии худ илова кунед, ё барои хомӯш кардани қисми TUI "-" ва ID-и плагини TUI-и онро ба plugins дар cli.json илова кунед.',
+    'Гузарандаҳо танҳо интерфейси мизи кории плагинро хомӯш мекунанд. Барои хомӯш кардани қисми сервери он "-<id>"-ро ба plugins дар krnl.json-и глобалии худ илова кунед, ё барои хомӯш кардани қисми TUI "-" ва ID-и плагини TUI-и онро ба plugins дар cli.json илова кунед.',
   "settings.about.copyVersionFailed": "Нусхабардории версия муяссар нашуд",
   "settings.about.notices.title": "Огоҳиномаҳои тарафи сеюм",
   "settings.about.notices.description": "Krnl нармафзори кушодаасоси зеринро дар бар мегирад.",

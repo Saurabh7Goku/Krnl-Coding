@@ -1,9 +1,9 @@
 //! Prints the paths, channel, and service registration this environment resolves to, read-only,
-//! with the password redacted: `cargo run -p opencode-local --example registration`.
+//! with the password redacted: `cargo run -p krnl-local --example registration`.
 
-use opencode_local::channel::{self, Channels};
-use opencode_local::paths::Paths;
-use opencode_local::registration::Files;
+use krnl_local::channel::{self, Channels};
+use krnl_local::paths::Paths;
+use krnl_local::registration::Files;
 
 fn main() -> std::io::Result<()> {
     let paths = Paths::from_env()?;

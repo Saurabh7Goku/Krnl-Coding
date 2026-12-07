@@ -75,7 +75,7 @@ jobs:
             exit 0
           fi
           # packages/lab hosts the component tests, but no app package depends on it.
-          bun x turbo@2.10.2 ls --affected --filter=@opencode/app --filter=@opencode/lab --output=json > affected.json
+          bun x turbo@2.10.2 ls --affected --filter=@krnl/app --filter=@krnl/lab --output=json > affected.json
           bun -e 'const result = await Bun.file("affected.json").json(); console.log(`app=${result.packages.count > 0}`)' >> "$GITHUB_OUTPUT"
 
   unit:
@@ -118,8 +118,8 @@ jobs:
 
       - name: Configure git identity
         run: |
-          git config --global user.email "bot@opencode.ai"
-          git config --global user.name "opencode"
+          git config --global user.email "bot@krnl-code.vercel.app"
+          git config --global user.name "krnl"
 
       - name: Run unit tests
         timeout-minutes: 20
@@ -131,7 +131,7 @@ jobs:
           fi
           GITHUB_ACTIONS=false bun turbo test --concurrency=3
         env:
-          OPENCODE_EXPERIMENTAL_DISABLE_FILEWATCHER: ${{ runner.os == 'Windows' && 'true' || 'false' }}
+          KRNL_EXPERIMENTAL_DISABLE_FILEWATCHER: ${{ runner.os == 'Windows' && 'true' || 'false' }}
 
       - name: Verify packed codemode package
         if: runner.os == 'Linux'
@@ -143,10 +143,10 @@ jobs:
         timeout-minutes: 15
         run: |
           if [ "$AFFECTED" = "true" ]; then
-            bun turbo verify:package --affected --filter=@opencode/sdk
+            bun turbo verify:package --affected --filter=@krnl/sdk
             exit 0
           fi
-          bun turbo verify:package --filter=@opencode/sdk
+          bun turbo verify:package --filter=@krnl/sdk
 
       - name: Check generated client
         if: runner.os == 'Linux'
@@ -201,10 +201,10 @@ jobs:
         timeout-minutes: 10
         run: |
           if [ "$AFFECTED" = "true" ]; then
-            bun turbo build --affected --concurrency=3 --filter='@opencode/cli^...' --filter='@opencode/app^...'
+            bun turbo build --affected --concurrency=3 --filter='@krnl/cli^...' --filter='@krnl/app^...'
             exit 0
           fi
-          bun turbo build --concurrency=3 --filter='@opencode/cli^...' --filter='@opencode/app^...'
+          bun turbo build --concurrency=3 --filter='@krnl/cli^...' --filter='@krnl/app^...'
 
       - name: Setup Node build runtime
         if: ${{ !cancelled() }}

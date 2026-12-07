@@ -2,9 +2,9 @@
 
 use std::collections::BTreeSet;
 
-use opencode_plugin::abi::interact::Interact;
-use opencode_plugin::abi::v2;
-use opencode_plugin::abi::{Click, Edges, Layout, Rgba, Span, Width, Wrap};
+use krnl_plugin::abi::interact::Interact;
+use krnl_plugin::abi::v2;
+use krnl_plugin::abi::{Click, Edges, Layout, Rgba, Span, Width, Wrap};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {

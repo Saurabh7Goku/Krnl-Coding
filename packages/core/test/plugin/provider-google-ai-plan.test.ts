@@ -1,16 +1,16 @@
-import { Agent } from "@opencode/core/agent"
-import { Credential } from "@opencode/core/credential"
-import { Flag } from "@opencode/core/flag"
-import { Integration } from "@opencode/core/integration"
-import { Plugin } from "@opencode/core/plugin"
-import { PluginHooks } from "@opencode/core/plugin/hooks"
-import { PluginHost } from "@opencode/core/plugin/host"
-import { Model } from "@opencode/core/model"
-import { OauthDPoP } from "@opencode/core/oauth/dpop"
-import { ProviderPlugins } from "@opencode/core/plugin/provider"
-import { Provider } from "@opencode/core/provider"
-import { Session } from "@opencode/core/session"
-import { GoogleAIPlanPlugin } from "@opencode/core/plugin/provider/google-ai-plan"
+import { Agent } from "@krnl/core/agent"
+import { Credential } from "@krnl/core/credential"
+import { Flag } from "@krnl/core/flag"
+import { Integration } from "@krnl/core/integration"
+import { Plugin } from "@krnl/core/plugin"
+import { PluginHooks } from "@krnl/core/plugin/hooks"
+import { PluginHost } from "@krnl/core/plugin/host"
+import { Model } from "@krnl/core/model"
+import { OauthDPoP } from "@krnl/core/oauth/dpop"
+import { ProviderPlugins } from "@krnl/core/plugin/provider"
+import { Provider } from "@krnl/core/provider"
+import { Session } from "@krnl/core/session"
+import { GoogleAIPlanPlugin } from "@krnl/core/plugin/provider/google-ai-plan"
 import { expect } from "bun:test"
 import { Effect, Schedule } from "effect"
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http"
@@ -244,7 +244,7 @@ it.effect("sends model calls to the per-user quota endpoint with a bearer token"
     expect(event.request.url).toBe("https://generativelanguage.googleapis.com/v1beta/interactions:createPerUserQuota")
     expect(event.request.headers.get("authorization")).toBe("Bearer access-token")
     expect(event.request.headers.has("x-goog-api-key")).toBe(false)
-    expect(event.request.headers.get("user-agent")).toMatch(/^opencode\/\S+$/)
+    expect(event.request.headers.get("user-agent")).toMatch(/^krnl\/\S+$/)
     expect(yield* Effect.promise(() => event.request.text())).toBe("{}")
   }),
 )
@@ -286,7 +286,7 @@ it.effect("rewrites plan errors and daily limits into Google's copy, and keeps p
     expect(daily.body).toContain("It resets in 5h 18m.")
     expect(daily.body).not.toContain("one.google.com")
 
-    // "Quota exceeded" would otherwise read as a quota error, which OpenCode never retries.
+    // "Quota exceeded" would otherwise read as a quota error, which Krnl never retries.
     const burst = yield* respond(
       Response.json(
         { error: { message: "Quota exceeded for requests per minute." } },
@@ -557,7 +557,7 @@ it.effect("lists the plan models with Hydrogen first, whatever the catalog's ord
     yield* providers.transform((editor) => {
       for (const id of ["gemini-4-neon", "gemini-2.5-pro", "gemini-4-hydrogen", "gemini-4-carbon"])
         editor.models.update(Provider.ID.make("google"), Model.ID.make(id), () => {})
-      // OpenCode titles sessions with the provider's Flash-Lite model, picked by family (Model.small).
+      // Krnl titles sessions with the provider's Flash-Lite model, picked by family (Model.small).
       editor.models.update(Provider.ID.make("google"), Model.ID.make("gemini-3.5-flash-lite"), (model) => {
         model.family = Model.Family.make("gemini-flash-lite")
       })

@@ -6,8 +6,8 @@ use crate::common;
 use std::collections::{BTreeMap, BTreeSet};
 
 use common::*;
-use opencode_api::generated::{SessionID, V2Event};
-use opencode_store::{Catalog, Data, Location, Options, Payload, Shell, State};
+use krnl_api::generated::{SessionID, V2Event};
+use krnl_store::{Catalog, Data, Location, Options, Payload, Shell, State};
 use serde_json::{Map, Value, json};
 
 const FIXTURE: &str = include_str!("../../../../parity/fixtures/F.7/folds.json");
@@ -149,7 +149,7 @@ fn observe(state: &State) -> Value {
     let mut forms = each(&|id| {
         state.forms(&id.0, None).map(|forms| json!(forms.iter().map(|form| form_json(form)).collect::<Vec<_>>()))
     });
-    if let Some(global) = state.forms(opencode_store::forms::GLOBAL, Some(&location)) {
+    if let Some(global) = state.forms(krnl_store::forms::GLOBAL, Some(&location)) {
         forms["global"] = json!(global.iter().map(|form| form_json(form)).collect::<Vec<_>>());
     }
     json!({
@@ -157,8 +157,8 @@ fn observe(state: &State) -> Value {
         "missing": SESSIONS.iter().filter(|id| state.is_missing(&SessionID((**id).into()))).collect::<Vec<_>>(),
         "family": each(&|id| Some(json!(state.family(id)))),
         "status": each(&|id| Some(json!(match state.status(id) {
-            opencode_store::SessionStatus::Idle => "idle",
-            opencode_store::SessionStatus::Running => "running",
+            krnl_store::SessionStatus::Idle => "idle",
+            krnl_store::SessionStatus::Running => "running",
         }))),
         "messages": each(&|id| Some(json!(state.messages(id)))),
         "more": each(&|id| Some(json!(state.has_more_messages(id)))),
@@ -211,7 +211,7 @@ fn shell_json(shell: &Shell) -> Value {
     with_location(json!(shell.info), &shell.location)
 }
 
-fn form_json(form: &opencode_store::Form) -> Value {
+fn form_json(form: &krnl_store::Form) -> Value {
     match &form.location {
         Some(location) => with_location(json!(form.info), location),
         None => json!(form.info),

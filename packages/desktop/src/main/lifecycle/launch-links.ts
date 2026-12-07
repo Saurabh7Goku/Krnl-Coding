@@ -1,6 +1,6 @@
 import { app } from "electron"
 import type { Event } from "electron"
-import { Brand } from "@opencode/util/brand"
+import { Brand } from "@krnl/util/brand"
 
 // The `krnl://` links the app was started with, held until the deep-link router takes them. Windows and Linux
 // pass a link on the command line; macOS sends `open-url` while the app finishes launching, before the router's own

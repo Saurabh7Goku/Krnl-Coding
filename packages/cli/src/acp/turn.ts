@@ -1,7 +1,7 @@
 import type { CancelNotification, PromptRequest, PromptResponse, RequestError } from "@agentclientprotocol/sdk"
-import type { OpenCodeClient, OpenCodeEvent } from "@opencode/client/effect"
-import type { Session } from "@opencode/schema/session"
-import { TokenUsage } from "@opencode/schema/token-usage"
+import type { KrnlClient, KrnlEvent } from "@krnl/client/effect"
+import type { Session } from "@krnl/schema/session"
+import { TokenUsage } from "@krnl/schema/token-usage"
 import {
   Cause,
   Context,
@@ -45,13 +45,13 @@ export interface Interface {
 }
 
 /** Core acknowledges an interrupt before its cleanup settles, and its shell tool waits 3s before SIGKILL. */
-export const CancelDrainTimeout = Context.Reference<Duration.Input>("@opencode/cli/acp/Turn/CancelDrainTimeout", {
+export const CancelDrainTimeout = Context.Reference<Duration.Input>("@krnl/cli/acp/Turn/CancelDrainTimeout", {
   defaultValue: () => "5 seconds",
 })
 
 type Subscription = {
   readonly scope: Scope.Closeable
-  readonly events: Queue.Dequeue<OpenCodeEvent, unknown>
+  readonly events: Queue.Dequeue<KrnlEvent, unknown>
   readonly askQueue: Queue.Queue<Effect.Effect<void, ACPError.Error | RequestError>>
   readonly settled: Map<string, Deferred.Deferred<void>>
 }
@@ -69,7 +69,7 @@ type Background = {
 }
 
 export const make = Effect.fnUntraced(function* (input: {
-  readonly client: OpenCodeClient
+  readonly client: KrnlClient
   readonly connection: ACPConnection.Interface
   readonly sessions: ACPSessions.Interface
   readonly catalog: ACPCatalog.Interface
@@ -478,7 +478,7 @@ export const make = Effect.fnUntraced(function* (input: {
   } satisfies Interface
 })
 
-function subagentCost(client: OpenCodeClient, sessionID: Session.ID): Effect.Effect<number, ACPError.Error> {
+function subagentCost(client: KrnlClient, sessionID: Session.ID): Effect.Effect<number, ACPError.Error> {
   return Stream.paginate(undefined, (cursor: Session.ListCursor | undefined) =>
     client.session.list(cursor ? { cursor, limit: 100 } : { parentID: sessionID, limit: 100 }).pipe(
       Effect.catch(ACPClient.classify),

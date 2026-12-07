@@ -1,11 +1,11 @@
 import "@/index.css"
 import { VoiceProvider } from "@/voice/context"
 import { VoiceOverlay } from "@/voice/composer"
-import { DialogProvider } from "@opencode/ui/context/dialog"
-import { FileComponentProvider } from "@opencode/ui/context/file"
-import { installFocusRescue } from "@opencode/ui/context/focus-rescue"
-import { Font } from "@opencode/ui/font"
-import { ThemeProvider } from "@opencode/ui/theme/context"
+import { DialogProvider } from "@krnl/ui/context/dialog"
+import { FileComponentProvider } from "@krnl/ui/context/file"
+import { installFocusRescue } from "@krnl/ui/context/focus-rescue"
+import { Font } from "@krnl/ui/font"
+import { ThemeProvider } from "@krnl/ui/theme/context"
 import { MetaProvider, Title } from "@solidjs/meta"
 import { type BaseRouterProps, Router } from "@solidjs/router"
 import { QueryClient, QueryClientProvider } from "@tanstack/solid-query"
@@ -62,7 +62,7 @@ function BodyTypography() {
 
 // Prod crashes reach Sentry only when someone clicks Report; other channels send them as they happen.
 // Builds that set no channel, such as the web app's, count as prod.
-const CAPTURES_CRASHES = ["local", "dev", "beta"].includes(import.meta.env.VITE_OPENCODE_CHANNEL ?? "")
+const CAPTURES_CRASHES = ["local", "dev", "beta"].includes(import.meta.env.VITE_KRNL_CHANNEL ?? "")
 
 export function AppBaseProviders(
   props: ParentProps<{

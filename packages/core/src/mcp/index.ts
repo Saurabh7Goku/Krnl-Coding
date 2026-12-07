@@ -1,9 +1,9 @@
 export * as Mcp from "./index.js"
 
-import { Mcp } from "@opencode/schema/mcp"
-import { McpEvent } from "@opencode/schema/mcp-event"
-import { ephemeral } from "@opencode/schema/event"
-import type { Session } from "@opencode/schema/session"
+import { Mcp } from "@krnl/schema/mcp"
+import { McpEvent } from "@krnl/schema/mcp-event"
+import { ephemeral } from "@krnl/schema/event"
+import type { Session } from "@krnl/schema/session"
 import type { Transport } from "@modelcontextprotocol/client"
 import { createHash } from "node:crypto"
 import { isDeepStrictEqual } from "node:util"
@@ -29,8 +29,8 @@ import {
   Types,
 } from "effect"
 import { FetchHttpClient } from "effect/http"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
-import { httpFetch } from "@opencode/util/effect/app-node-platform"
+import { makeLocationNode } from "@krnl/util/effect/app-node"
+import { httpFetch } from "@krnl/util/effect/app-node-platform"
 import { Credential } from "../credential.js"
 import { Bus } from "../bus.js"
 import { Environment } from "../environment/index.js"
@@ -40,8 +40,8 @@ import { Integration } from "../integration.js"
 import { KV } from "../kv.js"
 import { KeyedMutex } from "../effect/keyed-mutex.js"
 import { Location } from "../location.js"
-import { Hash } from "@opencode/util/hash"
-import { waitForAbort } from "@opencode/util/process"
+import { Hash } from "@krnl/util/hash"
+import { waitForAbort } from "@krnl/util/process"
 import { State } from "../state.js"
 import type { McpClient } from "./client.js"
 import { EventStreamRejectedError, EventStreamTerminatedError, reopen } from "./event-stream.js"
@@ -283,7 +283,7 @@ export interface Interface extends State.Transformable<Editor> {
   readonly subscriptions: () => Effect.Effect<ReadonlyArray<Subscription>>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/MCP") {}
+export class Service extends Context.Service<Service, Interface>()("@krnl/MCP") {}
 
 /**
  * Why `subscribe` cannot follow a server's events.
@@ -1369,7 +1369,7 @@ export const layer = (options?: Options) =>
                     tool: input.name,
                     message:
                       error instanceof McpError.ReplyLostError
-                        ? `MCP tool "${input.name}" on ${owner} "${server}" lost its reply before it finished. It may already have run, and OpenCode did not repeat it. Check before calling it again.`
+                        ? `MCP tool "${input.name}" on ${owner} "${server}" lost its reply before it finished. It may already have run, and Krnl did not repeat it. Check before calling it again.`
                         : `MCP tool "${input.name}" on ${owner} "${server}" failed: ${error.message}`,
                   }),
             )
@@ -1393,7 +1393,7 @@ export const layer = (options?: Options) =>
                   ? new ToolCallError({
                       server,
                       tool: input.name,
-                      message: `MCP tool "${input.name}" on server "${server}" was interrupted when the connection was replaced. It may already have run, and OpenCode did not repeat it. Check before calling it again.`,
+                      message: `MCP tool "${input.name}" on server "${server}" was interrupted when the connection was replaced. It may already have run, and Krnl did not repeat it. Check before calling it again.`,
                     })
                   : error,
               ),

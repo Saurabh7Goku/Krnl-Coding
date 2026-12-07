@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "opencode HttpApi",
+    "title": "krnl HttpApi",
     "version": "0.0.1",
     "description": "Experimental HttpApi surface for selected instance routes."
   },
@@ -1148,7 +1148,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "Opaque to OpenCode. Child sessions inherit the parent's metadata unless you pass your own."
+                    "description": "Opaque to Krnl. Child sessions inherit the parent's metadata unless you pass your own."
                   },
                   "permissions": {
                     "anyOf": [
@@ -8059,7 +8059,7 @@
         "operationId": "experimental.mcp.client.token",
         "parameters": [
           {
-            "name": "x-opencode-ticket",
+            "name": "x-krnl-ticket",
             "in": "header",
             "schema": {
               "type": "string"
@@ -11479,7 +11479,7 @@
             "required": true
           },
           {
-            "name": "x-opencode-ticket",
+            "name": "x-krnl-ticket",
             "in": "header",
             "schema": {
               "type": "string"
@@ -12345,7 +12345,7 @@
             "required": true
           },
           {
-            "name": "x-opencode-ticket",
+            "name": "x-krnl-ticket",
             "in": "header",
             "schema": {
               "type": "string"
@@ -12550,7 +12550,7 @@
             }
           }
         },
-        "description": "Stream persistent PTY output through the OpenCode server.",
+        "description": "Stream persistent PTY output through the Krnl server.",
         "summary": "Connect to a persistent PTY",
         "x-websocket": true
       }
@@ -13130,7 +13130,7 @@
             }
           }
         },
-        "description": "Upgrade to a binary WebSocket carrying multiplexed TCP streams for one live desktop browser attachment. Requires a short-lived, single-use attachment-bound ticket in the x-opencode-browser-ticket header minted through authenticated browser RPC. Never accepts a session ID or browser cookie alone. Experimental: may change without compatibility guarantees.",
+        "description": "Upgrade to a binary WebSocket carrying multiplexed TCP streams for one live desktop browser attachment. Requires a short-lived, single-use attachment-bound ticket in the x-krnl-browser-ticket header minted through authenticated browser RPC. Never accepts a session ID or browser cookie alone. Experimental: may change without compatibility guarantees.",
         "summary": "Open a browser attachment binary stream tunnel",
         "x-websocket": true
       }
@@ -18414,7 +18414,7 @@
             }
           }
         },
-        "description": "Return the OpenCode Go allowance and Console budgets of the OpenCode Console workspace the location is signed in to, or null when it isn't signed in.",
+        "description": "Return the Krnl Go allowance and Console budgets of the Krnl Console workspace the location is signed in to, or null when it isn't signed in.",
         "summary": "Get usage limits"
       }
     },
@@ -20407,7 +20407,7 @@
               "project_overlay": {
                 "type": "boolean"
               },
-              "opencode_api": {
+              "krnl_api": {
                 "type": "boolean"
               },
               "mcp_skills": {
@@ -28643,7 +28643,7 @@
         "properties": {
           "interrupted": {
             "type": "boolean",
-            "description": "Whether an active execution owned by this OpenCode process was interrupted."
+            "description": "Whether an active execution owned by this Krnl process was interrupted."
           }
         },
         "required": ["interrupted"],

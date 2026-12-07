@@ -1,5 +1,5 @@
-use opencode_api::error::{DeclaredError, TaggedError};
-use opencode_api::generated::*;
+use krnl_api::error::{DeclaredError, TaggedError};
+use krnl_api::generated::*;
 use serde_json::json;
 
 #[test]

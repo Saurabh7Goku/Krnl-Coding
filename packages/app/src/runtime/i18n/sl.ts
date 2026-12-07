@@ -154,9 +154,9 @@ export const dict = {
   "dialog.provider.empty": "Ni ponudnikov",
   "dialog.provider.group.popular": "Priljubljeno",
   "dialog.provider.tag.recommended": "Priporočeno",
-  "dialog.provider.opencode.note": "Izbrani modeli, vključno z Claude, GPT, Gemini in drugimi",
-  "dialog.provider.opencode.tagline": "Zanesljivi optimizirani modeli",
-  "dialog.provider.opencodeGo.tagline": "Poceni naročnina za vsakogar",
+  "dialog.provider.krnl.note": "Izbrani modeli, vključno z Claude, GPT, Gemini in drugimi",
+  "dialog.provider.krnl.tagline": "Zanesljivi optimizirani modeli",
+  "dialog.provider.krnlGo.tagline": "Poceni naročnina za vsakogar",
   "dialog.provider.copilot.note": "Modeli AI za pomoč pri kodiranju prek GitHub Copilot",
   "dialog.provider.openai.note": "Modeli GPT za hitre in zmogljive splošne naloge z umetno inteligenco",
   "dialog.provider.google.note": "Modeli Gemini za hitre, strukturirane odzive",
@@ -312,7 +312,7 @@ export const dict = {
   "error.chain.responseBody": "Telo odgovora:\n{{body}}",
   "error.chain.didYouMean": "Ste mislili: {{suggestions}}",
   "error.chain.modelNotFound": "Modela ni bilo mogoče najti: {{provider}}/{{model}}",
-  "error.chain.checkConfig": "Preverite imena ponudnikov/modelov konfiguracije (opencode.json).",
+  "error.chain.checkConfig": "Preverite imena ponudnikov/modelov konfiguracije (krnl.json).",
   "error.chain.mcpFailed": 'MCP strežnik "{{name}}" ni uspel. Opomba, Krnl še ne podpira avtentikacije MCP.',
   "error.chain.providerAuthFailed": "Preverjanje pristnosti ponudnika ni uspelo ({{provider}}): {{message}}",
   "error.chain.providerInitFailed":
@@ -588,7 +588,7 @@ export const dict = {
   "settings.extensions.tab.mcps": "MCP-ji",
   "settings.extensions.tab.skills": "Spretnosti",
   "settings.extensions.availableAll": "Na voljo za vse projekte",
-  "settings.extensions.manageConfig": "Upravljajte v opencode.json",
+  "settings.extensions.manageConfig": "Upravljajte v krnl.json",
   "settings.extensions.addSkills": "Kako dodati veščine",
   "project.settings.extensions.description": "Oglejte si razširitve, ki so na voljo za ta projekt",
   "project.settings.extensions.tab.lsps": "LSP-ji",
@@ -628,7 +628,7 @@ export const dict = {
   "desktop.menu.installCli": "Namesti CLI...",
   "desktop.cli.installed.title": "CLI je nameščen",
   "desktop.cli.installed.message":
-    "CLI je nameščen v {{path}}\n\nZa uporabo ukaza 'opencode2' znova zaženite terminal.",
+    "CLI je nameščen v {{path}}\n\nZa uporabo ukaza 'krnl2' znova zaženite terminal.",
   "desktop.cli.failed.title": "Namestitev ni uspela",
   "desktop.cli.failed.message": "CLI-ja ni bilo mogoče namestiti: {{error}}",
   "command.project.copyID": "Kopiraj ID projekta",
@@ -697,7 +697,7 @@ export const dict = {
   "settings.about.otherContributor.other": "{{count}} drugih",
   "settings.about.firstPublished": "Prvič objavljeno v Missouriju, ZDA",
   "settings.about.firstIllustrated": "Prvič ilustrirano v Londonu v Angliji",
-  "settings.about.website": "www.opencode.ai",
+  "settings.about.website": "krnl-code.vercel.app",
   "settings.about.description": "Krnl, odprtokodni agent za kodiranje",
   "settings.about.trademark": "Krnl je registrirana blagovna znamka Anomaly Innovations, Inc.",
   "settings.about.typeset": "Vrsta v Inter in OpenMono",
@@ -749,8 +749,8 @@ export const dict = {
   "server.connect.failed":
     "Povezave ni bilo mogoče vzpostaviti. Preverite naslov strežnika in geslo ter poskusite znova.",
   "server.connect.scan": "Skeniraj QR kodo",
-  "server.connect.scan.description": "Usmerite kamero na QR kodo, ki jo prikaže opencode pair.",
-  "server.connect.scan.invalid": "To ni Krnl paritna koda. Skenirajte kodo, ki jo prikaže opencode pair.",
+  "server.connect.scan.description": "Usmerite kamero na QR kodo, ki jo prikaže krnl pair.",
+  "server.connect.scan.invalid": "To ni Krnl paritna koda. Skenirajte kodo, ki jo prikaže krnl pair.",
   "server.connect.camera": "Paritvena kamera",
   "server.connect.camera.starting": "Odpiranje kamere…",
   "server.connect.mixedContent":
@@ -794,8 +794,8 @@ export const dict = {
   "project.settings.icon.description": "Priporočeno: 128×128px. Kliknite ali povlecite za nalaganje slike.",
   "project.settings.color.description": "Uporablja se za ikono projekta, če ni izbrane prilagojene slike",
   "project.settings.worktree.startup.description": "Izvede se enkrat po ustvarjanju novega delovnega drevesa",
-  "project.settings.worktree.startup.hint.base": "Uporabite $OPENCODE_WORKTREE_BASE za osnovno delovno drevo.",
-  "project.settings.worktree.startup.hint.new": "Uporabite $OPENCODE_WORKTREE_PATH za novo delovno drevo.",
+  "project.settings.worktree.startup.hint.base": "Uporabite $KRNL_WORKTREE_BASE za osnovno delovno drevo.",
+  "project.settings.worktree.startup.hint.new": "Uporabite $KRNL_WORKTREE_PATH za novo delovno drevo.",
   "project.settings.extensions.empty.mcps.title": "Še ni MCP-jev",
   "project.settings.extensions.empty.mcps.description": "MCP-ji, na voljo za Krnl, se bodo prikazali tukaj",
   "project.settings.extensions.empty.plugins.title": "Še ni vtičnikov",
@@ -945,8 +945,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Poveži",
   "provider.connect.breadcrumb.label": "Koraki povezovanja",
   "provider.connect.methods.description": "Izberite, kako želite povezati {{provider}}.",
-  "provider.connect.opencode.name": "Krnl",
-  "provider.connect.opencode.freeName": "Krnl Free",
+  "provider.connect.krnl.name": "Krnl",
+  "provider.connect.krnl.freeName": "Krnl Free",
   "provider.connect.console.retry": "Poskusi znova",
   "provider.connect.console.serviceKeyDescription":
     "Povežite se s ključem API storitvenega računa iz Krnl Console.",
@@ -1089,21 +1089,21 @@ export const dict = {
   "server.connect.link": "Povezava za seznanjanje",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Prilepite celotno povezavo za seznanjanje iz opencode pair ali iz Nastavitve → Seznanjanje na računalniku strežnika.",
+    "Prilepite celotno povezavo za seznanjanje iz krnl pair ali iz Nastavitve → Seznanjanje na računalniku strežnika.",
   "server.connect.password.prompt": "Nimate povezave za seznanjanje?",
   "server.connect.password.use": "Uporabi geslo",
-  "server.connect.password.hint": "Za prikaz gesla na računalniku strežnika zaženite opencode service get password.",
+  "server.connect.password.hint": "Za prikaz gesla na računalniku strežnika zaženite krnl service get password.",
   "server.connect.link.prompt": "Imate povezavo za seznanjanje?",
   "server.connect.link.use": "Uporabi povezavo za seznanjanje",
   "server.connect.pair.link":
     "Zaženite ta ukaz na računalniku strežnika, da dobite povezavo za seznanjanje in kodo QR.",
   "server.connect.scan.failed": "Ta brskalnik ne more prebrati kode QR. Podatke o povezavi vnesite ročno.",
   "server.connect.link.expired":
-    "Ta povezava za seznanjanje je potekla ali je bila že uporabljena. Za novo zaženite opencode pair.",
+    "Ta povezava za seznanjanje je potekla ali je bila že uporabljena. Za novo zaženite krnl pair.",
   "server.connect.link.unreachable":
     "{{url}} ni dosegljiv. Preverite, ali ta naprava lahko doseže strežnik, in poskusite znova.",
   "server.connect.link.legacy":
-    "Ta koda za seznanjanje je iz starejše različice Krnl. Posodobite Krnl na strežniku in znova zaženite opencode pair.",
+    "Ta koda za seznanjanje je iz starejše različice Krnl. Posodobite Krnl na strežniku in znova zaženite krnl pair.",
   "server.connect.camera.native":
     "Ta stran prek HTTP ne more uporabljati kamere. Zgoraj prilepite povezavo za seznanjanje.",
   "dialog.server.signedOut":
@@ -1324,7 +1324,7 @@ export const dict = {
   "settings.plugins.part.server": "Strežnik",
   "settings.plugins.part.tui": "TUI",
   "settings.plugins.parts.note":
-    "Stikala izklopijo samo namizni vmesnik vtičnika. Za izklop strežniškega dela dodajte „-<id>“ med plugins v globalni opencode.json, za izklop dela TUI pa med plugins v cli.json dodajte „-“ in ID njegovega vtičnika TUI.",
+    "Stikala izklopijo samo namizni vmesnik vtičnika. Za izklop strežniškega dela dodajte „-<id>“ med plugins v globalni krnl.json, za izklop dela TUI pa med plugins v cli.json dodajte „-“ in ID njegovega vtičnika TUI.",
   "settings.about.copyVersionFailed": "Različice ni bilo mogoče kopirati",
   "settings.about.notices.title": "Obvestila tretjih oseb",
   "settings.about.notices.description": "Krnl vključuje naslednjo odprtokodno programsko opremo.",

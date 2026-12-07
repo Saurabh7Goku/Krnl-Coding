@@ -2,12 +2,12 @@
 
 use std::collections::{HashMap, HashSet};
 
-use opencode_api::generated::{ModelInfo, ModelInfoStatus, ProviderInfo};
-use opencode_api::js::locale_compare;
-use opencode_local::model_pref::Model;
-use opencode_ui::fuzzy;
-use opencode_ui::keymap::Slash;
-use opencode_ui::select::{ActionRun, SelectAction};
+use krnl_api::generated::{ModelInfo, ModelInfoStatus, ProviderInfo};
+use krnl_api::js::locale_compare;
+use krnl_local::model_pref::Model;
+use krnl_ui::fuzzy;
+use krnl_ui::keymap::Slash;
+use krnl_ui::select::{ActionRun, SelectAction};
 
 use crate::local::{Local, ModelIndex};
 use crate::prelude::*;
@@ -55,14 +55,14 @@ struct Catalog {
     marker: Color,
 }
 
-/// `sortModelOptions`: OpenCode Go, then OpenCode, then by provider name, free models first; stable otherwise.
+/// `sortModelOptions`: Krnl Go, then Krnl, then by provider name, free models first; stable otherwise.
 fn sort_rows<R: std::borrow::Borrow<Row>>(rows: &mut [R], grouped: bool) {
     rows.sort_by(|a, b| {
         let (a, b) = (a.borrow(), b.borrow());
         let provider = if grouped {
-            (b.provider_id() == "opencode-go")
-                .cmp(&(a.provider_id() == "opencode-go"))
-                .then((b.provider_id() == "opencode").cmp(&(a.provider_id() == "opencode")))
+            (b.provider_id() == "krnl-go")
+                .cmp(&(a.provider_id() == "krnl-go"))
+                .then((b.provider_id() == "krnl").cmp(&(a.provider_id() == "krnl")))
         } else {
             std::cmp::Ordering::Equal
         };
@@ -90,7 +90,7 @@ fn open(local: &Rc<Local>, integration: Option<String>, filter: String) {
     );
 }
 
-fn build(cx: &Rc<opencode_ui::dialog::DialogCx>, local: &Rc<Local>, integration: Option<String>, filter: &str) -> View {
+fn build(cx: &Rc<krnl_ui::dialog::DialogCx>, local: &Rc<Local>, integration: Option<String>, filter: &str) -> View {
     // Favoriting does not reorder the list until the dialog is reopened, which a build in a new theme is not.
     let favorites = Rc::new(local.favorite());
     let saved = favorites.clone();
@@ -216,9 +216,9 @@ impl Catalog {
             recents.iter().filter(|item| !favorites_set.contains(&key(item))).cloned().collect();
         let recent_options = section(&recent_items, "Recent");
 
-        // OpenCode's own free models get their own group at the end of the list instead of joining "OpenCode".
+        // Krnl's own free models get their own group at the end of the list instead of joining "Krnl".
         let free_group =
-            |model: &ModelInfo| integration.is_none() && model.provider_id.0 == "opencode" && is_free(model);
+            |model: &ModelInfo| integration.is_none() && model.provider_id.0 == "krnl" && is_free(model);
         let mut rows: Vec<Row> = index
             .map(ModelIndex::models)
             .unwrap_or_default()

@@ -1,6 +1,6 @@
 //! Assistant text and streaming Markdown.
 
-use opencode_api::generated::{SessionMessageAssistant, SessionMessageAssistantText};
+use krnl_api::generated::{SessionMessageAssistant, SessionMessageAssistantText};
 use opentui::widget::Markdown;
 
 use super::super::find::FindPartId;
@@ -21,7 +21,7 @@ pub struct TextPart {
 
 impl TextPart {
     pub fn new(cx: &Context<'_>) -> Self {
-        let markdown = opencode_ui::markdown::view(cx.app, cx.theme, cx.syntax, cx.renderers, cx.conceal, true);
+        let markdown = krnl_ui::markdown::view(cx.app, cx.theme, cx.syntax, cx.renderers, cx.conceal, true);
         let links = session_links::attach(cx.tui, &markdown, cx.renderers);
         let root = View::new(cx.app).padding_edge(Edge::Left, 3).shrink(0.0).child(&markdown);
         Self { root, markdown, _links: links, find: FindMarkdown::default(), streaming: Cell::new(true) }
@@ -32,10 +32,10 @@ impl TextPart {
     }
 
     pub fn restyle(&self, cx: &Context<'_>) {
-        let colors = opencode_ui::markdown::view_colors(cx.theme, cx.syntax);
+        let colors = krnl_ui::markdown::view_colors(cx.theme, cx.syntax);
         let width = self.markdown.rect().width as u16;
-        opencode_plugin::claim::with_fence_width(width, || {
-            opencode_ui::markdown::restyle(&self.markdown, cx.theme, colors, cx.syntax);
+        krnl_plugin::claim::with_fence_width(width, || {
+            krnl_ui::markdown::restyle(&self.markdown, cx.theme, colors, cx.syntax);
         });
     }
 
@@ -49,7 +49,7 @@ impl TextPart {
         // A fence a plugin claims gets the Markdown's width before the Markdown is laid out.
         let laid = self.markdown.rect().width as u16;
         let width = if laid > 0 { laid } else { cx.content.saturating_sub(3) };
-        opencode_plugin::claim::with_fence_width(width, || self.show(cx, message, ordinal, part));
+        krnl_plugin::claim::with_fence_width(width, || self.show(cx, message, ordinal, part));
     }
 
     pub fn update_find(

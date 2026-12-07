@@ -2,23 +2,23 @@ import fs from "fs/promises"
 import path from "path"
 import { describe, expect, test } from "bun:test"
 import { Deferred, Effect, Fiber, Layer, Schema, Stream } from "effect"
-import { Config } from "@opencode/core/config"
-import { Directory, Document, type Entry, Event, Info } from "@opencode/schema/config"
-import { ConfigSkillPlugin } from "@opencode/core/config/plugin/skill"
-import { SkillFile } from "@opencode/core/config/plugin/skill-file"
-import { SkillScan } from "@opencode/core/config/plugin/skill-scan"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { Watcher } from "@opencode/core/filesystem/watcher"
-import { Bus } from "@opencode/core/bus"
-import { Credential } from "@opencode/core/credential"
-import { FSUtil } from "@opencode/util/fs-util"
-import { Global } from "@opencode/util/global"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Location } from "@opencode/core/location"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Skill } from "@opencode/core/skill"
-import { SkillDiscovery } from "@opencode/core/skill/discovery"
-import { WellKnown } from "@opencode/core/wellknown"
+import { Config } from "@krnl/core/config"
+import { Directory, Document, type Entry, Event, Info } from "@krnl/schema/config"
+import { ConfigSkillPlugin } from "@krnl/core/config/plugin/skill"
+import { SkillFile } from "@krnl/core/config/plugin/skill-file"
+import { SkillScan } from "@krnl/core/config/plugin/skill-scan"
+import { AppNodeBuilder } from "@krnl/core/effect/app-node-builder"
+import { Watcher } from "@krnl/core/filesystem/watcher"
+import { Bus } from "@krnl/core/bus"
+import { Credential } from "@krnl/core/credential"
+import { FSUtil } from "@krnl/util/fs-util"
+import { Global } from "@krnl/util/global"
+import { LayerNode } from "@krnl/util/effect/layer-node"
+import { Location } from "@krnl/core/location"
+import { AbsolutePath } from "@krnl/core/schema"
+import { Skill } from "@krnl/core/skill"
+import { SkillDiscovery } from "@krnl/core/skill/discovery"
+import { WellKnown } from "@krnl/core/wellknown"
 import { emptyCredentialNode, emptyWellknownNode } from "../fixture/config-nodes"
 import { advance, drain } from "../lib/clock"
 import { tmpdir } from "../fixture/tmpdir"
@@ -132,7 +132,7 @@ describe("SkillFile.parse", () => {
     expect(parse("disable-model-invocation: false")).not.toMatchObject({ skill: { autoinvoke: expect.anything() } })
     expect(parse("disable-model-invocation: maybe")).not.toMatchObject({ skill: { autoinvoke: expect.anything() } })
     expect(
-      parse("disable-model-invocation: true\nmetadata:\n  opencode/autoinvoke: true"),
+      parse("disable-model-invocation: true\nmetadata:\n  krnl/autoinvoke: true"),
     ).toMatchObject({ skill: { autoinvoke: true } })
   })
 
@@ -146,7 +146,7 @@ describe("SkillFile.parse", () => {
 name: Manual
 description: Manual only
 metadata:
-  opencode/autoinvoke: false
+  krnl/autoinvoke: false
 ---
 # manual`,
       ),
@@ -182,14 +182,14 @@ describe("ConfigSkillPlugin.Plugin", () => {
         Effect.gen(function* () {
           const claude = path.join(tmp.path, "claude")
           const agents = path.join(tmp.path, "agents")
-          const opencode = path.join(tmp.path, "opencode")
+          const krnl = path.join(tmp.path, "krnl")
           const home = path.join(tmp.path, "home")
           const directory = path.join(tmp.path, "project")
           const expected = [
             path.join(claude, "skills"),
             path.join(agents, "skills"),
-            path.join(opencode, "skill"),
-            path.join(opencode, "skills"),
+            path.join(krnl, "skill"),
+            path.join(krnl, "skills"),
             path.join(home, "shared"),
             path.join(directory, "relative"),
           ]
@@ -197,7 +197,7 @@ describe("ConfigSkillPlugin.Plugin", () => {
 
           yield* startEntries(
             [
-              new Directory({ type: "directory", path: AbsolutePath.make(opencode) }),
+              new Directory({ type: "directory", path: AbsolutePath.make(krnl) }),
               new Document({ type: "document", info: decode({ skills: ["~/shared", "./relative"] }) }),
             ],
             directory,
@@ -570,7 +570,7 @@ describe("ConfigSkillPlugin.Plugin", () => {
           )
           yield* Effect.yieldNow
 
-          yield* configTest.emitChange({ type: "update", path: path.join(tmp.path, "opencode.json") })
+          yield* configTest.emitChange({ type: "update", path: path.join(tmp.path, "krnl.json") })
           yield* configTest.emitChange({ type: "create", path: path.join(tmp.path, "commands", "review.md") })
           yield* configTest.emitChange({ type: "create", path: path.join(tmp.path, "agents", "reviewer.md") })
           yield* drain

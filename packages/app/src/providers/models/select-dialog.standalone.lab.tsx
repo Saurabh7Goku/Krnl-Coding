@@ -1,6 +1,6 @@
-import type { UsageLimitsInfo } from "@opencode/client/promise"
-import { Button } from "@opencode/ui/button"
-import { useDialog } from "@opencode/ui/context/dialog"
+import type { UsageLimitsInfo } from "@krnl/client/promise"
+import { Button } from "@krnl/ui/button"
+import { useDialog } from "@krnl/ui/context/dialog"
 import { onMount } from "solid-js"
 import { createStore } from "solid-js/store"
 import { DialogLabRuntime } from "@/lab/dialog-runtime"
@@ -27,7 +27,7 @@ function makeModel(input: {
     api: {
       id: input.id,
       url: `https://api.${input.providerID}.example/v1`,
-      npm: `@opencode/ai/providers/${input.providerID}`,
+      npm: `@krnl/ai/providers/${input.providerID}`,
     },
     name: input.name,
     family: input.family,
@@ -64,8 +64,8 @@ const models: LabModel[] = [
   makeModel({
     id: "kimi-k3",
     name: "Kimi K3",
-    providerID: "opencode-go",
-    providerName: "OpenCode Go",
+    providerID: "krnl-go",
+    providerName: "Krnl Go",
     family: "kimi",
     inputCost: 1,
     outputCost: 3,
@@ -74,8 +74,8 @@ const models: LabModel[] = [
   makeModel({
     id: "big-pickle",
     name: "Big Pickle",
-    providerID: "opencode",
-    providerName: "OpenCode Zen",
+    providerID: "krnl",
+    providerName: "Krnl Zen",
     family: "pickle",
     inputCost: 0,
     outputCost: 0,
@@ -83,8 +83,8 @@ const models: LabModel[] = [
   makeModel({
     id: "claude-opus-5-5",
     name: "Claude Opus 5.5",
-    providerID: "opencode",
-    providerName: "OpenCode Zen",
+    providerID: "krnl",
+    providerName: "Krnl Zen",
     family: "claude-opus",
     inputCost: 5,
     outputCost: 25,
@@ -118,13 +118,13 @@ const manyModels: LabModel[] = [
   ),
 ]
 
-// A Console workspace's catalog, its free model, a paid model of OpenCode's own and its Go models, beside Anthropic.
+// A Console workspace's catalog, its free model, a paid model of Krnl's own and its Go models, beside Anthropic.
 const workspaceModels: LabModel[] = [
   ...[
     { id: "big-pickle", name: "Big Pickle", family: "pickle", inputCost: 0, outputCost: 0 },
     { id: "claude-opus-5-5", name: "Claude Opus 5.5", family: "claude-opus", inputCost: 5, outputCost: 25 },
   ].map((model) =>
-    makeModel({ ...model, providerID: "opencode", providerName: "Personal / OpenCode", integrationID: "opencode" }),
+    makeModel({ ...model, providerID: "krnl", providerName: "Personal / Krnl", integrationID: "krnl" }),
   ),
   ...[
     { id: "kimi-k3", name: "Kimi K3", family: "kimi" },
@@ -132,9 +132,9 @@ const workspaceModels: LabModel[] = [
   ].map((model) =>
     makeModel({
       ...model,
-      providerID: "opencode-go",
-      providerName: "Personal / OpenCode Go",
-      integrationID: "opencode",
+      providerID: "krnl-go",
+      providerName: "Personal / Krnl Go",
+      integrationID: "krnl",
       inputCost: 1,
       outputCost: 3,
     }),
@@ -145,10 +145,10 @@ const workspaceModels: LabModel[] = [
 // The sign-in accounts, the active one first, and an API key the picker's menu leaves out.
 const consoleAccounts = (...labels: string[]) => [
   {
-    id: "opencode",
-    name: "OpenCode Console",
+    id: "krnl",
+    name: "Krnl Console",
     methods: [
-      { type: "oauth" as const, id: "console", label: "OpenCode Console account" },
+      { type: "oauth" as const, id: "console", label: "Krnl Console account" },
       { type: "key" as const, label: "API key (service account)" },
     ],
     connections: [
@@ -174,7 +174,7 @@ const goUsage = (percents: [number, number, number], limited = false): UsageLimi
   })
 
   return {
-    workspace: { id: "wrk_lab", name: "Personal", usageURL: "https://opencode.ai/workspace/wrk_lab/usage" },
+    workspace: { id: "wrk_lab", name: "Personal", usageURL: "https://krnl-code.vercel.app/workspace/wrk_lab/usage" },
     go: { rolling: window(percents[0], 2), weekly: window(percents[1], 96), monthly: window(percents[2], 432) },
     budgets: [],
   }
@@ -194,7 +194,7 @@ function SelectorLab(props: {
   const dialog = useDialog()
 
   const [store, setStore] = createStore<{ current: string; favorite: string[]; variant?: string }>({
-    current: props.empty ? "" : "opencode:claude-opus-5-5",
+    current: props.empty ? "" : "krnl:claude-opus-5-5",
     favorite: props.many
       ? ["anthropic:claude-sonnet-5", "zeta:zz-model-24"]
       : props.favorite
@@ -282,7 +282,7 @@ export const LongList = {
 export const ProviderOnly = {
   render: () => (
     <DialogLabRuntime>
-      <SelectorLab provider="opencode" />
+      <SelectorLab provider="krnl" />
     </DialogLabRuntime>
   ),
 }
@@ -295,7 +295,7 @@ export const NoModels = {
   ),
 }
 
-/** Signed in to a Console workspace with Go, with another OpenCode account to switch to. */
+/** Signed in to a Console workspace with Go, with another Krnl account to switch to. */
 export const Workspace = {
   render: () => (
     <DialogLabRuntime integrations={consoleAccounts("Personal", "Acme")}>

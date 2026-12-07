@@ -1,7 +1,7 @@
-import type { CommandApi } from "@opencode/client/effect/api"
-import type { PromptInput } from "@opencode/schema/prompt-input"
-import type { Session } from "@opencode/schema/session"
-import type { SessionInbox } from "@opencode/schema/session-inbox"
+import type { CommandApi } from "@krnl/client/effect/api"
+import type { PromptInput } from "@krnl/schema/prompt-input"
+import type { Session } from "@krnl/schema/session"
+import type { SessionInbox } from "@krnl/schema/session-inbox"
 import type { Effect } from "effect"
 import type { Transform } from "./registration.js"
 

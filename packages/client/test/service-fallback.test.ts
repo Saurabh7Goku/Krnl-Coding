@@ -21,6 +21,6 @@ test("an empty XDG_STATE_HOME resolves like an unset one", () => {
 })
 
 test("an absolute XDG_STATE_HOME is used as the state directory", () => {
-  process.env["XDG_STATE_HOME"] = "/tmp/opencode-state"
-  expect(fallback()).toBe(join("/tmp/opencode-state", "krnl", "service.json"))
+  process.env["XDG_STATE_HOME"] = "/tmp/krnl-state"
+  expect(fallback()).toBe(join("/tmp/krnl-state", "krnl", "service.json"))
 })

@@ -1,13 +1,13 @@
 import { describe, expect } from "bun:test"
 import { Effect } from "effect"
-import { App } from "@opencode/core/app"
-import { Credential } from "@opencode/core/credential"
-import { Integration } from "@opencode/core/integration"
-import { Plugin } from "@opencode/core/plugin"
-import { PluginHost } from "@opencode/core/plugin/host"
-import { revoke, XAIPlugin } from "@opencode/core/plugin/provider/xai"
-import { Model } from "@opencode/core/model"
-import { Provider } from "@opencode/core/provider"
+import { App } from "@krnl/core/app"
+import { Credential } from "@krnl/core/credential"
+import { Integration } from "@krnl/core/integration"
+import { Plugin } from "@krnl/core/plugin"
+import { PluginHost } from "@krnl/core/plugin/host"
+import { revoke, XAIPlugin } from "@krnl/core/plugin/provider/xai"
+import { Model } from "@krnl/core/model"
+import { Provider } from "@krnl/core/provider"
 import { testEffect } from "../lib/effect"
 import { PluginTestLayer } from "./fixture"
 
@@ -122,7 +122,7 @@ describe("XAIPlugin", () => {
       const providerID = Provider.ID.make("xai")
       yield* providers.transform((editor) => {
         editor.update(providerID, (provider) => {
-          provider.package = "@opencode/ai/providers/xai"
+          provider.package = "@krnl/ai/providers/xai"
           provider.activation = "enabled"
         })
         editor.models.update(providerID, Model.ID.make("grok-4.6"), () => {})

@@ -1,8 +1,8 @@
-import { Generate } from "@opencode/core/generate"
-import { VideoGeneration } from "@opencode/core/video-generation"
-import { Location } from "@opencode/core/location"
-import { LocationServiceMap } from "@opencode/core/location-services"
-import { AbsolutePath } from "@opencode/core/schema"
+import { Generate } from "@krnl/core/generate"
+import { VideoGeneration } from "@krnl/core/video-generation"
+import { Location } from "@krnl/core/location"
+import { LocationServiceMap } from "@krnl/core/location-services"
+import { AbsolutePath } from "@krnl/core/schema"
 import {
   VideoNotFoundError,
   InvalidRequestError,
@@ -10,10 +10,10 @@ import {
   ProviderRequestError,
   ServiceUnavailableError,
   UnsupportedModelError,
-} from "@opencode/protocol/errors"
-import type { DecisionRequest, VideoID, ImageRequest, VideoRequest } from "@opencode/schema/generate"
-import { Global } from "@opencode/util/global"
-import { Model } from "@opencode/schema/model"
+} from "@krnl/protocol/errors"
+import type { DecisionRequest, VideoID, ImageRequest, VideoRequest } from "@krnl/schema/generate"
+import { Global } from "@krnl/util/global"
+import { Model } from "@krnl/schema/model"
 import { Effect } from "effect"
 import { HttpApiBuilder } from "effect/http-api"
 import { Api } from "../api"

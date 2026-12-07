@@ -1,4 +1,4 @@
-import type { ProjectListOutput, SessionInfo } from "@opencode/client/promise"
+import type { ProjectListOutput, SessionInfo } from "@krnl/client/promise"
 import { createMemoryHistory, MemoryRouter, Route } from "@solidjs/router"
 import { createEffect, on, Show } from "solid-js"
 import {
@@ -116,8 +116,8 @@ export function NavigationLab(props: { preset: Preset; width: number }) {
   }
 
   const storage = createMemoryStorage()
-  storage("opencode.window.navigation.dat").setItem("tabs", JSON.stringify(tabs))
-  storage("opencode.global.dat").setItem("sidebar.view", JSON.stringify(view))
+  storage("krnl.window.navigation.dat").setItem("tabs", JSON.stringify(tabs))
+  storage("krnl.global.dat").setItem("sidebar.view", JSON.stringify(view))
 
   const platform: Platform = {
     platform: "desktop",

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import type { Installed } from "@opencode/plugin/gui/host"
+import type { Installed } from "@krnl/plugin/gui/host"
 import {
   createStartupGateState,
   selectDisabled,

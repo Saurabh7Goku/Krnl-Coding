@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
-import { useI18n } from "@opencode/ui/context/i18n"
+import { useI18n } from "@krnl/ui/context/i18n"
 import { Predicate } from "effect"
-import type { SessionMessageInfo } from "@opencode/client/promise"
+import type { SessionMessageInfo } from "@krnl/client/promise"
 import { currentToolImages } from "../message/current-tool-state"
 import { labTool } from "../lab/current-session-scenarios"
 import { timelinePresets } from "../timeline/detail"
@@ -462,7 +462,7 @@ describe("Code Mode flattening in New timeline", () => {
 
   test("splitToolNamespace splits raw namespace and method cleanly", () => {
     expect(splitToolNamespace("figma.get_frame")).toEqual({ namespace: "figma", method: "get_frame" })
-    expect(splitToolNamespace("opencode.session.read")).toEqual({ namespace: "opencode", method: "session.read" })
+    expect(splitToolNamespace("krnl.session.read")).toEqual({ namespace: "krnl", method: "session.read" })
     expect(splitToolNamespace("read")).toBeUndefined()
     expect(splitToolNamespace(".bad")).toBeUndefined()
     expect(splitToolNamespace("bad.")).toBeUndefined()

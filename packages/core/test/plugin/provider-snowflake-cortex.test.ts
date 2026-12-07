@@ -1,19 +1,19 @@
-import { ai, AI, Message } from "@opencode/ai/effect"
-import { RequestExecutor } from "@opencode/ai/internal"
-import { Agent } from "@opencode/core/agent"
-import { Credential } from "@opencode/core/credential"
-import { Integration } from "@opencode/core/integration"
-import { Location } from "@opencode/core/location"
-import { Model } from "@opencode/core/model"
-import { ModelResolver } from "@opencode/core/model-resolver"
-import { Plugin } from "@opencode/core/plugin"
-import { PluginHost } from "@opencode/core/plugin/host"
-import { PluginHooks } from "@opencode/core/plugin/hooks"
-import { SnowflakeCortexPlugin } from "@opencode/core/plugin/provider/snowflake-cortex"
-import { Provider } from "@opencode/core/provider"
-import { Session } from "@opencode/core/session"
-import { SessionModelRequest } from "@opencode/core/session/model-request"
-import { SessionModelTransport } from "@opencode/core/session/model-transport"
+import { ai, AI, Message } from "@krnl/ai/effect"
+import { RequestExecutor } from "@krnl/ai/internal"
+import { Agent } from "@krnl/core/agent"
+import { Credential } from "@krnl/core/credential"
+import { Integration } from "@krnl/core/integration"
+import { Location } from "@krnl/core/location"
+import { Model } from "@krnl/core/model"
+import { ModelResolver } from "@krnl/core/model-resolver"
+import { Plugin } from "@krnl/core/plugin"
+import { PluginHost } from "@krnl/core/plugin/host"
+import { PluginHooks } from "@krnl/core/plugin/hooks"
+import { SnowflakeCortexPlugin } from "@krnl/core/plugin/provider/snowflake-cortex"
+import { Provider } from "@krnl/core/provider"
+import { Session } from "@krnl/core/session"
+import { SessionModelRequest } from "@krnl/core/session/model-request"
+import { SessionModelTransport } from "@krnl/core/session/model-transport"
 import { expect } from "bun:test"
 import { Effect, Layer, Schedule, Stream } from "effect"
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http"
@@ -56,7 +56,7 @@ const fixture = Effect.fn(function* () {
   const host = yield* PluginHost.make(plugin, "test")
   yield* providers.transform((editor) => {
     editor.update(providerID, (provider) => {
-      provider.package = "@opencode/ai/providers/openai-compatible"
+      provider.package = "@krnl/ai/providers/openai-compatible"
       provider.settings = { baseURL: "https://${SNOWFLAKE_ACCOUNT}.snowflakecomputing.com/api/v2/cortex/v1" }
     })
     editor.models.update(providerID, modelID, () => {})
@@ -229,7 +229,7 @@ it.live("uses environment tokens rather than the account identifier and bypasses
           type: "env",
           name: "SNOWFLAKE_CORTEX_TOKEN",
         })
-        expect((yield* test.providers.get(providerID))?.package).toBe("@opencode/ai/providers/openai-compatible")
+        expect((yield* test.providers.get(providerID))?.package).toBe("@krnl/ai/providers/openai-compatible")
         expect(yield* test.hooks.has("aisdk", "sdk", providerID)).toBe(false)
 
         yield* test.stop

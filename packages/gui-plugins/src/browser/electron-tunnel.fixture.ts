@@ -2,10 +2,10 @@ import { createServer } from "node:http"
 import { WebSocketServer } from "@effect/platform-node/NodeWS"
 import electron from "electron"
 import { Effect, Predicate } from "effect"
-import type { RpcClient } from "@opencode/client/effect/api"
-import type { Browser } from "@opencode/plugin-browser/rpc"
-import { BrowserTunnelHost, EgressPolicy, StreamMux, StreamWire } from "@opencode/plugin-browser/experimental/stream"
-import { SessionID } from "@opencode/schema/session-id"
+import type { RpcClient } from "@krnl/client/effect/api"
+import type { Browser } from "@krnl/plugin-browser/rpc"
+import { BrowserTunnelHost, EgressPolicy, StreamMux, StreamWire } from "@krnl/plugin-browser/experimental/stream"
+import { SessionID } from "@krnl/schema/session-id"
 import { createBrowserNetwork, type BrowserNetwork } from "./network"
 
 type ServerWs = InstanceType<typeof WebSocketServer>["clients"] extends Set<infer W> ? W : never
@@ -85,7 +85,7 @@ void electron.app.whenReady().then(async () => {
 
   tunnelServer.on("upgrade", (req, sock, head) => {
     const url = new URL(req.url ?? "/", "http://fixture")
-    const ticket = req.headers["x-opencode-browser-ticket"]
+    const ticket = req.headers["x-krnl-browser-ticket"]
 
     if (Predicate.isString(ticket) && ticket.length > 0 && !url.searchParams.has("ticket")) stats.ticketHeader = true
 

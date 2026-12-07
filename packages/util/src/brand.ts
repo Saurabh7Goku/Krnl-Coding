@@ -1,6 +1,6 @@
 /**
  * Krnl's product identity: the one place user-visible and OS-level brand values live.
- * Internal identifiers (package names, OPENCODE_* variables) deliberately stay upstream's.
+ * Internal identifiers (package names, KRNL_* variables) deliberately stay upstream's.
  */
 export const Brand = Object.freeze({
   name: "Krnl",

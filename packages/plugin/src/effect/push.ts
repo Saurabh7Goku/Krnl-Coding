@@ -1,5 +1,5 @@
-import type { Push } from "@opencode/schema/push"
-import type { Session } from "@opencode/schema/session"
+import type { Push } from "@krnl/schema/push"
+import type { Session } from "@krnl/schema/session"
 import type { Effect } from "effect"
 import type { Hooks } from "./registration.js"
 

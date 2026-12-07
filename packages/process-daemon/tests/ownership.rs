@@ -9,11 +9,11 @@ use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use base64::Engine;
-use opencode_pty::daemon::Registration;
-use opencode_pty::protocol::{
+use krnl_pty::daemon::Registration;
+use krnl_pty::protocol::{
     AttachmentRole, Envelope, Request, Response, read_frame, write_frame,
 };
-use opencode_pty::service::{ProcessInfo, ProcessMode};
+use krnl_pty::service::{ProcessInfo, ProcessMode};
 
 struct Daemon {
     child: Child,
@@ -29,7 +29,7 @@ impl Daemon {
             rand::random::<u128>()
         ));
         let directory = root.join("test");
-        let mut child = Command::new(env!("CARGO_BIN_EXE_opencode-pty"))
+        let mut child = Command::new(env!("CARGO_BIN_EXE_krnl-pty"))
             .args(["daemon", "--name", "test", "--runtime-dir"])
             .arg(&root)
             .stdin(Stdio::null())
@@ -225,7 +225,7 @@ fn owner_loss_stops_terminals_despite_blocked_clients() {
 
 #[test]
 fn subscription_delivers_final_exit_frame_before_closing() {
-    use opencode_pty::protocol::{SubscriptionEvent, read_subscription_event};
+    use krnl_pty::protocol::{SubscriptionEvent, read_subscription_event};
 
     let mut daemon = Daemon::start();
     let (owner, response) = daemon.own(None);
@@ -311,7 +311,7 @@ fn shutdown_ends_an_idle_subscription() {
 
 #[test]
 fn rename_is_served() {
-    use opencode_pty::protocol::{SubscriptionEvent, read_subscription_event};
+    use krnl_pty::protocol::{SubscriptionEvent, read_subscription_event};
 
     let mut daemon = Daemon::start();
     assert!(daemon.registration.features.is_empty());
@@ -565,7 +565,7 @@ fn stop_signals_stop_terminals_and_clean_up() {
                 value.id == probe.id
                     && !matches!(
                         value.lifecycle,
-                        opencode_pty::service::TerminalLifecycle::Running
+                        krnl_pty::service::TerminalLifecycle::Running
                     )
             });
             if exited {
@@ -657,7 +657,7 @@ fn pipe_processes_survive_handoff_and_stay_out_of_pty_lists() {
 
 #[test]
 fn pipe_processes_do_not_inherit_the_daemons_blocked_signals() {
-    use opencode_pty::service::TerminalLifecycle;
+    use krnl_pty::service::TerminalLifecycle;
 
     let mut daemon = Daemon::start();
     let (_owner, response) = daemon.own(None);

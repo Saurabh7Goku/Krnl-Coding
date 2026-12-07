@@ -18,9 +18,9 @@ test("brand values", () => {
   })
 })
 
-test("global data, config, cache and state live under krnl, never opencode", () => {
+test("global data, config, cache and state live under krnl, never krnl", () => {
   for (const dir of [Path.data, Path.config, Path.cache, Path.state]) {
     expect(path.basename(dir)).toBe("krnl")
-    expect(dir.toLowerCase()).not.toContain(`${path.sep}opencode`)
+    expect(dir.toLowerCase()).not.toContain(`${path.sep}krnl`)
   }
 })

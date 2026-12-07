@@ -1,5 +1,5 @@
-import type { UsageLimitsGo } from "@opencode/client/promise"
-import { Menu } from "@opencode/ui/menu"
+import type { UsageLimitsGo } from "@krnl/client/promise"
+import { Menu } from "@krnl/ui/menu"
 import { For } from "solid-js"
 import { useLanguage } from "@/runtime/i18n/language"
 import { Track } from "./dialog"
@@ -19,7 +19,7 @@ const DASH_HEIGHT = 4
 const HEIGHT = DASH_HEIGHT + 4
 
 /**
- * The OpenCode Go allowance on the model picker's OpenCode row: the 5-hour and weekly windows and the highest one in
+ * The Krnl Go allowance on the model picker's Krnl row: the 5-hour and weekly windows and the highest one in
  * words, opening every window and the way to the Usage dialog. Go usage shows only here, not in the composer.
  */
 export function GoMeter(props: { go: UsageLimitsGo; onViewAll: () => void }) {

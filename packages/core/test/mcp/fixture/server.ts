@@ -102,7 +102,7 @@ export function make(spec: Spec, state: State, changed: () => void) {
           content: typeof args.text === "string" ? [{ type: "text" as const, text: args.text }] : [],
           structuredContent: {
             args,
-            sessionID: request.params._meta?.["ai.opencode/sessionID"] ?? null,
+            sessionID: request.params._meta?.["ai.krnl/sessionID"] ?? null,
             progress: request.params._meta?.progressToken !== undefined,
           },
         })

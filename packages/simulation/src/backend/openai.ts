@@ -1,7 +1,7 @@
 import { Effect, Schema, Stream } from "effect"
 import { HttpClientResponse } from "effect/http"
 import { HttpClientError, TransportError } from "effect/http/HttpClientError"
-import { OpenAIChat } from "@opencode/ai/internal/protocols"
+import { OpenAIChat } from "@krnl/ai/internal/protocols"
 import { SimulationNetwork } from "./network"
 import { SimulatedProvider } from "./simulated-provider"
 

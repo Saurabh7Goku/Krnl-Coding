@@ -1,12 +1,12 @@
 export * as InstructionBuiltIns from "./builtins.js"
 
-import { makeLocationNode } from "@opencode/util/effect/app-node"
+import { makeLocationNode } from "@krnl/util/effect/app-node"
 import { Context, DateTime, Effect, Layer, Schema } from "effect"
-import { Global } from "@opencode/util/global"
+import { Global } from "@krnl/util/global"
 import { Location } from "../location.js"
 import { existsSync } from "node:fs"
 import { Instructions } from "./index.js"
-import { graphFor, startupMap } from "@opencode/codegraph/registry"
+import { graphFor, startupMap } from "@krnl/codegraph/registry"
 
 /** A session's working directory as the model writes it, when one is set. */
 export interface Cwd {
@@ -21,7 +21,7 @@ export interface Interface {
   readonly load: (input?: { readonly cwd?: Cwd }) => Effect.Effect<Instructions.List>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/InstructionBuiltIns") {}
+export class Service extends Context.Service<Service, Interface>()("@krnl/InstructionBuiltIns") {}
 
 const layer = Layer.effect(
   Service,
@@ -70,7 +70,7 @@ const layer = Layer.effect(
 )
 
 /** Off in core's own tests, whose fixtures name folders that do not exist, and for folders that are not on disk. */
-const codeGraphEnabled = (directory: string) => process.env.OPENCODE_TEST_HOME === undefined && existsSync(directory)
+const codeGraphEnabled = (directory: string) => process.env.KRNL_TEST_HOME === undefined && existsSync(directory)
 
 const codeGraphInstruction = (project: { readonly id: string; readonly directory: string }, dataDir: string) =>
   Instructions.make({

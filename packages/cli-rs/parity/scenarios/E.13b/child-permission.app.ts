@@ -24,7 +24,7 @@ export default defineApp({
     },
     { method: "POST", path: "/api/session/ses_c/permission/per_1/reply", status: 204 },
     // The Rust prompt under the child's composer mounts its footer, which reads the goal; TS mounts no prompt here.
-    { method: "POST", path: "/api/rpc/opencode.goal/get", json: { output: null } },
+    { method: "POST", path: "/api/rpc/krnl.goal/get", json: { output: null } },
   ],
   steps: [
     // Since `@opentui/core` 0.9.9, TS can draw the prompt while its tab is still the child's, before the tab moves to

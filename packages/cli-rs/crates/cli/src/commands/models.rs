@@ -1,6 +1,6 @@
-use opencode_api::client::Client;
-use opencode_api::generated::ModelListInput;
-use opencode_util::error;
+use krnl_api::client::Client;
+use krnl_api::generated::ModelListInput;
+use krnl_util::error;
 use serde_json::Value;
 
 use super::Context;
@@ -19,7 +19,7 @@ pub fn run(context: &Context) -> error::Result<()> {
     if models.is_empty() {
         return Ok(());
     }
-    crate::output::print(&opencode_ui::terminal_text(&(models.join("\n") + "\n")))
+    crate::output::print(&krnl_ui::terminal_text(&(models.join("\n") + "\n")))
 }
 
 /// `response.data` of a `{ location, data: [...] }` list.

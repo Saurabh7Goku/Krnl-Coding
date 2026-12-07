@@ -1,11 +1,11 @@
 export * as ShellTool from "./shell.js"
 
-import { ToolFailure } from "@opencode/ai/effect"
-import type { Context } from "@opencode/plugin/effect/plugin"
-import type { ShellCreateBefore } from "@opencode/plugin/effect/shell"
-import { ID } from "@opencode/schema/shell"
-import type { Shell as ShellSchema } from "@opencode/schema/shell"
-import { Tool } from "@opencode/schema/tool"
+import { ToolFailure } from "@krnl/ai/effect"
+import type { Context } from "@krnl/plugin/effect/plugin"
+import type { ShellCreateBefore } from "@krnl/plugin/effect/shell"
+import { ID } from "@krnl/schema/shell"
+import type { Shell as ShellSchema } from "@krnl/schema/shell"
+import { Tool } from "@krnl/schema/tool"
 import path from "path"
 import { Clock, Deferred, Effect, Exit, Fiber, Option, Schema, Stream, Struct } from "effect"
 import { Agent } from "../../agent.js"
@@ -58,7 +58,7 @@ const description = (shell?: string, codeMode = false) =>
           "Commands still running after their timeout move to the background.",
           "Background commands return immediately, and you will be notified when they complete.",
         ]),
-    "The current session ID is available in the OPENCODE_SESSION_ID environment variable.",
+    "The current session ID is available in the KRNL_SESSION_ID environment variable.",
   ].join(" ")
 
 export const Input = Schema.Struct({
@@ -336,7 +336,7 @@ export const reattach = Effect.fnUntraced(function* (input: {
 })
 
 export const Plugin = {
-  id: "opencode.tool.shell",
+  id: "krnl.tool.shell",
   effect: Effect.fn("ShellTool.Plugin")(function* (ctx: Context) {
     const sessions = yield* Session.Service
     const agents = yield* Agent.Service
@@ -552,9 +552,9 @@ export const Plugin = {
               (invocation) =>
                 Effect.gen(function* () {
                   invocation.env.AGENT = "1"
-                  invocation.env.OPENCODE = "1"
-                  invocation.env.AI_AGENT ||= "opencode"
-                  invocation.env.OPENCODE_SESSION_ID = context.sessionID
+                  invocation.env.KRNL = "1"
+                  invocation.env.AI_AGENT ||= "krnl"
+                  invocation.env.KRNL_SESSION_ID = context.sessionID
                   // Appended, so an rg already on the user's PATH still wins, as it does for the search tools.
                   if (rg) {
                     const key = Object.keys(invocation.env).find((name) => name.toUpperCase() === "PATH") ?? "PATH"
@@ -600,7 +600,7 @@ export const Plugin = {
       ).pipe(
         Effect.annotateSpans({
           "gen_ai.tool.call.id": context.id,
-          ...(background ? { "opencode.shell.background": true } : {}),
+          ...(background ? { "krnl.shell.background": true } : {}),
         }),
         Effect.mapError(toolFailure(`Unable to execute command: ${input.command}`)),
         Effect.onExit((exit) => (data === undefined || Exit.isSuccess(exit) ? Effect.void : cancel(data))),
@@ -620,7 +620,7 @@ export const Plugin = {
         // Shell spans, including the job that waits for a backgrounded command, name the call that started them.
         Effect.annotateSpans({
           "gen_ai.tool.call.id": context.id,
-          ...(data.background ? { "opencode.shell.background": true } : {}),
+          ...(data.background ? { "krnl.shell.background": true } : {}),
         }),
         Effect.mapError(toolFailure(`Unable to execute command: ${data.command}`)),
       )

@@ -208,7 +208,7 @@
   }
 }
 
-/* OpenCode's header in the picker: the provider, then the active account and its plan. */
+/* Krnl's header in the picker: the provider, then the active account and its plan. */
 .model-dialog {
   [data-slot="model-dialog-header-line"] {
     min-height: 18px;

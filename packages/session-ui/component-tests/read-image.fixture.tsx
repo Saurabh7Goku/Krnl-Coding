@@ -1,8 +1,8 @@
 import { createMemo, Show } from "solid-js"
 import { createStore } from "solid-js/store"
 import { render } from "solid-js/web"
-import { DialogProvider } from "@opencode/ui/context/dialog"
-import { OpenCode } from "@opencode/client/promise"
+import { DialogProvider } from "@krnl/ui/context/dialog"
+import { Krnl } from "@krnl/client/promise"
 import { readLocalImage } from "../../app/src/runtime/server/image"
 import { MarkdownProvider } from "../src/context/markdown"
 import { CurrentSessionProviders } from "../src/lab/current-session-lab"
@@ -14,9 +14,9 @@ export function mountReadImage(options: { path: string; grouped: boolean; runnin
   host.dataset.testid = "read-image-fixture"
   document.body.appendChild(host)
   render(() => {
-    const api = OpenCode.make({
+    const api = Krnl.make({
       baseUrl: location.origin,
-      headers: { Authorization: `Basic ${btoa("opencode:fixture")}` },
+      headers: { Authorization: `Basic ${btoa("krnl:fixture")}` },
     })
 
     const [state, setState] = createStore({ open: true, visible: true, running: !!options.running, appended: false })

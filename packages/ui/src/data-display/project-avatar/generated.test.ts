@@ -39,8 +39,8 @@ describe("getProjectAvatarGenerated", () => {
     expect(getProjectAvatarGenerated({ id: "abc", icon: { override: "data:custom" } })).toBeUndefined()
     expect(getProjectAvatarGenerated({ id: "abc", icon: { url: "data:auto" } })).toBeUndefined()
     expect(getProjectAvatarGenerated({ id: "abc", icon: { color: "blue" } })).toBeUndefined()
-    const opencode = createHash("sha1").update("git-remote:github.com/anomalyco/opencode").digest("hex")
-    expect(getProjectAvatarGenerated({ id: opencode, worktree: "/repo" })).toBeUndefined()
+    const krnl = createHash("sha1").update("git-remote:github.com/Saurabh7Goku/Krnl-Coding").digest("hex")
+    expect(getProjectAvatarGenerated({ id: krnl, worktree: "/repo" })).toBeUndefined()
   })
 
   test("seeds by project ID or, for unidentified projects, by directory", () => {

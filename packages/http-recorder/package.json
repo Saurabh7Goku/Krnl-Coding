@@ -1,17 +1,17 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "version": "2.4.5",
-  "name": "@opencode/http-recorder",
+  "name": "@krnl/http-recorder",
   "description": "Record and replay Effect HTTP and WebSocket traffic with deterministic cassettes",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/anomalyco/opencode.git",
+    "url": "git+https://github.com/Saurabh7Goku/Krnl-Coding.git",
     "directory": "packages/http-recorder"
   },
-  "homepage": "https://github.com/anomalyco/opencode/tree/dev/packages/http-recorder",
-  "bugs": "https://github.com/anomalyco/opencode/issues",
+  "homepage": "https://github.com/Saurabh7Goku/Krnl-Coding/tree/dev/packages/http-recorder",
+  "bugs": "https://github.com/Saurabh7Goku/Krnl-Coding/issues",
   "keywords": [
     "effect",
     "http",

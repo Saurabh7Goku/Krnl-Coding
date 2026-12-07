@@ -1,10 +1,10 @@
 import { createSignal, Show } from "solid-js"
 import { render } from "solid-js/web"
-import type { SessionMessageAssistantText, SessionMessageAssistantTool } from "@opencode/client/promise"
-import { activePermissionRequest, permissionPendingDocument } from "@opencode/session-ui/lab"
-import { timelinePresets } from "@opencode/session-ui/timeline/detail"
-import { DialogProvider } from "@opencode/ui/context/dialog"
-import { ThemeProvider } from "@opencode/ui/theme"
+import type { SessionMessageAssistantText, SessionMessageAssistantTool } from "@krnl/client/promise"
+import { activePermissionRequest, permissionPendingDocument } from "@krnl/session-ui/lab"
+import { timelinePresets } from "@krnl/session-ui/timeline/detail"
+import { DialogProvider } from "@krnl/ui/context/dialog"
+import { ThemeProvider } from "@krnl/ui/theme"
 import { LanguageProvider, UiI18nBridge } from "../src/runtime/i18n/language"
 import { SettingsProvider } from "../src/settings/model"
 import { SessionPreview } from "../src/session/lab-model"
@@ -52,12 +52,12 @@ export function mountContainment(markup: string, delivery: "text" | "tool") {
                 <Show
                   when={pending()}
                   fallback={
-                    <SessionPreview title="Containment" description="opencode" document={history} timelineDetail={detail} />
+                    <SessionPreview title="Containment" description="krnl" document={history} timelineDetail={detail} />
                   }
                 >
                   <SessionPreview
                     title="Containment"
-                    description="opencode"
+                    description="krnl"
                     document={history}
                     timelineDetail={detail}
                     request={{ type: "permission", value: activePermissionRequest }}

@@ -1,15 +1,15 @@
-import type { SessionMessageAssistant, SessionMessageAssistantTool, SessionMessageInfo } from "@opencode/client/promise"
-import { SourcesProvider } from "@opencode/session-ui/context/sources"
-import type { SessionDocument } from "@opencode/session-ui/document"
-import { turnMessages, turnSources } from "@opencode/session-ui/sources"
-import type { SiteIconMode } from "@opencode/session-ui/sources/experiment"
-import { SourcesPanel } from "@opencode/session-ui/sources/panel"
-import { SourcesTitle } from "@opencode/session-ui/sources/title"
-import { CURRENT_SESSION_ID, LAB_MODEL, LAB_TIME } from "@opencode/session-ui/lab"
-import { timelinePresets } from "@opencode/session-ui/timeline/detail"
-import { Icon } from "@opencode/ui/icon"
-import { IconButton } from "@opencode/ui/icon-button"
-import { Tabs } from "@opencode/ui/tabs"
+import type { SessionMessageAssistant, SessionMessageAssistantTool, SessionMessageInfo } from "@krnl/client/promise"
+import { SourcesProvider } from "@krnl/session-ui/context/sources"
+import type { SessionDocument } from "@krnl/session-ui/document"
+import { turnMessages, turnSources } from "@krnl/session-ui/sources"
+import type { SiteIconMode } from "@krnl/session-ui/sources/experiment"
+import { SourcesPanel } from "@krnl/session-ui/sources/panel"
+import { SourcesTitle } from "@krnl/session-ui/sources/title"
+import { CURRENT_SESSION_ID, LAB_MODEL, LAB_TIME } from "@krnl/session-ui/lab"
+import { timelinePresets } from "@krnl/session-ui/timeline/detail"
+import { Icon } from "@krnl/ui/icon"
+import { IconButton } from "@krnl/ui/icon-button"
+import { Tabs } from "@krnl/ui/tabs"
 import { createEffect, createMemo, on, onCleanup, Show, type ParentProps } from "solid-js"
 import { createStore } from "solid-js/store"
 import { useLanguage } from "@/runtime/i18n/language"
@@ -247,7 +247,7 @@ function Sources(props: SourcesArgs) {
     <SourcesProvider enabled icons={props.icons} onOpen={() => setState("panel", true)}>
       <SessionPreview
         title="Who makes the 10,000 checkboxes thing?"
-        description="opencode · sources"
+        description="krnl · sources"
         document={value()}
         timelineDetail={timelineDetail}
         side={
@@ -319,7 +319,7 @@ function Side(props: ParentProps<{ turn: Turn; expand: boolean; count: number; o
 }
 
 export default {
-  title: "OpenCode/Session/Sources",
+  title: "Krnl/Session/Sources",
   id: "session-sources",
   render: (args: SourcesArgs) => <Sources {...args} />,
   args: { turn: "three", icons: "letters", panel: false, expand: false },

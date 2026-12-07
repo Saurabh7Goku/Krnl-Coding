@@ -46,7 +46,7 @@ export const dict = {
   "desktop.menu.ariaLabel": "Krnl meniu",
   "desktop.cli.installed.title": "CLI įdiegtas",
   "desktop.cli.installed.message":
-    "CLI įdiegtas į {{path}}\n\nPaleiskite terminalą iš naujo, kad galėtumėte naudoti komandą 'opencode2'.",
+    "CLI įdiegtas į {{path}}\n\nPaleiskite terminalą iš naujo, kad galėtumėte naudoti komandą 'krnl2'.",
   "desktop.cli.failed.title": "Įdiegti nepavyko",
   "desktop.cli.failed.message": "Nepavyko įdiegti CLI: {{error}}",
   "desktop.recovery.action.relaunch": "Paleisti iš naujo",
@@ -130,9 +130,9 @@ export const dict = {
   "dialog.provider.empty": "Teikėjų nerasta",
   "dialog.provider.group.popular": "Populiarus",
   "dialog.provider.tag.recommended": "Rekomenduojama",
-  "dialog.provider.opencode.note": "Kuruojami modeliai, įskaitant Claude, GPT, Gemini ir kt.",
-  "dialog.provider.opencode.tagline": "Patikimi optimizuoti modeliai",
-  "dialog.provider.opencodeGo.tagline": "Mažos kainos abonementas visiems",
+  "dialog.provider.krnl.note": "Kuruojami modeliai, įskaitant Claude, GPT, Gemini ir kt.",
+  "dialog.provider.krnl.tagline": "Patikimi optimizuoti modeliai",
+  "dialog.provider.krnlGo.tagline": "Mažos kainos abonementas visiems",
   "dialog.provider.copilot.note": "AI modeliai, skirti kodavimo pagalbai per GitHub Copilot",
   "dialog.provider.openai.note": "GPT modeliai, skirti greitoms, bendroms AI užduotims atlikti",
   "dialog.provider.google.note": "Gemini modeliai greitiems, struktūriniams atsakymams",
@@ -287,7 +287,7 @@ export const dict = {
   "error.chain.responseBody": "Atsakymo turinys:\n{{body}}",
   "error.chain.didYouMean": "Ar turėjote omenyje: {{suggestions}}",
   "error.chain.modelNotFound": "Modelis nerastas: {{provider}}/{{model}}",
-  "error.chain.checkConfig": "Patikrinkite konfigūracijos (opencode.json) teikėjo / modelio pavadinimus",
+  "error.chain.checkConfig": "Patikrinkite konfigūracijos (krnl.json) teikėjo / modelio pavadinimus",
   "error.chain.mcpFailed":
     "MCP serveris „{{name}}“ nepavyko. Atminkite, kad Krnl dar nepalaiko MCP autentifikavimo.",
   "error.chain.providerAuthFailed": "Teikėjo autentifikavimas nepavyko ({{provider}}): {{message}}",
@@ -600,7 +600,7 @@ export const dict = {
   "settings.extensions.tab.mcps": "MCP",
   "settings.extensions.tab.skills": "Įgūdžiai",
   "settings.extensions.availableAll": "Pasiekiama visiems projektams",
-  "settings.extensions.manageConfig": "Tvarkyti faile opencode.json",
+  "settings.extensions.manageConfig": "Tvarkyti faile krnl.json",
   "settings.extensions.addSkills": "Kaip pridėti įgūdžių",
   "project.settings.extensions.description": "Peržiūrėkite šiam projektui pasiekiamus plėtinius",
   "project.settings.extensions.tab.lsps": "LSP",
@@ -677,7 +677,7 @@ export const dict = {
   "settings.about.otherContributor.other": "{{count}} kitų",
   "settings.about.firstPublished": "Pirmą kartą išleista Misūrio valstijoje, JAV",
   "settings.about.firstIllustrated": "Pirmą kartą iliustruotas Londone, Anglijoje",
-  "settings.about.website": "www.opencode.ai",
+  "settings.about.website": "krnl-code.vercel.app",
   "settings.about.description": "Krnl, atvirojo kodo kodavimo agentas",
   "settings.about.trademark": "Krnl yra registruotasis Anomaly Innovations, Inc. prekės ženklas.",
   "settings.about.typeset": "Rinkinys „Inter“ ir „OpenMono“.",
@@ -727,8 +727,8 @@ export const dict = {
   "server.connect.failed":
     "Nepavyko prisijungti. Patikrinkite serverio adresą ir slaptažodį, tada bandykite dar kartą.",
   "server.connect.scan": "Nuskaitykite QR kodą",
-  "server.connect.scan.description": "Nukreipkite fotoaparatą į QR kodą, rodomą opencode pair.",
-  "server.connect.scan.invalid": "Tai nėra Krnl susiejimo kodas. Nuskaitykite kodą, kurį rodo opencode pair.",
+  "server.connect.scan.description": "Nukreipkite fotoaparatą į QR kodą, rodomą krnl pair.",
+  "server.connect.scan.invalid": "Tai nėra Krnl susiejimo kodas. Nuskaitykite kodą, kurį rodo krnl pair.",
   "server.connect.camera": "Kameros susiejimas",
   "server.connect.camera.starting": "Atidaroma kamera…",
   "server.connect.mixedContent":
@@ -768,8 +768,8 @@ export const dict = {
     "Rekomenduojama: 128 × 128 pikselių. Spustelėkite arba vilkite, kad įkeltumėte vaizdą.",
   "project.settings.color.description": "Naudojama projekto piktogramai, kai nenustatytas joks pasirinktinis vaizdas",
   "project.settings.worktree.startup.description": "Paleidžiama vieną kartą sukūrus naują darbo medį",
-  "project.settings.worktree.startup.hint.base": "Naudokite $OPENCODE_WORKTREE_BASE pagrindiniam darbo medžiui.",
-  "project.settings.worktree.startup.hint.new": "Naujam darbiniam medžiui naudokite $OPENCODE_WORKTREE_PATH.",
+  "project.settings.worktree.startup.hint.base": "Naudokite $KRNL_WORKTREE_BASE pagrindiniam darbo medžiui.",
+  "project.settings.worktree.startup.hint.new": "Naujam darbiniam medžiui naudokite $KRNL_WORKTREE_PATH.",
   "project.settings.extensions.empty.mcps.title": "Dar nėra MCPs",
   "project.settings.extensions.empty.mcps.description": "MCPs, pasiekiamas Krnl, bus rodomas čia",
   "project.settings.extensions.empty.plugins.title": "Papildinių dar nėra",
@@ -934,8 +934,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Prijungti",
   "provider.connect.breadcrumb.label": "Prijungimo žingsniai",
   "provider.connect.methods.description": "Pasirinkite, kaip prijungti {{provider}}.",
-  "provider.connect.opencode.name": "Krnl",
-  "provider.connect.opencode.freeName": "Krnl Free",
+  "provider.connect.krnl.name": "Krnl",
+  "provider.connect.krnl.freeName": "Krnl Free",
   "provider.connect.console.retry": "Bandyti dar kartą",
   "provider.connect.console.serviceKeyDescription":
     "Prisijunkite naudodami paslaugos paskyros API raktą iš Krnl Console.",
@@ -1079,22 +1079,22 @@ export const dict = {
   "server.connect.link": "Susiejimo nuoroda",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Įklijuokite visą susiejimo nuorodą iš opencode pair arba iš Nustatymai → Susiejimas serverio kompiuteryje.",
+    "Įklijuokite visą susiejimo nuorodą iš krnl pair arba iš Nustatymai → Susiejimas serverio kompiuteryje.",
   "server.connect.password.prompt": "Neturite susiejimo nuorodos?",
   "server.connect.password.use": "Naudoti slaptažodį",
   "server.connect.password.hint":
-    "Norėdami jį pamatyti, serverio kompiuteryje paleiskite opencode service get password.",
+    "Norėdami jį pamatyti, serverio kompiuteryje paleiskite krnl service get password.",
   "server.connect.link.prompt": "Turite susiejimo nuorodą?",
   "server.connect.link.use": "Naudoti susiejimo nuorodą",
   "server.connect.pair.link":
     "Paleiskite šią komandą serverio kompiuteryje, kad gautumėte susiejimo nuorodą ir QR kodą.",
   "server.connect.scan.failed": "Ši naršyklė negalėjo nuskaityti QR kodo. Įveskite ryšio duomenis rankiniu būdu.",
   "server.connect.link.expired":
-    "Ši susiejimo nuoroda nebegalioja arba jau buvo panaudota. Paleiskite opencode pair, kad gautumėte naują.",
+    "Ši susiejimo nuoroda nebegalioja arba jau buvo panaudota. Paleiskite krnl pair, kad gautumėte naują.",
   "server.connect.link.unreachable":
     "Nepavyko pasiekti {{url}}. Patikrinkite, ar šis įrenginys gali pasiekti serverį, ir bandykite dar kartą.",
   "server.connect.link.legacy":
-    "Šis susiejimo kodas yra iš senesnės Krnl versijos. Atnaujinkite Krnl serveryje, tada vėl paleiskite opencode pair.",
+    "Šis susiejimo kodas yra iš senesnės Krnl versijos. Atnaujinkite Krnl serveryje, tada vėl paleiskite krnl pair.",
   "server.connect.camera.native":
     "Šis puslapis negali naudoti kameros per HTTP. Įklijuokite susiejimo nuorodą aukščiau.",
   "dialog.server.signedOut":
@@ -1317,7 +1317,7 @@ export const dict = {
   "settings.plugins.part.server": "Serveris",
   "settings.plugins.part.tui": "TUI",
   "settings.plugins.parts.note":
-    'Jungikliai išjungia tik papildinio darbalaukio sąsają. Norėdami išjungti jo serverio dalį, pridėkite "-<id>" prie plugins globaliame opencode.json, o norėdami išjungti TUI dalį – pridėkite "-" ir jo TUI papildinio ID prie plugins faile cli.json.',
+    'Jungikliai išjungia tik papildinio darbalaukio sąsają. Norėdami išjungti jo serverio dalį, pridėkite "-<id>" prie plugins globaliame krnl.json, o norėdami išjungti TUI dalį – pridėkite "-" ir jo TUI papildinio ID prie plugins faile cli.json.',
   "settings.about.copyVersionFailed": "Nepavyko nukopijuoti versijos",
   "settings.about.notices.title": "Trečiųjų šalių pranešimai",
   "settings.about.notices.description": "Krnl apima šią atvirojo kodo programinę įrangą.",

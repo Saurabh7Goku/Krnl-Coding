@@ -47,7 +47,7 @@ describe("prompt display", () => {
       "\0@x",
       "Review /api design",
       "Review /tmp/file.ts",
-      "https://opencode.ai/docs",
+      "https://krnl-code.vercel.app/docs",
       "\0/x",
     ]
     expect(

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test"
-import type { OpenCodeEvent } from "@opencode/client/promise"
+import type { KrnlEvent } from "@krnl/client/promise"
 import { sessionHref, tabKey } from "../utils/app"
 import { mockWorkspace } from "../utils/workspace"
 import { expectSessionTitle } from "../utils/waits"
@@ -183,7 +183,7 @@ test("Hide until reply removes the row and a reply brings it back unread", async
       location: { directory: workspace.directory },
       durable: { aggregateID: b.id, seq: 1, version: 1 },
       data: { sessionID: b.id },
-    } satisfies Extract<OpenCodeEvent, { type: "session.execution.succeeded" }>,
+    } satisfies Extract<KrnlEvent, { type: "session.execution.succeeded" }>,
   ])
   await expect(row(b.title)).toHaveAttribute("data-status", "unread")
 })
@@ -250,7 +250,7 @@ test("the first enable moves an old manual tab group into a Manual group", async
     seed: {
       settings: { appearance: { tabLayout: "vertical" } },
       storage: {
-        "opencode.window.browser.dat:tabs.groups": {
+        "krnl.window.browser.dat:tabs.groups": {
           mode: "none",
           collapsed: {},
           overrides: {},

@@ -1,10 +1,10 @@
-use opencode_parity::assert_fixture;
-use opencode_ui::dialog::{DialogKeymap, Dialogs, route_keys};
-use opencode_ui::keymap::{Keybinds, Options};
-use opencode_ui::keymap::{KeymapLayer, TuiCommand};
-use opencode_ui::select::{self, SelectAction, SelectOption, SelectProps};
-use opencode_ui::theme::{Catalog, Theme, ThemeError, ThemeMode};
-use opencode_ui::{alert, confirm, fuzzy, help, palette, path, prompt, toast};
+use krnl_parity::assert_fixture;
+use krnl_ui::dialog::{DialogKeymap, Dialogs, route_keys};
+use krnl_ui::keymap::{Keybinds, Options};
+use krnl_ui::keymap::{KeymapLayer, TuiCommand};
+use krnl_ui::select::{self, SelectAction, SelectOption, SelectProps};
+use krnl_ui::theme::{Catalog, Theme, ThemeError, ThemeMode};
+use krnl_ui::{alert, confirm, fuzzy, help, palette, path, prompt, toast};
 use opentui::prelude::*;
 use opentui::testing::TestApp;
 use std::cell::RefCell;
@@ -18,7 +18,7 @@ struct Kit {
 }
 
 fn theme() -> Theme {
-    Catalog::default().load("opencode", ThemeMode::Dark).unwrap().theme
+    Catalog::default().load("krnl", ThemeMode::Dark).unwrap().theme
 }
 
 // Clear the test app to the page color so translucent dialog backdrops blend against the right background.
@@ -762,7 +762,7 @@ fn multi_line_titles_scroll_by_the_rows_they_draw() {
 
 #[test]
 fn a_theme_change_restyles_the_open_dialog_in_place() {
-    let light = Catalog::default().load("opencode", ThemeMode::Light).unwrap().theme;
+    let light = Catalog::default().load("krnl", ThemeMode::Light).unwrap().theme;
     type Open = fn(&Kit);
     let cases: [(&str, Open); 3] = [
         ("select", |kit| {
@@ -802,7 +802,7 @@ fn a_theme_change_restyles_the_open_dialog_in_place() {
 // and does not submit twice.
 #[test]
 fn a_prompt_rebuilt_while_saving_stays_busy() {
-    let light = Catalog::default().load("opencode", ThemeMode::Light).unwrap().theme;
+    let light = Catalog::default().load("krnl", ThemeMode::Light).unwrap().theme;
     let kit = kit(72, 30);
     let submitted = Rc::new(RefCell::new(0));
     let count = submitted.clone();
@@ -921,7 +921,7 @@ fn keeps_rows_mounted_while_the_filter_changes() {
 fn search_description_and_empty_search_footer_apply_only_while_flattened() {
     let kit = kit(80, 20);
     let mut option = SelectOption::new("Model One", "m1").category("Free");
-    option.search_description = Some("OpenCode".into());
+    option.search_description = Some("Krnl".into());
     option.search_footer = Some(String::new());
     kit.dialogs.replace(
         move |cx| {
@@ -933,10 +933,10 @@ fn search_description_and_empty_search_footer_apply_only_while_flattened() {
         Default::default(),
     );
     let screen = kit.app.render().text();
-    assert!(screen.contains("Free") && screen.contains("Model One") && !screen.contains("OpenCode"), "{screen}");
+    assert!(screen.contains("Free") && screen.contains("Model One") && !screen.contains("Krnl"), "{screen}");
 
     kit.app.type_text("Model");
     let screen = kit.app.render().text();
-    assert!(screen.contains("Model One OpenCode"), "{screen}");
+    assert!(screen.contains("Model One Krnl"), "{screen}");
     assert!(!screen.contains("Free"), "empty search_footer must suppress category fallback:\n{screen}");
 }

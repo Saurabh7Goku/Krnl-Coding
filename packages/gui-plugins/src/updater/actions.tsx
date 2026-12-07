@@ -1,9 +1,9 @@
-import { Button } from "@opencode/ui/button"
-import { Dialog, DialogFooter, DialogHeader, DialogTitleGroup } from "@opencode/ui/dialog"
-import { Icon } from "@opencode/ui/icon"
-import { showToast, toaster } from "@opencode/ui/toast"
-import type { DialogHandle, IpcClient, SetupContext } from "@opencode/plugin/gui"
-import type { Updater } from "@opencode/plugin/gui/updater"
+import { Button } from "@krnl/ui/button"
+import { Dialog, DialogFooter, DialogHeader, DialogTitleGroup } from "@krnl/ui/dialog"
+import { Icon } from "@krnl/ui/icon"
+import { showToast, toaster } from "@krnl/ui/toast"
+import type { DialogHandle, IpcClient, SetupContext } from "@krnl/plugin/gui"
+import type { Updater } from "@krnl/plugin/gui/updater"
 import type definition from "./index"
 
 type Client = IpcClient<typeof Updater.spec>

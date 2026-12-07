@@ -1,9 +1,9 @@
 export * as ConfigObservers from "./observers.js"
 
-import { define } from "@opencode/plugin/effect/plugin"
-import type { Context, Plugin } from "@opencode/plugin/effect/plugin"
-import type { Entry } from "@opencode/schema/config"
-import { Global } from "@opencode/util/global"
+import { define } from "@krnl/plugin/effect/plugin"
+import type { Context, Plugin } from "@krnl/plugin/effect/plugin"
+import type { Entry } from "@krnl/schema/config"
+import { Global } from "@krnl/util/global"
 import { Effect, type Scope } from "effect"
 import path from "path"
 import { Config } from "../../config.js"
@@ -41,7 +41,7 @@ function observer<Domain extends { readonly reload: () => Effect.Effect<void> },
 }
 
 export const image = observer({
-  id: "opencode.config.image",
+  id: "krnl.config.image",
   service: () => Image.Service,
   apply: (image, loaded) =>
     image.transform((editor) => {
@@ -60,7 +60,7 @@ export const image = observer({
 })
 
 export const compaction = observer({
-  id: "opencode.config.compaction",
+  id: "krnl.config.compaction",
   service: () => SessionCompaction.Service,
   apply: (compaction, loaded) =>
     compaction.transform((editor) => {
@@ -77,7 +77,7 @@ export const compaction = observer({
 })
 
 export const toolOutput = observer({
-  id: "opencode.config.tool-output",
+  id: "krnl.config.tool-output",
   service: () => ToolOutput.Service,
   apply: (output, loaded) =>
     output.transform((editor) => {
@@ -91,7 +91,7 @@ export const toolOutput = observer({
 })
 
 export const snapshot = observer({
-  id: "opencode.config.snapshot",
+  id: "krnl.config.snapshot",
   service: () => Snapshot.Service,
   apply: (snapshot, loaded) =>
     snapshot.transform((editor) => {
@@ -102,7 +102,7 @@ export const snapshot = observer({
 })
 
 export const shell = observer({
-  id: "opencode.config.shell",
+  id: "krnl.config.shell",
   service: () => ShellSelect.Service,
   apply: (shell, loaded) =>
     shell.transform((editor) => {
@@ -112,7 +112,7 @@ export const shell = observer({
 })
 
 export const websearch = observer({
-  id: "opencode.config.websearch",
+  id: "krnl.config.websearch",
   service: (ctx) => Effect.succeed(ctx.websearch),
   apply: (websearch, loaded) =>
     websearch.transform((editor) => {
@@ -123,7 +123,7 @@ export const websearch = observer({
 })
 
 export const locationWatcher = observer({
-  id: "opencode.config.location-watcher",
+  id: "krnl.config.location-watcher",
   service: () => LocationWatcherPolicy.Service,
   apply: (policy, loaded) =>
     policy.transform((editor) => {
@@ -135,7 +135,7 @@ export const locationWatcher = observer({
 })
 
 export const worktree = observer({
-  id: "opencode.config.worktree",
+  id: "krnl.config.worktree",
   service: () => WorktreeStrategies.Service,
   apply: (worktrees, loaded) =>
     Effect.gen(function* () {

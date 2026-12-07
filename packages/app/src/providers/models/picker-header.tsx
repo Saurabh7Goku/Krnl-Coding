@@ -1,20 +1,20 @@
-import type { UsageLimitsGo } from "@opencode/client/promise"
-import { Badge } from "@opencode/ui/badge"
-import { Icon } from "@opencode/ui/icon"
-import { Menu } from "@opencode/ui/menu"
+import type { UsageLimitsGo } from "@krnl/client/promise"
+import { Badge } from "@krnl/ui/badge"
+import { Icon } from "@krnl/ui/icon"
+import { Menu } from "@krnl/ui/menu"
 import { For, Show } from "solid-js"
 import { useLanguage } from "@/runtime/i18n/language"
 import type { ProviderAccount } from "@/settings/providers/accounts"
 import { GoMeter } from "@/usage/go-meter"
 
 /**
- * The header of OpenCode's own models in the model picker: the provider's name, the active Console account and its plan,
+ * The header of Krnl's own models in the model picker: the provider's name, the active Console account and its plan,
  * the menu that switches, adds and manages accounts, and the workspace's Go usage.
  */
 export function WorkspaceHeader(props: {
   /** The provider's name as the server sends it. */
   provider: string
-  /** The OpenCode sign-in accounts, the active one first, as the server lists them. Shown only when there is one. */
+  /** The Krnl sign-in accounts, the active one first, as the server lists them. Shown only when there is one. */
   accounts: readonly ProviderAccount[]
   /** The workspace has Go. Go's team plans read the same, and other accounts' plans are unknown. */
   go: boolean

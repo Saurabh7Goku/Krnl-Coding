@@ -1,13 +1,13 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@opencode/plugin-browser",
+  "name": "@krnl/plugin-browser",
   "version": "2.4.5",
-  "description": "OpenCode's desktop browser plugin",
+  "description": "Krnl's desktop browser plugin",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/anomalyco/opencode.git",
+    "url": "git+https://github.com/Saurabh7Goku/Krnl-Coding.git",
     "directory": "packages/plugin-browser"
   },
   "publishConfig": {
@@ -33,9 +33,9 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@opencode/plugin": "workspace:*",
-    "@opencode/schema": "workspace:*",
-    "@opencode/util": "workspace:*",
+    "@krnl/plugin": "workspace:*",
+    "@krnl/schema": "workspace:*",
+    "@krnl/util": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {

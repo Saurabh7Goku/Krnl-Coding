@@ -129,9 +129,9 @@ export const dict = {
   "dialog.provider.empty": "Үйлчилгээ үзүүлэгч олдсонгүй",
   "dialog.provider.group.popular": "Алдартай",
   "dialog.provider.tag.recommended": "Санал болгож байна",
-  "dialog.provider.opencode.note": "Claude, GPT, Gemini болон бусад загваруудыг сонгон шалгаруулсан",
-  "dialog.provider.opencode.tagline": "Найдвартай оновчтой загварууд",
-  "dialog.provider.opencodeGo.tagline": "Хүн бүрт зориулсан хямд өртөгтэй захиалга",
+  "dialog.provider.krnl.note": "Claude, GPT, Gemini болон бусад загваруудыг сонгон шалгаруулсан",
+  "dialog.provider.krnl.tagline": "Найдвартай оновчтой загварууд",
+  "dialog.provider.krnlGo.tagline": "Хүн бүрт зориулсан хямд өртөгтэй захиалга",
   "dialog.provider.copilot.note": "GitHub Copilot-ээр дамжуулан кодлоход туслах хиймэл оюун ухааны загварууд",
   "dialog.provider.openai.note": "GPT AI-ийн хурдан, чадвартай ерөнхий ажлуудад зориулсан загварууд",
   "dialog.provider.google.note": "Gemini хурдан, бүтэцтэй хариулт өгөх загварууд",
@@ -286,7 +286,7 @@ export const dict = {
   "error.chain.responseBody": "Хариу өгөх байгууллага:\n{{body}}",
   "error.chain.didYouMean": "Та: {{suggestions}} гэсэн үг үү",
   "error.chain.modelNotFound": "Загвар олдсонгүй: {{provider}}/{{model}}",
-  "error.chain.checkConfig": "Өөрийн тохиргооны (opencode.json) үйлчилгээ үзүүлэгч/загварын нэрийг шалгана уу",
+  "error.chain.checkConfig": "Өөрийн тохиргооны (krnl.json) үйлчилгээ үзүүлэгч/загварын нэрийг шалгана уу",
   "error.chain.mcpFailed":
     'MCP сервер "{{name}}" амжилтгүй боллоо. Krnl нь MCP баталгаажуулалтыг хараахан дэмждэггүйг анхаарна уу.',
   "error.chain.providerAuthFailed":
@@ -564,7 +564,7 @@ export const dict = {
   "settings.extensions.tab.mcps": "MCP-үүд",
   "settings.extensions.tab.skills": "Ур чадварууд",
   "settings.extensions.availableAll": "Бүх төсөлд ашиглах боломжтой",
-  "settings.extensions.manageConfig": "opencode.json дотор удирдах",
+  "settings.extensions.manageConfig": "krnl.json дотор удирдах",
   "settings.extensions.addSkills": "Ур чадвар хэрхэн нэмэх вэ",
   "project.settings.extensions.description": "Энэ төсөлд ашиглах боломжтой өргөтгөлүүдийг харах",
   "project.settings.extensions.tab.lsps": "LSP-үүд",
@@ -607,7 +607,7 @@ export const dict = {
   "desktop.menu.installCli": "CLI суулгах...",
   "desktop.cli.installed.title": "CLI суулгагдлаа",
   "desktop.cli.installed.message":
-    "CLI-г {{path}} замд суулгалаа\n\n'opencode2' командыг ашиглахын тулд терминалаа дахин эхлүүлнэ үү.",
+    "CLI-г {{path}} замд суулгалаа\n\n'krnl2' командыг ашиглахын тулд терминалаа дахин эхлүүлнэ үү.",
   "desktop.cli.failed.title": "Суулгалт амжилтгүй боллоо",
   "desktop.cli.failed.message": "CLI-г суулгаж чадсангүй: {{error}}",
   "command.project.copyID": "Төслийн ID-г хуулах",
@@ -676,7 +676,7 @@ export const dict = {
   "settings.about.otherContributor.other": "өөр {{count}}",
   "settings.about.firstPublished": "Анх АНУ-ын Миссури мужид хэвлэгдсэн",
   "settings.about.firstIllustrated": "Анх Английн Лондон хотод зурагласан",
-  "settings.about.website": "www.opencode.ai",
+  "settings.about.website": "krnl-code.vercel.app",
   "settings.about.description": "Krnl, нээлттэй эхийн кодчиллын агент",
   "settings.about.trademark": "Krnl нь Anomaly Innovations, Inc.-ийн бүртгэлтэй барааны тэмдэг юм.",
   "settings.about.typeset": "Inter болон OpenMono үсгийн хэвээр өрсөн",
@@ -728,8 +728,8 @@ export const dict = {
   "server.connect.address.invalid": "Хүчинтэй HTTP эсвэл HTTPS серверийн хаягийг оруулна уу.",
   "server.connect.failed": "Холбогдож чадсангүй. Серверийн хаяг ба нууц үгийг шалгаад дахин оролдоно уу.",
   "server.connect.scan": "QR кодыг сканнердах",
-  "server.connect.scan.description": "Камераа opencode pair-ийн харуулсан QR код руу чиглүүлнэ үү.",
-  "server.connect.scan.invalid": "Энэ Krnl холболтын код биш. opencode pair-ийн харуулсан кодыг уншуулна уу.",
+  "server.connect.scan.description": "Камераа krnl pair-ийн харуулсан QR код руу чиглүүлнэ үү.",
+  "server.connect.scan.invalid": "Энэ Krnl холболтын код биш. krnl pair-ийн харуулсан кодыг уншуулна уу.",
   "server.connect.camera": "Камер холбох",
   "server.connect.camera.starting": "Камер нээж байна…",
   "server.connect.mixedContent":
@@ -773,8 +773,8 @@ export const dict = {
   "project.settings.icon.description": "Зөвлөж байна: 128×128 пиксел. Зураг оруулахын тулд дарж эсвэл чирнэ үү.",
   "project.settings.color.description": "Өөрчлөн зураг тогтоогоогүй үед төсөлд зориулсан дүрсэнд ашиглана",
   "project.settings.worktree.startup.description": "Шинэ ажлын мод үүсгэсний дараа нэг удаа ажиллана",
-  "project.settings.worktree.startup.hint.base": "Үндсэн ажиллах модыг заахын тулд $OPENCODE_WORKTREE_BASE-ийг ашигла.",
-  "project.settings.worktree.startup.hint.new": "Шинэ ажиллах модны хувьд $OPENCODE_WORKTREE_PATH-г ашиглана уу.",
+  "project.settings.worktree.startup.hint.base": "Үндсэн ажиллах модыг заахын тулд $KRNL_WORKTREE_BASE-ийг ашигла.",
+  "project.settings.worktree.startup.hint.new": "Шинэ ажиллах модны хувьд $KRNL_WORKTREE_PATH-г ашиглана уу.",
   "project.settings.extensions.empty.mcps.title": "Одоогоор MCP байхгүй",
   "project.settings.extensions.empty.mcps.description": "Krnl-д зориулсан MCP-ууд энд гарч ирнэ",
   "project.settings.extensions.empty.plugins.title": "Одоогоор нэмэлтүүд байхгүй",
@@ -922,8 +922,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Холбох",
   "provider.connect.breadcrumb.label": "Холбох алхмууд",
   "provider.connect.methods.description": "{{provider}}-ийг хэрхэн холбохоо сонгоно уу.",
-  "provider.connect.opencode.name": "Krnl",
-  "provider.connect.opencode.freeName": "Krnl Free",
+  "provider.connect.krnl.name": "Krnl",
+  "provider.connect.krnl.freeName": "Krnl Free",
   "provider.connect.console.retry": "Дахин оролдох",
   "provider.connect.console.serviceKeyDescription":
     "Krnl Console-ийн үйлчилгээний бүртгэлийн API түлхүүрээр холбогдох.",
@@ -1068,22 +1068,22 @@ export const dict = {
   "server.connect.link": "Хослуулах холбоос",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair-ээс эсвэл серверийн компьютер дээрх Тохиргоо → Хослуулах хэсгээс бүтэн хослуулах холбоосыг буулгана уу.",
+    "krnl pair-ээс эсвэл серверийн компьютер дээрх Тохиргоо → Хослуулах хэсгээс бүтэн хослуулах холбоосыг буулгана уу.",
   "server.connect.password.prompt": "Хослуулах холбоос алга уу?",
   "server.connect.password.use": "Нууц үг ашиглах",
   "server.connect.password.hint":
-    "Үүнийг харахын тулд серверийн компьютер дээр opencode service get password ажиллуулна уу.",
+    "Үүнийг харахын тулд серверийн компьютер дээр krnl service get password ажиллуулна уу.",
   "server.connect.link.prompt": "Хослуулах холбоос байгаа юу?",
   "server.connect.link.use": "Хослуулах холбоос ашиглах",
   "server.connect.pair.link":
     "Хослуулах холбоос болон QR код авахын тулд энэ командыг серверийн компьютер дээр ажиллуулна уу.",
   "server.connect.scan.failed": "Энэ хөтөч QR кодыг уншиж чадсангүй. Холболтын мэдээллээ гараар оруулна уу.",
   "server.connect.link.expired":
-    "Энэ хослуулах холбоосын хугацаа дууссан эсвэл аль хэдийн ашиглагдсан. Шинийг авахын тулд opencode pair ажиллуулна уу.",
+    "Энэ хослуулах холбоосын хугацаа дууссан эсвэл аль хэдийн ашиглагдсан. Шинийг авахын тулд krnl pair ажиллуулна уу.",
   "server.connect.link.unreachable":
     "{{url}}-д хүрч чадсангүй. Энэ төхөөрөмж серверт хүрч чадаж байгааг шалгаад дахин оролдоно уу.",
   "server.connect.link.legacy":
-    "Энэ хослуулах код Krnl-ийн хуучин хувилбарынх байна. Сервер дээрх Krnl-ийг шинэчлээд opencode pair-ийг дахин ажиллуулна уу.",
+    "Энэ хослуулах код Krnl-ийн хуучин хувилбарынх байна. Сервер дээрх Krnl-ийг шинэчлээд krnl pair-ийг дахин ажиллуулна уу.",
   "server.connect.camera.native": "Энэ хуудас HTTP-ээр камер ашиглах боломжгүй. Дээрх хослуулах холбоосыг буулгана уу.",
   "dialog.server.signedOut":
     "Энэ серверт хийсэн таны нэвтрэлт хүчингүй болсон. Шинэ хослуулах холбоос буулгах эсвэл серверийн нууц үгийг оруулна уу.",
@@ -1290,7 +1290,7 @@ export const dict = {
   "settings.plugins.part.server": "Сервер",
   "settings.plugins.part.tui": "TUI",
   "settings.plugins.parts.note":
-    'Унтраалга нь зөвхөн нэмэлтийн ширээний аппын UI-г унтраана. Серверийн хэсгийг унтраахын тулд глобал opencode.json дахь plugins-д "-<id>" нэмнэ үү, TUI хэсгийг унтраахын тулд cli.json дахь plugins-д "-" болон TUI нэмэлтийн ID-г нэмнэ үү.',
+    'Унтраалга нь зөвхөн нэмэлтийн ширээний аппын UI-г унтраана. Серверийн хэсгийг унтраахын тулд глобал krnl.json дахь plugins-д "-<id>" нэмнэ үү, TUI хэсгийг унтраахын тулд cli.json дахь plugins-д "-" болон TUI нэмэлтийн ID-г нэмнэ үү.',
   "settings.about.copyVersionFailed": "Хувилбарыг хуулж чадсангүй",
   "settings.about.notices.title": "Гуравдагч талын мэдэгдлүүд",
   "settings.about.notices.description": "Krnl дараах нээлттэй эхийн програм хангамжийг агуулдаг.",

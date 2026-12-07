@@ -1,6 +1,6 @@
 export * as CodeGraphTool from "./codegraph.js"
 
-import { ToolFailure } from "@opencode/ai/effect"
+import { ToolFailure } from "@krnl/ai/effect"
 import {
   formatAmbiguous,
   formatImpact,
@@ -9,11 +9,11 @@ import {
   formatSymbols,
   formatWalk,
   symbolLine,
-} from "@opencode/codegraph/format"
-import type { Symbol } from "@opencode/codegraph/query"
-import { graphFor, recordUsage, type GraphEntry } from "@opencode/codegraph/registry"
-import type { Context } from "@opencode/plugin/effect/plugin"
-import { Global } from "@opencode/util/global"
+} from "@krnl/codegraph/format"
+import type { Symbol } from "@krnl/codegraph/query"
+import { graphFor, recordUsage, type GraphEntry } from "@krnl/codegraph/registry"
+import type { Context } from "@krnl/plugin/effect/plugin"
+import { Global } from "@krnl/util/global"
 import { Effect, Schema } from "effect"
 import { readFile } from "node:fs/promises"
 import path from "node:path"

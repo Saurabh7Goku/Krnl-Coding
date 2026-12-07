@@ -1,11 +1,11 @@
-import { Icon } from "@opencode/ui/icon"
-import { IconButton } from "@opencode/ui/icon-button"
-import { iconNames, type IconName } from "@opencode/ui/icons/provider"
-import { Menu } from "@opencode/ui/menu"
-import { ProviderIcon } from "@opencode/ui/provider-icon"
+import { Icon } from "@krnl/ui/icon"
+import { IconButton } from "@krnl/ui/icon-button"
+import { iconNames, type IconName } from "@krnl/ui/icons/provider"
+import { Menu } from "@krnl/ui/menu"
+import { ProviderIcon } from "@krnl/ui/provider-icon"
 import type { JSX } from "solid-js"
 import { createMemo, For, Match, Show, Switch } from "solid-js"
-import { OpenCodeLogo } from "@/providers/opencode-logo"
+import { KrnlLogo } from "@/providers/krnl-logo"
 import { useLanguage } from "@/runtime/i18n/language"
 import { splitFreeModels } from "@/providers/models/picker-sections"
 import customManagedProvider from "@/providers/custom-managed-provider.svg"
@@ -32,8 +32,8 @@ export function ProviderModelIcon(props: { provider: ModelProvider; class?: stri
 
   return (
     <Switch>
-      <Match when={props.provider.id === "opencode"}>
-        <OpenCodeLogo class={`size-4 ${props.class ?? ""}`} />
+      <Match when={props.provider.id === "krnl"}>
+        <KrnlLogo class={`size-4 ${props.class ?? ""}`} />
       </Match>
       <Match when={icon()} keyed>
         {(id) => <ProviderIcon id={id} width={16} height={16} class={props.class} />}
@@ -71,7 +71,7 @@ export function ProviderModelSections<T extends ModelItem>(props: {
   })
 
   const name = (section: Section, group: ModelGroup<T>) =>
-    section.free ? language.t("provider.connect.opencode.freeName") : group.items[0].provider.name
+    section.free ? language.t("provider.connect.krnl.freeName") : group.items[0].provider.name
 
   function Header(input: { id: string; icon: JSX.Element; title: JSX.Element; action?: JSX.Element }) {
     return (

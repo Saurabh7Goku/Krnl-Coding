@@ -25,7 +25,7 @@ function LimitLab(props: Args) {
 }
 
 export default {
-  title: "OpenCode/Session/Free limit",
+  title: "Krnl/Session/Free limit",
   id: "session-free-limit",
   args: { reset: "today", paid: false } satisfies Args,
   argTypes: { reset: { options: ["today", "tomorrow", "unknown"] } },

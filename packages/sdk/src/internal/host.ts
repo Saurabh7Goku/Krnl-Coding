@@ -1,16 +1,16 @@
 export * as EmbeddedHost from "./host"
 
-import { Automation } from "@opencode/core/automation"
-import { Instance } from "@opencode/core/instance/service"
-import { SdkPlugins } from "@opencode/core/plugin/sdk"
-import type { Plugin } from "@opencode/plugin/effect/plugin"
-import { Session } from "@opencode/core/session"
-import { Workspace } from "@opencode/core/workspace"
-import { WorkspaceDriver } from "@opencode/core/workspace/driver"
-import { ServerFetch } from "@opencode/server/fetch"
-import { createEmbeddedRoutes } from "@opencode/server/routes"
-import type { AppOptions, ServerOptions } from "@opencode/server/options"
-import type { LayerNode } from "@opencode/util/effect/layer-node"
+import { Automation } from "@krnl/core/automation"
+import { Instance } from "@krnl/core/instance/service"
+import { SdkPlugins } from "@krnl/core/plugin/sdk"
+import type { Plugin } from "@krnl/plugin/effect/plugin"
+import { Session } from "@krnl/core/session"
+import { Workspace } from "@krnl/core/workspace"
+import { WorkspaceDriver } from "@krnl/core/workspace/driver"
+import { ServerFetch } from "@krnl/server/fetch"
+import { createEmbeddedRoutes } from "@krnl/server/routes"
+import type { AppOptions, ServerOptions } from "@krnl/server/options"
+import type { LayerNode } from "@krnl/util/effect/layer-node"
 import { Context, Effect, Layer, ManagedRuntime, Scope } from "effect"
 import { Base64 } from "effect/encoding"
 import { layer, type LogOptions } from "../logging"
@@ -22,7 +22,7 @@ export interface CreateOptions<R = never> extends AppOptions {
   readonly plugins?: ReadonlyArray<Plugin>
   /**
    * Drivers for remote workspaces, by the provider name `workspace.create` and `workspace.attach` take. Build each with
-   * `WorkspaceDriver.make` from `@opencode/sdk/effect`.
+   * `WorkspaceDriver.make` from `@krnl/sdk/effect`.
    */
   readonly workspaceProviders?: Readonly<Record<string, WorkspaceDriver.Interface>>
   readonly instances?: SdkInstances.Options<R>
@@ -31,13 +31,13 @@ export interface CreateOptions<R = never> extends AppOptions {
    * WebSocket origin checks. Removed in the next minor.
    */
   readonly cors?: ServerOptions["cors"]
-  /** @deprecated The server's `OPENCODE_SIMULATE` switch, not an SDK option. Removed in the next minor. */
+  /** @deprecated The server's `KRNL_SIMULATE` switch, not an SDK option. Removed in the next minor. */
   readonly simulation?: ServerOptions["simulation"]
 }
 
 export type RequestHandler = (request: Request) => Promise<Response>
 
-/** Host hooks for embedding opencode on a non-default runtime profile. */
+/** Host hooks for embedding krnl on a non-default runtime profile. */
 export interface EmbedOptions<H extends RequestHandler = RequestHandler> {
   readonly overrides?: LayerNode.Replacements
   /** Builds and serves a runtime profile's routes in place of the embedded routes and the host's application options. */
@@ -116,7 +116,7 @@ export type Interface<H extends RequestHandler = RequestHandler> = Effect.Succes
 
 function withPassword(fetch: typeof globalThis.fetch, password: string | undefined) {
   if (!password) return fetch
-  const authorization = `Basic ${Base64.encode(`opencode:${password}`)}`
+  const authorization = `Basic ${Base64.encode(`krnl:${password}`)}`
   return Object.assign(
     (input: RequestInfo | URL, init?: RequestInit) => {
       const request = new Request(input, init)

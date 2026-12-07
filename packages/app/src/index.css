@@ -1,6 +1,6 @@
-@import "@opencode/ui/styles/tailwind";
-@import "@opencode/session-ui/styles";
-@import "@opencode/ui/styles/tokens";
+@import "@krnl/ui/styles/tailwind";
+@import "@krnl/session-ui/styles";
+@import "@krnl/ui/styles/tokens";
 @import "tw-animate-css";
 /* Krnl: JetBrains Mono (SIL OFL 1.1) is the interface font of the Kernel look. */
 @import "@fontsource-variable/jetbrains-mono";

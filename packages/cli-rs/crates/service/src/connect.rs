@@ -1,12 +1,12 @@
 //! Resolves an explicit server, standalone process, or shared service. Only the client's own channel is eligible for
 //! version replacement.
 
-use opencode_api::error::Error as ApiError;
-use opencode_api::transport::Transport;
-use opencode_local::channel::Channels;
-use opencode_local::paths::Paths;
-use opencode_local::registration;
-use opencode_local::service_config::{self, ServiceConfig};
+use krnl_api::error::Error as ApiError;
+use krnl_api::transport::Transport;
+use krnl_local::channel::Channels;
+use krnl_local::paths::Paths;
+use krnl_local::registration;
+use krnl_local::service_config::{self, ServiceConfig};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
@@ -42,13 +42,13 @@ pub struct Options {
 /// The environment `resolve` reads.
 #[derive(Clone, Default, PartialEq, Eq)]
 pub struct Env {
-    /// Falls back to `OPENCODE_SERVER_PASSWORD` when `OPENCODE_PASSWORD` is unset.
+    /// Falls back to `KRNL_SERVER_PASSWORD` when `KRNL_PASSWORD` is unset.
     pub password: Option<String>,
-    /// `OPENCODE_CHANNEL`.
+    /// `KRNL_CHANNEL`.
     pub channel: Option<String>,
-    /// `OPENCODE_PRINT_LOGS=1`, which `--print-logs` sets.
+    /// `KRNL_PRINT_LOGS=1`, which `--print-logs` sets.
     pub print_logs: bool,
-    /// `OPENCODE_TS_BIN`, the TypeScript binary that serves.
+    /// `KRNL_TS_BIN`, the TypeScript binary that serves.
     pub ts_bin: Option<String>,
 }
 
@@ -71,18 +71,18 @@ impl Env {
     pub fn from_vars(var: impl Fn(&str) -> Option<String>) -> Self {
         // Effect's `Config.Redacted` takes an empty value as set, so an empty password is sent.
         Self {
-            password: var("OPENCODE_PASSWORD").or_else(|| var("OPENCODE_SERVER_PASSWORD")),
-            channel: var("OPENCODE_CHANNEL").filter(|channel| !channel.is_empty()),
-            print_logs: var("OPENCODE_PRINT_LOGS").as_deref() == Some("1"),
+            password: var("KRNL_PASSWORD").or_else(|| var("KRNL_SERVER_PASSWORD")),
+            channel: var("KRNL_CHANNEL").filter(|channel| !channel.is_empty()),
+            print_logs: var("KRNL_PRINT_LOGS").as_deref() == Some("1"),
             ts_bin: var(TsCommand::VAR),
         }
     }
 
     fn ts(&self) -> TsCommand {
-        self.ts_with(|name| std::env::var_os(name), cfg!(windows), opencode_util::bundle::server())
+        self.ts_with(|name| std::env::var_os(name), cfg!(windows), krnl_util::bundle::server())
     }
 
-    /// `ts_bin` stands in for `OPENCODE_TS_BIN`; `PATH` and `PATHEXT` come from `var`; `bundled` is the binary
+    /// `ts_bin` stands in for `KRNL_TS_BIN`; `PATH` and `PATHEXT` come from `var`; `bundled` is the binary
     /// beside this executable.
     fn ts_with(
         &self,
@@ -180,7 +180,7 @@ pub async fn resolve(
         return start_standalone(env).await;
     }
     let channels = Channels::from_vars(|name| match name {
-        "OPENCODE_CHANNEL" => env.channel.clone().map(Into::into),
+        "KRNL_CHANNEL" => env.channel.clone().map(Into::into),
         _ => None,
     });
     let config = ServiceConfig::new(paths, &channels.channel).read().map_err(Error::config)?;
@@ -240,7 +240,7 @@ pub async fn reconnect(transport: Arc<dyn Transport>, paths: &Paths, env: &Env) 
         Ok(found) => Ok(found),
         Err(missing) => {
             let channel = Channels::from_vars(|name| match name {
-                "OPENCODE_CHANNEL" => env.channel.clone().map(Into::into),
+                "KRNL_CHANNEL" => env.channel.clone().map(Into::into),
                 _ => None,
             })
             .channel;
@@ -344,7 +344,7 @@ fn connect_error(endpoint: &Endpoint, error: &ApiError) -> Error {
     let url = &endpoint.url;
     if error.reason() == "UnauthorizedError" {
         return Error::new(match endpoint.auth {
-            None => format!("Server at {url} requires a password; set OPENCODE_PASSWORD"),
+            None => format!("Server at {url} requires a password; set KRNL_PASSWORD"),
             Some(_) => format!("Server at {url} rejected the password"),
         });
     }
@@ -407,7 +407,7 @@ mod tests {
     const HEALTH: &str = r#"{"version":"2.0.0","pid":9,"urls":[],"paths":{"tmp":"/tmp"}}"#;
 
     async fn run(server: Server, env: Env, options: Options) -> (Result<Connection, Error>, Arc<Server>) {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = krnl_util::temp::tempdir().unwrap();
         let paths = paths(dir.path());
         let server = Arc::new(server);
         let result = resolve(server.clone(), &paths, &env, &options).await;
@@ -420,7 +420,7 @@ mod tests {
 
     #[tokio::test]
     async fn server_flag_connects_with_the_password_and_warns_on_a_mismatch() {
-        let env = Env::from_vars(|name| (name == "OPENCODE_SERVER_PASSWORD").then(|| "pw".to_owned()));
+        let env = Env::from_vars(|name| (name == "KRNL_SERVER_PASSWORD").then(|| "pw".to_owned()));
         let replacing = Options { replace: true, ..options(Some(URL)) };
         let (result, server) = run(Server::default().reply(INFO, Reply::json(200, HEALTH)), env, replacing).await;
         let connection = result.unwrap();
@@ -434,7 +434,7 @@ mod tests {
         );
         assert_eq!(
             server.requests()[0].1.as_deref(),
-            Some(format!("Basic {}", opencode_api::client::Auth::password("pw").token()).as_str())
+            Some(format!("Basic {}", krnl_api::client::Auth::password("pw").token()).as_str())
         );
         assert!(!format!("{connection:?}").contains("pw"));
     }
@@ -444,8 +444,8 @@ mod tests {
         let unauthorized =
             || Server::default().reply(INFO, Reply::json(401, r#"{"_tag":"UnauthorizedError","message":"no"}"#));
         let (result, _) = run(unauthorized(), Env::default(), options(Some(URL))).await;
-        assert_eq!(message(result), "Server at http://127.0.0.1:4096 requires a password; set OPENCODE_PASSWORD");
-        let env = Env::from_vars(|name| (name == "OPENCODE_PASSWORD").then(|| "pw".to_owned()));
+        assert_eq!(message(result), "Server at http://127.0.0.1:4096 requires a password; set KRNL_PASSWORD");
+        let env = Env::from_vars(|name| (name == "KRNL_PASSWORD").then(|| "pw".to_owned()));
         let (result, _) = run(unauthorized(), env, options(Some(URL))).await;
         assert_eq!(message(result), "Server at http://127.0.0.1:4096 rejected the password");
         let (result, _) = run(Server::default(), Env::default(), options(Some(URL))).await;
@@ -476,7 +476,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_registered_service_is_used_without_flags() {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = krnl_util::temp::tempdir().unwrap();
         let paths = paths(dir.path());
         std::fs::write(
             paths.state.join("service-oc-x.json"),
@@ -497,36 +497,36 @@ mod tests {
         assert_eq!(mismatch(&endpoint, "2.0.0", &same), None);
     }
 
-    // Never the real `opencode`: the child would inherit this process's real state directories.
+    // Never the real `krnl`: the child would inherit this process's real state directories.
     fn missing_ts() -> Env {
-        Env { ts_bin: Some("/nonexistent/opencode-ts".to_owned()), ..Env::default() }
+        Env { ts_bin: Some("/nonexistent/krnl-ts".to_owned()), ..Env::default() }
     }
 
     #[tokio::test]
     async fn no_service_starts_the_typescript_one() {
         let (result, _) = run(Server::default(), missing_ts(), options(None)).await;
         let text = message(result);
-        assert!(text.starts_with("Failed to start server: /nonexistent/opencode-ts: "), "{text}");
-        assert!(text.contains("OPENCODE_TS_BIN"), "{text}");
+        assert!(text.starts_with("Failed to start server: /nonexistent/krnl-ts: "), "{text}");
+        assert!(text.contains("KRNL_TS_BIN"), "{text}");
     }
 
-    // The Windows runner after `npm install -g`: its prefix holds the sh shim `opencode` and `opencode.cmd`, which
-    // runs the package's `.exe`. Without `OPENCODE_TS_BIN` the service and standalone server start that `.exe`, or
+    // The Windows runner after `npm install -g`: its prefix holds the sh shim `krnl` and `krnl.cmd`, which
+    // runs the package's `.exe`. Without `KRNL_TS_BIN` the service and standalone server start that `.exe`, or
     // the `.cmd` when it names none.
     #[test]
     fn without_the_variable_windows_finds_the_npm_shim_on_path() {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = krnl_util::temp::tempdir().unwrap();
         let prefix = dir.path();
         // The shim's `\` separators become the host's: what `cmd.exe` runs, not a `/` path.
-        let exe = prefix.join(["node_modules", "@opencode", "cli", "bin", "opencode.exe"].iter().collect::<PathBuf>());
+        let exe = prefix.join(["node_modules", "@krnl", "cli", "bin", "krnl.exe"].iter().collect::<PathBuf>());
         std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
         std::fs::write(&exe, "MZ").unwrap();
         std::fs::write(
-            prefix.join("opencode"),
-            "#!/bin/sh\nexec \"$basedir/node_modules/@opencode/cli/bin/opencode.exe\" \"$@\"\n",
+            prefix.join("krnl"),
+            "#!/bin/sh\nexec \"$basedir/node_modules/@krnl/cli/bin/krnl.exe\" \"$@\"\n",
         )
         .unwrap();
-        std::fs::write(prefix.join("opencode.cmd"), "@ECHO off\r\nGOTO start\r\n:find_dp0\r\nSET dp0=%~dp0\r\nEXIT /b\r\n:start\r\nSETLOCAL\r\nCALL :find_dp0\r\n\"%dp0%\\node_modules\\@opencode\\cli\\bin\\opencode.exe\"   %*\r\n").unwrap();
+        std::fs::write(prefix.join("krnl.cmd"), "@ECHO off\r\nGOTO start\r\n:find_dp0\r\nSET dp0=%~dp0\r\nEXIT /b\r\n:start\r\nSETLOCAL\r\nCALL :find_dp0\r\n\"%dp0%\\node_modules\\@krnl\\cli\\bin\\krnl.exe\"   %*\r\n").unwrap();
         let path = format!("C:\\Windows\\system32;{}", prefix.display());
         let var = |name: &str| match name {
             "PATH" => Some(path.clone().into()),
@@ -536,13 +536,13 @@ mod tests {
         let ts = |env: &Env| env.ts_with(var, true, None).program;
         assert_eq!(ts(&Env::default()), exe.as_os_str());
         std::fs::remove_file(&exe).unwrap();
-        assert_eq!(ts(&Env::default()), prefix.join("opencode.cmd").as_os_str());
-        assert_eq!(ts(&missing_ts()), "/nonexistent/opencode-ts");
-        assert_eq!(Env::default().ts_with(var, false, None).program, "opencode");
+        assert_eq!(ts(&Env::default()), prefix.join("krnl.cmd").as_os_str());
+        assert_eq!(ts(&missing_ts()), "/nonexistent/krnl-ts");
+        assert_eq!(Env::default().ts_with(var, false, None).program, "krnl");
         // Expected (the bundled layout): the binary beside the client wins over the shim on `PATH`, not over the variable.
-        let bundled = || Some(PathBuf::from("C:\\oc\\opencode.exe"));
-        assert_eq!(Env::default().ts_with(var, true, bundled()).program, "C:\\oc\\opencode.exe");
-        assert_eq!(missing_ts().ts_with(var, true, bundled()).program, "/nonexistent/opencode-ts");
+        let bundled = || Some(PathBuf::from("C:\\oc\\krnl.exe"));
+        assert_eq!(Env::default().ts_with(var, true, bundled()).program, "C:\\oc\\krnl.exe");
+        assert_eq!(missing_ts().ts_with(var, true, bundled()).program, "/nonexistent/krnl-ts");
     }
 
     const OTHER: &str = "http://127.0.0.1:4097/api/info";
@@ -555,7 +555,7 @@ mod tests {
 
     // `other_channel` for the process `pid`; also whether the registration is still there afterwards.
     async fn registered(pid: u32, replies: Vec<Reply>) -> (Result<Connection, Error>, bool) {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = krnl_util::temp::tempdir().unwrap();
         let paths = paths(dir.path());
         let file = paths.state.join("service-oc-x.json");
         std::fs::write(&file, format!(r#"{{"url":"http://127.0.0.1:4097","pid":{pid},"password":"p"}}"#)).unwrap();
@@ -588,7 +588,7 @@ mod tests {
         assert_eq!(
             message(result),
             format!(
-                "Background service at http://127.0.0.1:4097 (pid {pid}) is not responding. Stop it with `opencode service stop`, or pass --server."
+                "Background service at http://127.0.0.1:4097 (pid {pid}) is not responding. Stop it with `krnl service stop`, or pass --server."
             )
         );
         assert!(kept);
@@ -607,7 +607,7 @@ mod tests {
         child.wait().unwrap();
         let (result, kept) = registered(child.id(), vec![Reply::Hang]).await;
         let text = message(result);
-        assert!(text.starts_with("Failed to start server: /nonexistent/opencode-ts: "), "{text}");
+        assert!(text.starts_with("Failed to start server: /nonexistent/krnl-ts: "), "{text}");
         assert!(!kept);
     }
 
@@ -615,7 +615,7 @@ mod tests {
     async fn standalone_runs_the_typescript_binary() {
         let standalone = Options { standalone: true, ..options(None) };
         let (result, _) = run(Server::default(), missing_ts(), standalone).await;
-        assert!(message(result).starts_with("Failed to start standalone server: /nonexistent/opencode-ts: "));
+        assert!(message(result).starts_with("Failed to start standalone server: /nonexistent/krnl-ts: "));
         let fallback = Options { standalone_fallback: true, ..options(None) };
         let (result, _) = run(Server::default(), missing_ts(), fallback).await;
         assert!(message(result).starts_with("Failed to start standalone server: "));
@@ -623,7 +623,7 @@ mod tests {
 
     #[tokio::test]
     async fn invalid_service_config_fails_resolve_while_server_and_standalone_ignore_it() {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = krnl_util::temp::tempdir().unwrap();
         let paths = paths(dir.path());
         let file = paths.config.join("service.json");
         let raw = r#"{"port":"4096"}"#;

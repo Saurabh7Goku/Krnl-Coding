@@ -1,18 +1,18 @@
 import { expect } from "bun:test"
 import { NodeHttpServer } from "@effect/platform-node"
-import { isInvalidRequestError, OpenCode } from "@opencode/client"
-import { Database } from "@opencode/core/database/database"
-import { Environment } from "@opencode/core/environment/index"
-import { KV } from "@opencode/core/kv"
-import { Frames } from "@opencode/core/machine/frames"
-import { MachineTable } from "@opencode/core/machine/sql"
-import { Identity } from "@opencode/core/machine/identity"
-import { Iroh } from "@opencode/core/machine/iroh"
-import loadBinding from "@opencode/core/machine/iroh-binding"
-import { Join } from "@opencode/core/machine/join"
-import { Link } from "@opencode/core/machine/link"
-import { Machines } from "@opencode/core/machine/machines"
-import { Global } from "@opencode/util/global"
+import { isInvalidRequestError, Krnl } from "@krnl/client"
+import { Database } from "@krnl/core/database/database"
+import { Environment } from "@krnl/core/environment/index"
+import { KV } from "@krnl/core/kv"
+import { Frames } from "@krnl/core/machine/frames"
+import { MachineTable } from "@krnl/core/machine/sql"
+import { Identity } from "@krnl/core/machine/identity"
+import { Iroh } from "@krnl/core/machine/iroh"
+import loadBinding from "@krnl/core/machine/iroh-binding"
+import { Join } from "@krnl/core/machine/join"
+import { Link } from "@krnl/core/machine/link"
+import { Machines } from "@krnl/core/machine/machines"
+import { Global } from "@krnl/util/global"
 import { Context, Deferred, Effect, Exit, Layer, Option, Scope, Stream } from "effect"
 import { HttpRouter, HttpServer, type HttpServerRequest, type HttpServerResponse } from "effect/http"
 import { randomBytes } from "node:crypto"
@@ -25,7 +25,7 @@ import { createRoutes } from "../src/routes"
 // The link over Iroh, offline: the home binds on loopback with no relays or address lookup, and a second endpoint of
 // the same binding, standing in for the worker, dials the home key at the home's bound address.
 
-const ALPN = Array.from(new TextEncoder().encode("opencode-link/1"))
+const ALPN = Array.from(new TextEncoder().encode("krnl-link/1"))
 
 /** Deterministic read boundaries, without a native stream coalescing or splitting the fixture. */
 const reading = (chunks: number[][]) => {
@@ -91,7 +91,7 @@ type Endpoint = Effect.Success<ReturnType<typeof Iroh.listen>>
 
 /** The server's routes on a port of their own, counting every import of the Iroh binding. */
 const home = Effect.fnUntraced(function* (machines: boolean) {
-  const directory = (yield* tmpdirScoped("opencode-machine-iroh-")).path
+  const directory = (yield* tmpdirScoped("krnl-machine-iroh-")).path
   const server = createServer()
   const http = yield* NodeHttpServer.make(() => server, { port: 0, host: "127.0.0.1" })
   yield* Effect.addFinalizer(() => Effect.sync(() => server.closeAllConnections()))
@@ -142,9 +142,9 @@ const home = Effect.fnUntraced(function* (machines: boolean) {
     state,
     context,
     machines: Context.get(context, Machines.Service),
-    api: OpenCode.make({
+    api: Krnl.make({
       baseUrl: HttpServer.formatAddress(http.address),
-      headers: { authorization: `Basic ${btoa("opencode:secret")}` },
+      headers: { authorization: `Basic ${btoa("krnl:secret")}` },
     }),
   }
 })

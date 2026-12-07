@@ -1,6 +1,6 @@
-import { Splash } from "@opencode/ui/logo"
-import { Wordmark } from "@opencode/ui/wordmark"
-import type { Platform } from "@opencode/app/desktop"
+import { Splash } from "@krnl/ui/logo"
+import { Wordmark } from "@krnl/ui/wordmark"
+import type { Platform } from "@krnl/app/desktop"
 import { onCleanup, onMount, Show } from "solid-js"
 import "./splash.css"
 

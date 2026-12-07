@@ -11,8 +11,8 @@ import {
   RawEvent,
   SpeechModel,
   TranscriptionModel,
-} from "@opencode/ai/effect"
-import { Api, RequestExecutor, WebSocketTransport } from "@opencode/ai/internal"
+} from "@krnl/ai/effect"
+import { Api, RequestExecutor, WebSocketTransport } from "@krnl/ai/internal"
 import {
   alibaba,
   assemblyai,
@@ -26,7 +26,7 @@ import {
   google,
   meta,
   minimax,
-  opencode,
+  krnl,
   openai,
   openrouter,
   Provider,
@@ -34,9 +34,9 @@ import {
   vercelAIGateway,
   xai,
   zai,
-} from "@opencode/ai/providers"
-import { AnthropicMessages, OpenAIChat, OpenAIResponses } from "@opencode/ai/internal/protocols"
-import { TestLLM } from "@opencode/ai/testing"
+} from "@krnl/ai/providers"
+import { AnthropicMessages, OpenAIChat, OpenAIResponses } from "@krnl/ai/internal/protocols"
+import { TestLLM } from "@krnl/ai/testing"
 import manifest from "../package.json"
 
 describe("public exports", () => {
@@ -61,7 +61,7 @@ describe("public exports", () => {
   })
 
   test("root exposes app-facing runtime APIs", async () => {
-    const promise = await import("@opencode/ai")
+    const promise = await import("@krnl/ai")
     expect(ai.request).toBeFunction()
     expect(AI.Service).toBeFunction()
     expect(AI.layer).toBeDefined()
@@ -85,7 +85,7 @@ describe("public exports", () => {
     expect(promise.SpeechModel).toBe(SpeechModel)
     expect(promise.TranscriptionModel).toBe(TranscriptionModel)
     expect(promise.ai.dataUrl).toBeFunction()
-    const experimental = await import("@opencode/ai/experimental")
+    const experimental = await import("@krnl/ai/experimental")
     expect(Object.keys(experimental).filter((name) => /^(Speech|Transcription)/.test(name))).toEqual([])
     expect(experimental.Realtime).toBeDefined()
     expect(experimental.Extraction).toBeDefined()
@@ -97,8 +97,8 @@ describe("public exports", () => {
   })
 
   test("both entry points build custom providers and APIs", async () => {
-    const promise = await import("@opencode/ai")
-    const effect = await import("@opencode/ai/effect")
+    const promise = await import("@krnl/ai")
+    const effect = await import("@krnl/ai/effect")
     expect(promise.Provider).toBe(Provider)
     expect(effect.Provider).toBe(Provider)
     expect(Object.keys(promise.Api).filter((name) => name !== "Api")).toEqual(["make"])
@@ -108,7 +108,7 @@ describe("public exports", () => {
   })
 
   test("apis entry exposes each wire API under its name", async () => {
-    const apis = await import("@opencode/ai/apis")
+    const apis = await import("@krnl/ai/apis")
     expect(Object.fromEntries(Object.entries(apis).map(([name, api]) => [name, `${api.kind}:${api.name}`]))).toEqual({
       ChatCompletions: "language:chat-completions",
       CohereChat: "language:cohere-chat",
@@ -129,7 +129,7 @@ describe("public exports", () => {
   })
 
   test("both entry points export the raw event type", async () => {
-    const promise = await import("@opencode/ai")
+    const promise = await import("@krnl/ai")
     const event: RawEvent = StreamEvent.raw({ data: { type: "ping" } })
     const promiseEvent: InstanceType<typeof promise.RawEvent> = event
     expect(RawEvent).toBe(promise.RawEvent)
@@ -162,8 +162,8 @@ describe("public exports", () => {
   })
 
   test("internal entrypoints expose what other workspace packages use", async () => {
-    const internal = await import("@opencode/ai/internal")
-    const protocols = await import("@opencode/ai/internal/protocols")
+    const internal = await import("@krnl/ai/internal")
+    const protocols = await import("@krnl/ai/internal/protocols")
     expect(internal.RequestExecutor).toBe(RequestExecutor)
     expect(internal.WebSocketTransport).toBe(WebSocketTransport)
     expect(protocols.OpenAIChat).toBe(OpenAIChat)
@@ -172,7 +172,7 @@ describe("public exports", () => {
   })
 
   test("providers entry exports Provider and one function per provider", async () => {
-    const providers = await import("@opencode/ai/providers")
+    const providers = await import("@krnl/ai/providers")
     const entries = Object.entries(providers).filter(([name]) => name !== "Provider")
     expect(entries.filter(([name, value]) => typeof value !== "function" || name[0] !== name[0].toLowerCase())).toEqual(
       [],
@@ -185,13 +185,13 @@ describe("public exports", () => {
   test("provider package paths keep model and leak no internals", async () => {
     const paths = Object.keys(manifest.exports).filter((path) => path.startsWith("./providers/"))
     const modules = await Promise.all(
-      paths.map(async (path) => [path, await import(`@opencode/ai${path.slice(1)}`)] as const),
+      paths.map(async (path) => [path, await import(`@krnl/ai${path.slice(1)}`)] as const),
     )
     const leaked = ["protocol", "api", "authEnvVars", "loadADCClient", "host", "extractionModel"]
     expect(
       modules.flatMap(([path, module]) => leaked.filter((name) => name in module).map((name) => `${path}: ${name}`)),
     ).toEqual([])
-    const { model } = await import("@opencode/ai/providers/openai")
+    const { model } = await import("@krnl/ai/providers/openai")
     expect(model("gpt-5.4", { apiKey: "fixture" }).api.name).toBe("responses")
   })
 
@@ -200,7 +200,7 @@ describe("public exports", () => {
     expect(cloudflareAIGateway({ accountId: "fixture", gatewayApiKey: "fixture" }).model).toBeFunction()
     expect(cloudflareWorkersAI({ accountId: "fixture", apiKey: "fixture" }).model).toBeFunction()
     expect(typesafeAI().model("jev-latest").route.id).toBe("system-one")
-    expect(opencode().decision("jev-latest").route.id).toBe("system-one")
+    expect(krnl().decision("jev-latest").route.id).toBe("system-one")
     expect(vercelAIGateway().model("typesafe-ai/jev", { api: "openai-decisions" }).route.id).toBe("openai-decisions")
     expect(baseten().model("m", { api: "baseten-system-one" }).route.id).toBe("baseten-system-one")
     expect(digitalocean().model("m", { api: "system-one" }).route.id).toBe("system-one")

@@ -1,10 +1,10 @@
-import { Button } from "@opencode/ui/button"
-import { Badge } from "@opencode/ui/badge"
-import { useDialog } from "@opencode/ui/context/dialog"
-import { Dialog, DialogFooter, DialogHeader, DialogTitleGroup } from "@opencode/ui/dialog"
-import { Icon } from "@opencode/ui/icon"
-import { IconButton } from "@opencode/ui/icon-button"
-import { Menu } from "@opencode/ui/menu"
+import { Button } from "@krnl/ui/button"
+import { Badge } from "@krnl/ui/badge"
+import { useDialog } from "@krnl/ui/context/dialog"
+import { Dialog, DialogFooter, DialogHeader, DialogTitleGroup } from "@krnl/ui/dialog"
+import { Icon } from "@krnl/ui/icon"
+import { IconButton } from "@krnl/ui/icon-button"
+import { Menu } from "@krnl/ui/menu"
 import { showToast } from "@/shell/notifications/toast"
 import { popularProviders, useProviders } from "@/providers/catalog/providers"
 import { useIntegrations } from "@/providers/catalog/integrations"
@@ -35,7 +35,7 @@ type ProviderSource = "env" | "api" | "account" | "config" | "custom"
 type ProviderItem = ReturnType<ReturnType<typeof useProviders>["connected"]>[number]
 
 const PROVIDER_NOTES = [
-  { match: (id: string) => id === "opencode-go", key: "dialog.provider.opencodeGo.tagline" },
+  { match: (id: string) => id === "krnl-go", key: "dialog.provider.krnlGo.tagline" },
   { match: (id: string) => id === "anthropic", key: "dialog.provider.anthropic.note" },
   { match: (id: string) => id === "claude-agent", key: "dialog.provider.claudeAgent.note" },
   { match: (id: string) => id.startsWith("github-copilot"), key: "dialog.provider.copilot.note" },
@@ -166,7 +166,7 @@ export const SettingsProviders: Component<{
     })
   }
 
-  // Console-managed providers (`opencode-go`, `console-*`) connect through the `opencode`
+  // Console-managed providers (`krnl-go`, `console-*`) connect through the `krnl`
   // integration, so the lookup must follow `integrationID` rather than the provider id.
   const integration = (item: ProviderItem) => {
     const id = item.integrationID ?? item.id
@@ -189,11 +189,11 @@ export const SettingsProviders: Component<{
     return connected
       .filter(
         (provider) =>
-          provider.id !== "opencode" ||
+          provider.id !== "krnl" ||
           consoleConnected ||
           Object.values(provider.models).some((model) => model.cost.input > 0),
       )
-      .toSorted((a, b) => Number(b.id === "opencode-go") - Number(a.id === "opencode-go"))
+      .toSorted((a, b) => Number(b.id === "krnl-go") - Number(a.id === "krnl-go"))
   })
 
   const available = createMemo(() => availableProviders(pageState(), liveAvailable()))
@@ -209,24 +209,24 @@ export const SettingsProviders: Component<{
 
   const connected = createMemo(() => connectedProviders(pageState(), available()))
 
-  // The signed-in Console workspace's own providers connect through its sign-in: the `opencode` row manages and
-  // disconnects them, so their rows lead to their models instead. OpenCode Go keeps its own row.
+  // The signed-in Console workspace's own providers connect through its sign-in: the `krnl` row manages and
+  // disconnects them, so their rows lead to their models instead. Krnl Go keeps its own row.
   const workspaceOwned = (item: ProviderItem) =>
-    item.integrationID === CONSOLE_INTEGRATION && item.id !== CONSOLE_INTEGRATION && item.id !== "opencode-go"
+    item.integrationID === CONSOLE_INTEGRATION && item.id !== CONSOLE_INTEGRATION && item.id !== "krnl-go"
 
   const popular = createMemo(() => {
     const connectedIDs = new Set(connected().map((p) => p.id))
-    // The Console account (integration `opencode`) shares its id with the Zen provider. A stored API
+    // The Console account (integration `krnl`) shares its id with the Zen provider. A stored API
     // key, including one imported from a v1 auth.json, makes Zen "connected" without any account, so
     // the Popular list keeps the sign-in row until the active credential is an OAuth grant. Until the
     // integration list arrives the row is still the models.dev Zen provider, so dedupe it as before.
-    // OpenCode Go connects through OpenCode, so it's only listed for people who already saved a Go key.
+    // Krnl Go connects through Krnl, so it's only listed for people who already saved a Go key.
     const account = integrations.list().find((entry) => entry.id === CONSOLE_INTEGRATION)
-    const go = integrations.list().find((entry) => entry.id === "opencode-go")
+    const go = integrations.list().find((entry) => entry.id === "krnl-go")
 
     const items = providers
       .popular()
-      .filter((p) => p.id !== "opencode-go" || !!go?.connections.some((connection) => connection.type === "credential"))
+      .filter((p) => p.id !== "krnl-go" || !!go?.connections.some((connection) => connection.type === "credential"))
       .filter((p) => {
         if (p.id !== CONSOLE_INTEGRATION || !account) return !connectedIDs.has(p.id)
 
@@ -567,7 +567,7 @@ export const SettingsProviders: Component<{
                     <div class="settings-provider-copy">
                       <div class="settings-provider-main">
                         <span class="settings-provider-name">{item.name}</span>
-                        <Show when={item.id === "opencode" || item.id === "opencode-go"}>
+                        <Show when={item.id === "krnl" || item.id === "krnl-go"}>
                           <Badge>{language.t("dialog.provider.tag.recommended")}</Badge>
                         </Show>
                       </div>

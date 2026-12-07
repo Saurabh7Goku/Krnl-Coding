@@ -1,5 +1,5 @@
 [package]
-name = "opencode-latex"
+name = "krnl-latex"
 description = "Terminal renderer for fenced and inline LaTeX."
 version.workspace = true
 edition.workspace = true
@@ -11,13 +11,13 @@ workspace = true
 
 # The plugin depends on the plugin API alone; the host turns what it returns into widgets.
 [dependencies]
-opencode-plugin-abi.workspace = true
+krnl-plugin-abi.workspace = true
 unicode-segmentation = "1"
 unicode-width.workspace = true
 
 [dev-dependencies]
-opencode-plugin.workspace = true
-opencode-ui.workspace = true
+krnl-plugin.workspace = true
+krnl-ui.workspace = true
 opentui.workspace = true
-opencode-parity.workspace = true
+krnl-parity.workspace = true
 serde_json.workspace = true

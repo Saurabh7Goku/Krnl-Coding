@@ -163,7 +163,7 @@ test("a remote session whose server signed the app out asks to sign in again, th
   })
   await seed(page, {
     storage: {
-      "opencode.global.dat:server": {
+      "krnl.global.dat:server": {
         list: [{ type: "http", http: { url: REMOTE_SERVER, password: "old-password" } }],
       },
     },
@@ -282,7 +282,7 @@ test("adding a new server sets its own inbox cutoff so its older sessions do not
   await seed(page, {
     settings: { appearance: { tabLayout: "inbox" } },
     tabs: [],
-    storage: { "opencode.global.dat:sidebar.inbox": { workingExpanded: true } },
+    storage: { "krnl.global.dat:sidebar.inbox": { workingExpanded: true } },
   })
 
   await page.goto("/")

@@ -1,5 +1,5 @@
-use opencode_service::delegate;
-use opencode_util::error;
+use krnl_service::delegate;
+use krnl_util::error;
 
 use super::Context;
 use crate::args::UninstallArgs;

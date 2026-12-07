@@ -1,19 +1,19 @@
 import { expect } from "bun:test"
 import path from "node:path"
 import { randomBytes } from "node:crypto"
-import { Database } from "@opencode/core/database/database"
-import { Noise } from "@opencode/core/machine/noise"
+import { Database } from "@krnl/core/database/database"
+import { Noise } from "@krnl/core/machine/noise"
 import { ServerFetch } from "../src/fetch"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { Environment } from "@opencode/core/environment/index"
-import { Frames } from "@opencode/core/machine/frames"
-import { Identity } from "@opencode/core/machine/identity"
-import { Machine } from "@opencode/core/machine/index"
-import { Join } from "@opencode/core/machine/join"
-import { Link } from "@opencode/core/machine/link"
-import { Machines } from "@opencode/core/machine/machines"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Global } from "@opencode/util/global"
+import { AppNodeBuilder } from "@krnl/core/effect/app-node-builder"
+import { Environment } from "@krnl/core/environment/index"
+import { Frames } from "@krnl/core/machine/frames"
+import { Identity } from "@krnl/core/machine/identity"
+import { Machine } from "@krnl/core/machine/index"
+import { Join } from "@krnl/core/machine/join"
+import { Link } from "@krnl/core/machine/link"
+import { Machines } from "@krnl/core/machine/machines"
+import { LayerNode } from "@krnl/util/effect/layer-node"
+import { Global } from "@krnl/util/global"
 import {
   type Cause,
   Context,
@@ -58,7 +58,7 @@ const global = (directory: string) =>
 const layers = (directory: string) =>
   AppNodeBuilder.build(LayerNode.group([Database.node, Machines.node, Identity.node]), [
     global(directory),
-    Database.node.replace(Database.configured({ path: path.join(directory, "opencode.db") })),
+    Database.node.replace(Database.configured({ path: path.join(directory, "krnl.db") })),
   ])
 
 const withHome = <A, E>(body: Effect.Effect<A, E, Machines.Service | Identity.Service | Scope.Scope>) =>
@@ -303,19 +303,19 @@ it.live("isUpgrade matches only same-site GET upgrades to the machine link path"
     const req = (url: string, init?: RequestInit) => new Request(url, init)
     expect(
       WorkerdMachineLink.isUpgrade(
-        req("http://opencode.local/api/experimental/machine/link", { headers: { upgrade: "websocket" } }),
+        req("http://krnl.local/api/experimental/machine/link", { headers: { upgrade: "websocket" } }),
       ),
     ).toBe(true)
     expect(
       WorkerdMachineLink.isUpgrade(
-        req("http://opencode.local/api/experimental/machine/link", {
+        req("http://krnl.local/api/experimental/machine/link", {
           headers: { upgrade: "websocket", "sec-fetch-site": "cross-site", origin: "https://evil.example" },
         }),
       ),
     ).toBe(false)
-    expect(WorkerdMachineLink.isUpgrade(req("http://opencode.local/api/experimental/machine/link"))).toBe(false)
+    expect(WorkerdMachineLink.isUpgrade(req("http://krnl.local/api/experimental/machine/link"))).toBe(false)
     expect(
-      WorkerdMachineLink.isUpgrade(req("http://opencode.local/api/other", { headers: { upgrade: "websocket" } })),
+      WorkerdMachineLink.isUpgrade(req("http://krnl.local/api/other", { headers: { upgrade: "websocket" } })),
     ).toBe(false)
   }),
 )
@@ -335,7 +335,7 @@ it.live("make returns 404 when machines are off and 503 after its scope closes",
       }
       readonly 1 = this[0]
     }
-    const upgrade = new Request("http://opencode.local/api/experimental/machine/link", {
+    const upgrade = new Request("http://krnl.local/api/experimental/machine/link", {
       headers: { upgrade: "websocket" },
     })
 
@@ -483,7 +483,7 @@ const joined = Effect.gen(function* () {
   const join = Option.getOrThrow(Join.decode(yield* first.machines.invite(id, { reach: [] })))
   const pair = yield* hibernatable(route)
   const upgrade = first.link(
-    new Request("http://opencode.local/api/experimental/machine/link", { headers: { upgrade: "websocket" } }),
+    new Request("http://krnl.local/api/experimental/machine/link", { headers: { upgrade: "websocket" } }),
     pair.Pair,
   )
   expect((yield* upgrade!).status).toBe(101)
@@ -522,7 +522,7 @@ const joined = Effect.gen(function* () {
 
 const listed = (http: (request: Request) => Promise<Response>) =>
   Effect.promise(async () => {
-    const response = await http(new Request("http://opencode.local/api/experimental/machine"))
+    const response = await http(new Request("http://krnl.local/api/experimental/machine"))
     return Schema.decodeUnknownSync(Schema.Struct({ data: Schema.Array(Schema.Unknown) }))(await response.json()).data
   })
 
@@ -767,7 +767,7 @@ it.live("releases handshake permits when acceptWebSocket throws so upgrades neve
       getWebSockets: () => accepted,
     }
     const awake = yield* boot(makeDurableObjectStorage(), ctx)
-    const request = new Request("http://opencode.local/api/experimental/machine/link", {
+    const request = new Request("http://krnl.local/api/experimental/machine/link", {
       headers: { upgrade: "websocket" },
     })
 

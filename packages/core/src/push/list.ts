@@ -1,10 +1,10 @@
 export * as PushList from "./list.js"
 
 import { Clock, Context, Effect, Layer, Option, Schema, Semaphore, Stream } from "effect"
-import { Push } from "@opencode/schema/push"
-import type { Session } from "@opencode/schema/session"
-import { SessionEvent } from "@opencode/schema/session-event"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
+import { Push } from "@krnl/schema/push"
+import type { Session } from "@krnl/schema/session"
+import { SessionEvent } from "@krnl/schema/session-event"
+import { makeGlobalNode } from "@krnl/util/effect/app-node"
 import { Bus } from "../bus.js"
 import { KV } from "../kv.js"
 import { PushCrypto } from "./crypto.js"
@@ -68,7 +68,7 @@ export interface Targets {
   readonly sessions: Record<string, Push.Bell>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/PushList") {}
+export class Service extends Context.Service<Service, Interface>()("@krnl/PushList") {}
 
 const deviceKey = (id: Push.DeviceID) => `push:device:${id}`
 const devicePrefix = "push:device:"

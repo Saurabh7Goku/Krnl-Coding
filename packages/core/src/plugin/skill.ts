@@ -2,49 +2,49 @@
 
 export * as SkillPlugin from "./skill.js"
 
-import { define, type Context } from "@opencode/plugin/effect/plugin"
-import { Document } from "@opencode/schema/config"
+import { define, type Context } from "@krnl/plugin/effect/plugin"
+import { Document } from "@krnl/schema/config"
 import { Effect } from "effect"
 import { AbsolutePath } from "../schema.js"
 import { Skill } from "../skill.js"
 import { Config } from "../config.js"
 import { Environment } from "../environment/index.js"
 import { Flag } from "../flag.js"
-import { Global } from "@opencode/util/global"
+import { Global } from "@krnl/util/global"
 import os from "os"
-import opencodeContent from "./skill/opencode.md" with { type: "text" }
+import krnlContent from "./skill/krnl.md" with { type: "text" }
 import reportContent from "./skill/report.md" with { type: "text" }
-import apiContent from "./skill/opencode-api.md" with { type: "text" }
-import { files } from "./skill/opencode/api.js"
+import apiContent from "./skill/krnl-api.md" with { type: "text" }
+import { files } from "./skill/krnl/api.js"
 
-export const OpencodeContent = opencodeContent
+export const KrnlContent = krnlContent
 export const ReportContent = reportContent
 
-export const OpencodeDescription =
-  "Use this skill for any question about OpenCode itself, including how OpenCode works, using or configuring it, migrating from V1 to V2, troubleshooting it, developing plugins or integrations, using the OpenCode SDK, clients, server, or API, and contributing to the OpenCode codebase. Also use it for OpenCode agents, commands, skills, tools, permissions, MCP servers, providers, models, themes, keybinds, formatters, the CLI, TUI, desktop app, and web app."
+export const KrnlDescription =
+  "Use this skill for any question about Krnl itself, including how Krnl works, using or configuring it, migrating from V1 to V2, troubleshooting it, developing plugins or integrations, using the Krnl SDK, clients, server, or API, and contributing to the Krnl codebase. Also use it for Krnl agents, commands, skills, tools, permissions, MCP servers, providers, models, themes, keybinds, formatters, the CLI, TUI, desktop app, and web app."
 const REPORT_DESCRIPTION =
-  "Use when the user wants to report an opencode issue or bug. Collect standard diagnostics, add user-specific reproduction context, and publish the issue with GitHub CLI."
+  "Use when the user wants to report an krnl issue or bug. Collect standard diagnostics, add user-specific reproduction context, and publish the issue with GitHub CLI."
 
 export const Plugin = define({
-  id: "opencode.skill",
+  id: "krnl.skill",
   effect: Effect.fn(function* (ctx) {
     const reportContent = yield* reportContentWithDiagnostics(ctx.app)
     const environment = yield* Environment.Service
-    // The API section and its files describe `opencode://` fetch, which only a local environment has.
-    const api = environment.id === Environment.localID && (yield* Flag.enabled("opencode_api"))
+    // The API section and its files describe `krnl://` fetch, which only a local environment has.
+    const api = environment.id === Environment.localID && (yield* Flag.enabled("krnl_api"))
     const skills = yield* Skill.Service
     // Skill.Service rather than ctx.skill, whose editor can't add a skill's files.
     yield* skills.transform((editor) => {
       editor.add(
         Skill.Info.make({
-          id: Skill.ID.make("opencode"),
-          name: Skill.Name.make("OpenCode"),
-          description: OpencodeDescription,
-          path: AbsolutePath.make("skill://opencode/SKILL.md"),
-          // With opencode:// fetch, its API section points there instead of the `opencode api` command.
+          id: Skill.ID.make("krnl"),
+          name: Skill.Name.make("Krnl"),
+          description: KrnlDescription,
+          path: AbsolutePath.make("skill://krnl/SKILL.md"),
+          // With krnl:// fetch, its API section points there instead of the `krnl api` command.
           content: api
-            ? OpencodeContent.replace(/## \[API\][^]*?(?=## \[Client\])/, `${apiContent}\n`)
-            : OpencodeContent,
+            ? KrnlContent.replace(/## \[API\][^]*?(?=## \[Client\])/, `${apiContent}\n`)
+            : KrnlContent,
         }),
         api ? files : undefined,
       )
@@ -75,7 +75,7 @@ const reportContentWithDiagnostics = Effect.fn("SkillPlugin.reportContentWithDia
     "",
     "These values were captured when the built-in report skill was registered. Verify them before publishing.",
     "",
-    `- opencode version: ${app.version}`,
+    `- krnl version: ${app.version}`,
     `- install/channel: ${app.channel}`,
     `- OS: ${os.type()} ${os.release()} (${os.platform()} ${os.arch()}${emulated ? ", emulated on ARM64" : ""})`,
     `- Terminal: ${terminal()}`,

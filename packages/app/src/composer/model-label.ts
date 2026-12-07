@@ -12,7 +12,7 @@ export function composerModelLabelKey(providerID: string, modelID: string) {
   return JSON.stringify([providerID, modelID])
 }
 
-// Native Console models need no provider. A managed provider says it routes through OpenCode only when the same
+// Native Console models need no provider. A managed provider says it routes through Krnl only when the same
 // provider is also connected directly.
 export function composerProviderName(
   providerID: string,
@@ -25,18 +25,18 @@ export function composerProviderName(
 
   if (native(provider)) return
 
-  if (provider.integrationID !== "opencode" || !provider.canonical) return provider.name
+  if (provider.integrationID !== "krnl" || !provider.canonical) return provider.name
   const active = connected && new Set(connected)
 
   const direct = [...catalog.values()].some(
     (item) =>
       !native(item) &&
-      item.integrationID !== "opencode" &&
+      item.integrationID !== "krnl" &&
       (!active || active.has(item.id)) &&
       (item.integrationID ?? item.id) === provider.canonical,
   )
 
-  return direct ? `OpenCode / ${provider.name}` : provider.name
+  return direct ? `Krnl / ${provider.name}` : provider.name
 }
 
 export function composerModelLabels(
@@ -109,5 +109,5 @@ function sharedPrefix(ids: string[]) {
 }
 
 function native(provider: Provider) {
-  return provider.id === "opencode" && (!provider.integrationID || provider.integrationID === "opencode")
+  return provider.id === "krnl" && (!provider.integrationID || provider.integrationID === "krnl")
 }

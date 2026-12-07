@@ -1,4 +1,4 @@
-import { Brand } from "@opencode/util/brand"
+import { Brand } from "@krnl/util/brand"
 import "./krnl-wordmark.css"
 
 /** Krnl's new-session wordmark: the accent bar and the lowercase name in the UI monospace. */

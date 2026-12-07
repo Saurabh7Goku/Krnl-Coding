@@ -1,5 +1,5 @@
-import { Space } from "@opencode/schema/space"
-import { optional } from "@opencode/schema/schema"
+import { Space } from "@krnl/schema/space"
+import { optional } from "@krnl/schema/schema"
 import { InvalidRequestError } from "../errors.js"
 import { Schema } from "effect"
 import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api"

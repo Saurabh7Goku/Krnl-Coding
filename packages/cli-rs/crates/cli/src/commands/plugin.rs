@@ -1,15 +1,15 @@
-//! Plugin subcommands: `types` and local script `check` run natively; package commands delegate to `opencode`.
+//! Plugin subcommands: `types` and local script `check` run natively; package commands delegate to `krnl`.
 
 use std::path::Path;
 #[cfg(script)]
 use std::path::{Component, PathBuf};
 
-use opencode_local::cli_config::{self, CliConfig, Plugin};
-use opencode_local::paths::Paths;
-use opencode_plugin::source::is_plugin;
-use opencode_service::delegate;
-use opencode_service::ts_command::TsCommand;
-use opencode_util::error;
+use krnl_local::cli_config::{self, CliConfig, Plugin};
+use krnl_local::paths::Paths;
+use krnl_plugin::source::is_plugin;
+use krnl_service::delegate;
+use krnl_service::ts_command::TsCommand;
+use krnl_util::error;
 
 use super::Context;
 use crate::args::{PluginArgs, PluginCommand};
@@ -56,16 +56,16 @@ fn check(_dir: &Path) -> error::Result<()> {
 }
 
 #[cfg(script)]
-const STUB_FILE: &str = "opencode-plugin.d.ts";
+const STUB_FILE: &str = "krnl-plugin.d.ts";
 #[cfg(script)]
 const GLOBALS_FILE: &str = "psychoscript.d.ts";
 
-/// Prints the embedded `opencode:plugin` TypeScript declarations to stdout, or writes `opencode-plugin.d.ts` and
+/// Prints the embedded `krnl:plugin` TypeScript declarations to stdout, or writes `krnl-plugin.d.ts` and
 /// `psychoscript.d.ts` into `dir`.
 #[cfg(script)]
 fn types(dir: Option<&str>) -> error::Result<()> {
     let Some(target) = dir else {
-        return crate::output::print(opencode_plugin::SCRIPT_TYPES);
+        return crate::output::print(krnl_plugin::SCRIPT_TYPES);
     };
     let path = Path::new(target);
     if !path.is_dir() {
@@ -73,8 +73,8 @@ fn types(dir: Option<&str>) -> error::Result<()> {
     }
     let stub = path.join(STUB_FILE);
     let globals = path.join(GLOBALS_FILE);
-    std::fs::write(&stub, opencode_plugin::SCRIPT_TYPES)?;
-    std::fs::write(&globals, opencode_plugin::SCRIPT_GLOBALS)?;
+    std::fs::write(&stub, krnl_plugin::SCRIPT_TYPES)?;
+    std::fs::write(&globals, krnl_plugin::SCRIPT_GLOBALS)?;
     crate::output::print(&format!("wrote {}\nwrote {}\n", stub.display(), globals.display()))
 }
 
@@ -86,19 +86,19 @@ fn check(dir: &Path) -> error::Result<()> {
         return Err(error::Error::msg(format!("{}: not a directory", dir.display())));
     }
     if !is_plugin(dir) {
-        return Err(error::Error::msg(format!("{}: no {}", dir.display(), opencode_plugin::source::MANIFEST)));
+        return Err(error::Error::msg(format!("{}: no {}", dir.display(), krnl_plugin::source::MANIFEST)));
     }
-    let sources = opencode_plugin::script::read(dir).map_err(error::Error::msg)?;
-    let manifest = opencode_plugin::script::parse_manifest(&sources).map_err(error::Error::msg)?;
+    let sources = krnl_plugin::script::read(dir).map_err(error::Error::msg)?;
+    let manifest = krnl_plugin::script::parse_manifest(&sources).map_err(error::Error::msg)?;
     sources.text(&manifest.entry).map_err(error::Error::msg)?;
     // The build first: its refusals (a .ts import) are the loader's, worded the same, where tsc would report them its
     // own way.
-    opencode_plugin::script::Built::new(&sources).map_err(error::Error::msg)?;
+    krnl_plugin::script::Built::new(&sources).map_err(error::Error::msg)?;
 
     let root = std::fs::canonicalize(dir)?;
     typecheck(&root, &root.join(&manifest.entry))?;
 
-    let count = sources.files().filter(|(path, _)| *path != opencode_plugin::source::MANIFEST).count();
+    let count = sources.files().filter(|(path, _)| *path != krnl_plugin::source::MANIFEST).count();
     crate::output::print(&format!("ok: {} ({count} file(s))\n", manifest.id))
 }
 
@@ -106,12 +106,12 @@ fn check(dir: &Path) -> error::Result<()> {
 fn typecheck(root: &Path, entry: &Path) -> error::Result<()> {
     use std::io::{ErrorKind, Write};
 
-    let temp = opencode_util::temp::tempdir()?;
+    let temp = krnl_util::temp::tempdir()?;
     let temp_root = std::fs::canonicalize(temp.path()).unwrap_or_else(|_| temp.path().to_path_buf());
     let globals = temp_root.join(GLOBALS_FILE);
     let stub = temp_root.join(STUB_FILE);
-    std::fs::write(&globals, opencode_plugin::SCRIPT_GLOBALS)?;
-    std::fs::write(&stub, opencode_plugin::SCRIPT_TYPES)?;
+    std::fs::write(&globals, krnl_plugin::SCRIPT_GLOBALS)?;
+    std::fs::write(&stub, krnl_plugin::SCRIPT_TYPES)?;
     let config = temp_root.join("tsconfig.json");
     let tsconfig = serde_json::json!({
         "compilerOptions": {
@@ -129,14 +129,14 @@ fn typecheck(root: &Path, entry: &Path) -> error::Result<()> {
     });
     std::fs::write(&config, serde_json::to_vec_pretty(&tsconfig)?)?;
 
-    let tsc = std::env::var_os("OPENCODE_TSC")
+    let tsc = std::env::var_os("KRNL_TSC")
         .filter(|value| !value.is_empty())
         .map_or_else(|| PathBuf::from(if cfg!(windows) { "tsc.cmd" } else { "tsc" }), PathBuf::from);
     let result =
         std::process::Command::new(&tsc).current_dir(root).arg("-p").arg(&config).output().map_err(|error| {
             if error.kind() == ErrorKind::NotFound {
                 return error::Error::msg(format!(
-                    "could not run `{}`: install TypeScript (`tsc`) on PATH or set OPENCODE_TSC",
+                    "could not run `{}`: install TypeScript (`tsc`) on PATH or set KRNL_TSC",
                     tsc.display()
                 ));
             }
@@ -219,19 +219,19 @@ fn add() -> error::Result<()> {
     Ok(())
 }
 
-/// What `plugin add` says of the TUI package `added` when `opencode-native` will not load it: this build has no JS host
-/// (ts-feature), or `OPENCODE_PLUGIN_JS` turns it off. With the JS host on it says nothing more, as TS.
+/// What `plugin add` says of the TUI package `added` when `krnl-native` will not load it: this build has no JS host
+/// (ts-feature), or `KRNL_PLUGIN_JS` turns it off. With the JS host on it says nothing more, as TS.
 fn not_loaded(added: &str) -> Option<String> {
     #[cfg(not(feature = "ts"))]
     return Some(format!(
-        "opencode-native will not load TUI plugin \"{added}\": this build has no TypeScript plugin support (built \
-         without the ts feature). The TypeScript client (opencode) loads it as it is."
+        "krnl-native will not load TUI plugin \"{added}\": this build has no TypeScript plugin support (built \
+         without the ts feature). The TypeScript client (krnl) loads it as it is."
     ));
     #[cfg(feature = "ts")]
-    return opencode_plugin::pipe::turned_off(std::env::var_os("OPENCODE_PLUGIN_JS").as_deref()).then(|| {
+    return krnl_plugin::pipe::turned_off(std::env::var_os("KRNL_PLUGIN_JS").as_deref()).then(|| {
         format!(
-            "opencode-native loads TUI plugin \"{added}\" on its JS host, which OPENCODE_PLUGIN_JS turns off: unset it \
-             to load it. The TypeScript client (opencode) loads it as it is."
+            "krnl-native loads TUI plugin \"{added}\" on its JS host, which KRNL_PLUGIN_JS turns off: unset it \
+             to load it. The TypeScript client (krnl) loads it as it is."
         )
     });
 }

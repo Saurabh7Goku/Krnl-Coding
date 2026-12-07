@@ -3,9 +3,9 @@
 use std::borrow::Cow;
 use std::sync::Arc;
 
-use opencode_api::client::Client;
-use opencode_api::generated::{MessageListInput, MessageListInputOrder};
-use opencode_util::json_object;
+use krnl_api::client::Client;
+use krnl_api::generated::{MessageListInput, MessageListInputOrder};
+use krnl_util::json_object;
 use serde_json::{Value, json};
 
 use crate::capabilities::Capabilities;

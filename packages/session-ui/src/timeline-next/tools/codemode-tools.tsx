@@ -1,7 +1,7 @@
-import { Badge } from "@opencode/ui/badge"
-import { useI18n } from "@opencode/ui/context/i18n"
-import { TextShimmer } from "@opencode/ui/text-shimmer"
-import { getFilename } from "@opencode/util/path"
+import { Badge } from "@krnl/ui/badge"
+import { useI18n } from "@krnl/ui/context/i18n"
+import { TextShimmer } from "@krnl/ui/text-shimmer"
+import { getFilename } from "@krnl/util/path"
 import { Predicate } from "effect"
 import { createEffect, createMemo, createSignal, For, onCleanup, Show } from "solid-js"
 import { BasicTool } from "../../components/basic-tool"
@@ -278,7 +278,7 @@ export function CodeModeSearchTool(props: ToolProps) {
     return Predicate.isString(value) && value.trim() ? value.trim() : undefined
   })
 
-  const marker = "__OPENCODE_LOADED_TOOLS__"
+  const marker = "__KRNL_LOADED_TOOLS__"
   const loadedParts = createMemo(() => i18n.t("ui.timeline.codemode.loadedTools", { name: marker }).split(marker))
 
   return (

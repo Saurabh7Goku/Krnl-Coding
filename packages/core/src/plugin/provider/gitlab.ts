@@ -3,8 +3,8 @@ import { App } from "../../app.js"
 import { Clock, Deferred, Effect, Equal, Exit, Option, Schema, Semaphore } from "effect"
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http"
 import type { ServerResponse } from "node:http"
-import { define } from "@opencode/plugin/effect/plugin"
-import { Form } from "@opencode/schema/form"
+import { define } from "@krnl/plugin/effect/plugin"
+import { Form } from "@krnl/schema/form"
 import type { DiscoveredWorkflowModel } from "gitlab-ai-provider"
 import { Credential } from "../../credential.js"
 import { Integration } from "../../integration.js"
@@ -21,12 +21,12 @@ import { ProviderRefresh } from "./refresh.js"
 const providerID = Provider.ID.gitlab
 const integrationID = Integration.ID.make("gitlab")
 const methodID = Integration.MethodID.make("pkce")
-// Instance-owned, trusted GitLab OAuth application for OpenCode. Registered with
+// Instance-owned, trusted GitLab OAuth application for Krnl. Registered with
 // redirect URI http://127.0.0.1:8080/callback on gitlab.com. Self-managed instances
 // need their own application; override with GITLAB_OAUTH_CLIENT_ID in that case.
 const bundledClientID = "fd180700a8f9c5d5557aca231632dd0611a1135a3bb510a741d5a988a3394fa7"
-// Application used by every opencode-gitlab-auth release (and gitlab-ai-provider's
-// OPENCODE_GITLAB_AUTH_CLIENT_ID). Refresh tokens stay bound to the issuing
+// Application used by every krnl-gitlab-auth release (and gitlab-ai-provider's
+// KRNL_GITLAB_AUTH_CLIENT_ID). Refresh tokens stay bound to the issuing
 // application, so credentials created by that plugin must refresh with it.
 const legacyClientID = "1d89f9fdb23ee96d4e603201f6861dab6e143c5c3c00469a018a2d94bdc03d4e"
 const gitlabComHost = "gitlab.com"
@@ -54,7 +54,7 @@ const refreshing = new Map<string, { attempt: Deferred.Deferred<Credential.OAuth
 const refreshRetention = 60_000
 
 export const GitLabPlugin = define({
-  id: "opencode.provider.gitlab",
+  id: "krnl.provider.gitlab",
   effect: Effect.fn(function* (ctx) {
     const providers = yield* Provider.Service
     const http = yield* HttpClient.HttpClient
@@ -378,7 +378,7 @@ function credentialInstanceUrl(metadata: Readonly<Record<string, unknown>> | und
 }
 
 // The application that issued the token. Credentials without a recorded client ID were
-// issued by opencode-gitlab-auth, using GITLAB_OAUTH_CLIENT_ID or its default.
+// issued by krnl-gitlab-auth, using GITLAB_OAUTH_CLIENT_ID or its default.
 function credentialClientID(metadata: Readonly<Record<string, unknown>> | undefined) {
   return (
     (typeof metadata?.clientID === "string" ? metadata.clientID : undefined) ||
@@ -392,7 +392,7 @@ function describeClient(clientID: string) {
     clientID === bundledClientID
       ? "bundled default"
       : clientID === legacyClientID
-        ? "opencode-gitlab-auth application"
+        ? "krnl-gitlab-auth application"
         : "from GITLAB_OAUTH_CLIENT_ID"
   return `client_id used: ${clientID.slice(0, 12)}... (${source})`
 }

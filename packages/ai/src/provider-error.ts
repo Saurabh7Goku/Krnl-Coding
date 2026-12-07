@@ -16,9 +16,9 @@ import { awsErrorType, providerCodes } from "./utils/provider-codes.js"
 const patterns = [
   /prompt is too long/i,
   /input is too long for (?:the )?(?:requested|selected) model/i,
-  // OpenCode Go
+  // Krnl Go
   /too large for the model'?s configured input limit/i,
-  // Tencent TokenHub code 400003, which OpenCode Go passes through for Hy models.
+  // Tencent TokenHub code 400003, which Krnl Go passes through for Hy models.
   /input tokens exceeds? the model'?s? context limit/i,
   // Cloudflare Workers AI reports this as HTTP 413.
   /exceeded this model context window limit/i,
@@ -77,7 +77,7 @@ export const isContextOverflowMessage = (message: string) =>
 
 const isPayloadTooLarge = (message: string) => payloadPatterns.some((pattern) => pattern.test(message))
 
-// OpenCode Zen reports account caps as typed 429/402 errors that are not throttles.
+// Krnl Zen reports account caps as typed 429/402 errors that are not throttles.
 const QUOTA_CODES = new Set([
   "insufficient_quota",
   "usage_not_included",
@@ -133,7 +133,7 @@ const CONTENT_POLICY_CODES = new Set([
   // NewAPI-based proxies report their word filter as HTTP 500 with this `error.code`.
   "sensitive_words_detected",
 ])
-// OpenCode Zen replaces upstream codes outside its allow-list but keeps the original
+// Krnl Zen replaces upstream codes outside its allow-list but keeps the original
 // as a `[code]` label at the start of the rewritten message.
 const GATEWAY_CODE_LABEL = /^[^:\n]+: \[([A-Za-z0-9_.-]+)\]/
 // xAI reports an invalid API key as HTTP 400 with the generic `invalid-argument` code.
@@ -271,7 +271,7 @@ export function classifyProviderFailure(input: ProviderFailure): AIError["reason
     input.status === 409 ||
     (input.status !== undefined && input.status >= 500) ||
     // Server codes and phrasing only decide when no HTTP status contradicts them:
-    // gateways such as OpenCode Zen substitute `server_error` for codes they do
+    // gateways such as Krnl Zen substitute `server_error` for codes they do
     // not forward, so a 4xx with a server code is still a rejected request.
     ((input.status === undefined || input.status < 400) &&
       ((!codes.some((code) => INVALID_REQUEST_CODES.has(code)) && SERVER_ERROR_TEXT.test(text)) ||

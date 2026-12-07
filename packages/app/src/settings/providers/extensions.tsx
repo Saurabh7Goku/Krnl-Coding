@@ -1,5 +1,5 @@
-import { Brand } from "@opencode/util/brand"
-import type { McpServer, PluginInfo } from "@opencode/client/promise"
+import { Brand } from "@krnl/util/brand"
+import type { McpServer, PluginInfo } from "@krnl/client/promise"
 import {
   Component,
   For,
@@ -12,12 +12,12 @@ import {
   untrack,
   type JSX,
 } from "solid-js"
-import { useDialog } from "@opencode/ui/context/dialog"
-import { Icon } from "@opencode/ui/icon"
-import { Button } from "@opencode/ui/button"
-import { Switch } from "@opencode/ui/switch"
-import { Tabs } from "@opencode/ui/tabs"
-import { TruncatedText } from "@opencode/ui/truncated-text"
+import { useDialog } from "@krnl/ui/context/dialog"
+import { Icon } from "@krnl/ui/icon"
+import { Button } from "@krnl/ui/button"
+import { Switch } from "@krnl/ui/switch"
+import { Tabs } from "@krnl/ui/tabs"
+import { TruncatedText } from "@krnl/ui/truncated-text"
 import { useLanguage } from "@/runtime/i18n/language"
 import { useData } from "@/runtime/server/current"
 import { useServerSDK } from "@/runtime/server/client"

@@ -1,4 +1,4 @@
-import { Brand } from "@opencode/util/brand"
+import { Brand } from "@krnl/util/brand"
 import { useDirectoryPicker } from "@/workspaces/selection/picker"
 import { useServerActionsController } from "@/servers/registry/controller"
 import { useSettingsCommand } from "@/settings/command"

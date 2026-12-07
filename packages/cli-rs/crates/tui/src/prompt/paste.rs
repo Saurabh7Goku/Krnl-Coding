@@ -2,9 +2,9 @@
 
 use std::collections::VecDeque;
 
-use opencode_local::cli_config::PromptPaste;
-use opencode_ui::prompt_input;
-use opencode_ui::prompt_input::paste::{Content, content};
+use krnl_local::cli_config::PromptPaste;
+use krnl_ui::prompt_input;
+use krnl_ui::prompt_input::paste::{Content, content};
 use opentui::input::strip_ansi_sequences;
 use opentui::native::ClipboardOutcome;
 use serde_json::Map;
@@ -54,7 +54,7 @@ pub fn connect(inner: &Rc<Inner>) {
         cx.prevent_default();
         cx.stop_propagation();
         if let Some(tui) = prompt.tui.upgrade()
-            && tui.router.paste(&*tui, text, opencode_plugin::interact::Pasted::Composer)
+            && tui.router.paste(&*tui, text, krnl_plugin::interact::Pasted::Composer)
         {
             return;
         }

@@ -9,7 +9,7 @@ const windows = test.skipIf(process.platform !== "win32")
 const payloadHash = "0123456789ABCDEF0123456789ABCDEF"
 
 // The installer clears the uninstall entry of an install it moves; the tests point it at their own key.
-const uninstallKey = "Software\\OpenCodeInstallerTest"
+const uninstallKey = "Software\\KrnlInstallerTest"
 
 async function harness() {
   const { getMakeNsisPath, getNsisPluginsPath } = await import("app-builder-lib/out/toolsets/windows")
@@ -18,7 +18,7 @@ async function harness() {
   const config = (await import("../electron-builder.config")).default
   const compiler = await getMakeNsisPath(config.toolsets?.nsis, config.nsis?.customNsisBinary)
   const plugins = await getNsisPluginsPath(config.toolsets?.nsis, config.nsis?.customNsisResources)
-  const dir = await mkdtemp(path.join(os.tmpdir(), "opencode-installer-"))
+  const dir = await mkdtemp(path.join(os.tmpdir(), "krnl-installer-"))
   // electron-builder generates the command-line flags such as ${isUpdated}.
   const flags = new NsisScriptGenerator()
   flags.flags(["updated"])
@@ -55,12 +55,12 @@ LoadLanguageFile "\${NSISDIR}\\Contrib\\Language files\\English.nlf"
 LangString appRunning \${LANG_ENGLISH} "running"
 LangString appClosing \${LANG_ENGLISH} "closing"
 LangString appCannotBeClosed \${LANG_ENGLISH} "cannot close"
-!define APP_EXECUTABLE_FILENAME "OpenCode.exe"
-!define APP_ID "ai.opencode.desktop"
-!define APP_FILENAME "@opencodedesktop"
-!define UNINSTALL_FILENAME "Uninstall OpenCode.exe"
+!define APP_EXECUTABLE_FILENAME "Krnl.exe"
+!define APP_ID "ai.krnl.desktop"
+!define APP_FILENAME "@krnldesktop"
+!define UNINSTALL_FILENAME "Uninstall Krnl.exe"
 !define UNINSTALL_REGISTRY_KEY "${uninstallKey}"
-!define SHORTCUT_NAME "OpenCode Installer Test"
+!define SHORTCUT_NAME "Krnl Installer Test"
 !define APP_64 "${path.join(dir, "app.7z")}"
 !define APP_64_HASH "${payloadHash}"
 !define APP_64_UNPACKED_SIZE ${unpackedSize}
@@ -85,7 +85,7 @@ windows(
     const installer = await harness()
 
     const succeed = async (cmd: string[]) => {
-      const result = await installer.run(cmd, { OPENCODE_INSTALLER_TEST_ROOT: installer.dir })
+      const result = await installer.run(cmd, { KRNL_INSTALLER_TEST_ROOT: installer.dir })
       expect(result.code, `${result.stdout}\n${result.stderr}`).toBe(0)
 
       return result.stdout
@@ -97,7 +97,7 @@ windows(
         "-NoProfile",
         "-NonInteractive",
         "-Command",
-        `(Get-Acl -LiteralPath (Join-Path $env:OPENCODE_INSTALLER_TEST_ROOT '${file}')).Sddl`,
+        `(Get-Acl -LiteralPath (Join-Path $env:KRNL_INSTALLER_TEST_ROOT '${file}')).Sddl`,
       ])
 
     try {
@@ -134,28 +134,28 @@ const stagedCases = [
   {
     name: "moves the staged app into the emptied install directory",
     installed: [],
-    staged: { [`update-${payloadHash.slice(0, 16)}`]: ["OpenCode.exe", "resources/app.asar"] },
+    staged: { [`update-${payloadHash.slice(0, 16)}`]: ["Krnl.exe", "resources/app.asar"] },
     moved: true,
-    expected: ["OpenCode.exe", "resources/app.asar"],
+    expected: ["Krnl.exe", "resources/app.asar"],
   },
   {
     name: "keeps an install directory that still holds files",
     installed: ["locked.dll"],
-    staged: { [`update-${payloadHash.slice(0, 16)}`]: ["OpenCode.exe"] },
+    staged: { [`update-${payloadHash.slice(0, 16)}`]: ["Krnl.exe"] },
     moved: false,
     expected: ["locked.dll"],
   },
   {
     name: "discards an update staged from another payload",
     installed: [],
-    staged: { "update-FEDCBA9876543210": ["OpenCode.exe"] },
+    staged: { "update-FEDCBA9876543210": ["Krnl.exe"] },
     moved: false,
     expected: [],
   },
   {
     name: "discards staging that never finished",
     installed: [],
-    staged: { staging: ["OpenCode.exe"] },
+    staged: { staging: ["Krnl.exe"] },
     moved: false,
     expected: [],
   },
@@ -250,11 +250,11 @@ const stageCases = [
   },
   {
     name: "keeps the payload staged beside the directory a shared install moves to",
-    install: "@opencodedesktop",
+    install: "@krnldesktop",
     full: false,
-    staged: { [`@opencodedesktop.${staged}`]: "old", [`ai.opencode.desktop.${staged}`]: "kept" },
+    staged: { [`@krnldesktop.${staged}`]: "old", [`ai.krnl.desktop.${staged}`]: "kept" },
     code: 0,
-    expected: { [`ai.opencode.desktop.${staged}`]: "kept" },
+    expected: { [`ai.krnl.desktop.${staged}`]: "kept" },
   },
   {
     name: "keeps the payload staged when the disk is too full to unpack it",
@@ -282,7 +282,7 @@ windows(
     const payload = path.join(installer.dir, "payload")
 
     try {
-      await Bun.write(path.join(payload, "OpenCode.exe"), "new")
+      await Bun.write(path.join(payload, "Krnl.exe"), "new")
       await Bun.write(path.join(payload, "resources/app.asar"), "new")
 
       // Git Bash puts GNU tar first on PATH in CI, and only Windows' bsdtar writes 7z.
@@ -297,7 +297,7 @@ windows(
         "7zip:compression=store",
         "-C",
         payload,
-        "OpenCode.exe",
+        "Krnl.exe",
         "resources",
       ])
 
@@ -314,10 +314,10 @@ windows(
       for (const item of stageCases) {
         const root = path.join(installer.dir, item.name.replaceAll(" ", "-"))
         const install = path.join(root, item.install)
-        await Bun.write(path.join(install, "OpenCode.exe"), "old")
+        await Bun.write(path.join(install, "Krnl.exe"), "old")
         await Promise.all(
           Object.entries(item.staged).map(([name, content]) =>
-            Bun.write(path.join(root, name, "OpenCode.exe"), content),
+            Bun.write(path.join(root, name, "Krnl.exe"), content),
           ),
         )
 
@@ -329,7 +329,7 @@ windows(
         )
 
         for (const [name, content] of Object.entries(item.expected))
-          expect(await Bun.file(path.join(root, name, "OpenCode.exe")).text(), item.name).toBe(content)
+          expect(await Bun.file(path.join(root, name, "Krnl.exe")).text(), item.name).toBe(content)
       }
     } finally {
       await installer.run(["reg.exe", "delete", `HKCU\\${uninstallKey}`, "/f"])
@@ -344,40 +344,40 @@ windows(
 const directoryCases = [
   {
     name: "a first install uses the app ID",
-    from: "@opencodedesktop",
+    from: "@krnldesktop",
     shared: [],
-    expected: "ai.opencode.desktop",
+    expected: "ai.krnl.desktop",
     left: undefined,
     uninstallKept: true,
   },
   {
     name: "leaving the shared directory keeps the other channels",
-    from: "@opencodedesktop",
+    from: "@krnldesktop",
     shared: [
-      "OpenCode.exe",
-      "Uninstall OpenCode.exe",
-      "OpenCode Beta.exe",
-      "Uninstall OpenCode Beta.exe",
+      "Krnl.exe",
+      "Uninstall Krnl.exe",
+      "Krnl Beta.exe",
+      "Uninstall Krnl Beta.exe",
       "resources/app.asar",
     ],
-    expected: "ai.opencode.desktop",
-    left: ["OpenCode Beta.exe", "Uninstall OpenCode Beta.exe", "resources/app.asar"],
+    expected: "ai.krnl.desktop",
+    left: ["Krnl Beta.exe", "Uninstall Krnl Beta.exe", "resources/app.asar"],
     uninstallKept: false,
   },
   {
     name: "the last channel removes the shared directory",
-    from: "@opencodedesktop",
-    shared: ["OpenCode.exe", "Uninstall OpenCode.exe", "resources/app.asar"],
-    expected: "ai.opencode.desktop",
+    from: "@krnldesktop",
+    shared: ["Krnl.exe", "Uninstall Krnl.exe", "resources/app.asar"],
+    expected: "ai.krnl.desktop",
     left: undefined,
     uninstallKept: false,
   },
   {
     name: "an install elsewhere stays where it is",
     from: "custom",
-    shared: ["OpenCode.exe", "Uninstall OpenCode.exe"],
+    shared: ["Krnl.exe", "Uninstall Krnl.exe"],
     expected: "custom",
-    left: ["OpenCode.exe", "Uninstall OpenCode.exe"],
+    left: ["Krnl.exe", "Uninstall Krnl.exe"],
     uninstallKept: true,
   },
 ]
@@ -541,23 +541,23 @@ windows(
           `OutFile "${instExe}"`,
           `InstallDir "${path.join(installer.dir, "app")}"`,
           "!define ONE_CLICK",
-          '!define PRODUCT_NAME "OpenCode"',
-          '!define PRODUCT_FILENAME "OpenCode"',
+          '!define PRODUCT_NAME "Krnl"',
+          '!define PRODUCT_FILENAME "Krnl"',
           '!define VERSION "2.0.0"',
-          '!define APP_ID "ai.opencode.desktop.progress-test"',
-          '!define APP_FILENAME "opencode-progress-test"',
-          '!define SHORTCUT_NAME "OpenCode Progress Test"',
+          '!define APP_ID "ai.krnl.desktop.progress-test"',
+          '!define APP_FILENAME "krnl-progress-test"',
+          '!define SHORTCUT_NAME "Krnl Progress Test"',
           `!define INSTALL_REGISTRY_KEY "${uninstallKey}"`,
           `!define UNINSTALL_REGISTRY_KEY "${uninstallKey}"`,
-          '!define UNINSTALL_APP_KEY "opencode-progress-test"',
-          '!define UNINSTALL_DISPLAY_NAME "OpenCode Progress Test"',
+          '!define UNINSTALL_APP_KEY "krnl-progress-test"',
+          '!define UNINSTALL_DISPLAY_NAME "Krnl Progress Test"',
           `!define UNINSTALLER_OUT_FILE "${uninstExe}"`,
-          '!define APP_GUID "opencode-progress-test"',
+          '!define APP_GUID "krnl-progress-test"',
           `!define APP_64 "${dummyPayload}"`,
           `!define APP_64_HASH "${payloadHash}"`,
           "!define APP_64_UNPACKED_SIZE 3000",
           "!define ESTIMATED_SIZE 3000",
-          '!define APP_INSTALLER_STORE_FILE "opencode-progress-test.exe"',
+          '!define APP_INSTALLER_STORE_FILE "krnl-progress-test.exe"',
           '!define COMPRESSION_METHOD "7z"',
           "!define DO_NOT_CREATE_START_MENU_SHORTCUT",
           "!define DO_NOT_CREATE_DESKTOP_SHORTCUT",

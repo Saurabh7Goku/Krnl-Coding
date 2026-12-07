@@ -3,7 +3,7 @@ import { Google } from "../src/providers/google.js"
 import { Groq } from "../src/providers/groq.js"
 import { OpenAI } from "../src/providers/openai.js"
 import { OpenAICompatible } from "../src/providers/openai-compatible.js"
-import { OpenCode } from "../src/providers/opencode.js"
+import { Krnl } from "../src/providers/krnl.js"
 import { OpenRouter } from "../src/providers/openrouter.js"
 import { VercelAIGateway } from "../src/providers/vercel-ai-gateway.js"
 import { XAI } from "../src/providers/xai.js"
@@ -16,7 +16,7 @@ Google.model("gemini-2.5-flash")
 Groq.model("llama-3.3-70b-versatile")
 OpenRouter.openrouter().model("openai/gpt-5", { api: "system-one" })
 XAI.model("grok-4")
-OpenCode.opencode().model("decision", { api: "system-one" })
+Krnl.krnl().model("decision", { api: "system-one" })
 
 OpenAI.model("gpt-5", { apiKey: "key" })
 Anthropic.model("claude-sonnet-4-6", { apiKey: "key" })

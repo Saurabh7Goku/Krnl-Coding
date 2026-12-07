@@ -7,7 +7,7 @@ export default {
   "action.download": "Lataa Krnl",
   "action.installing": "Asennetaan…",
   "toast.latest.title": "Olet ajan tasalla",
-  "toast.latest.description": "Käytät OpenCoden uusinta versiota.",
+  "toast.latest.description": "Käytät Krnln uusinta versiota.",
   "migration.title": "Siirry Betasta vakaaseen versioon",
   "migration.description":
     "Krnl Beta siirtyy toistaiseksi Krnl Stableen. Lataa versio {{version}} ja asenna sitten Krnl levykuvasta, jotta saat jatkossakin päivityksiä.",
@@ -33,7 +33,7 @@ export default {
   "action.reloading": "Ladataan uudelleen…",
   "web.ready.title": "Päivitys valmis",
   "web.ready.message":
-    "OpenCoden uusi versio on valmis. Lataa uudelleen käyttääksesi sitä kaikissa avoimissa ikkunoissa.",
+    "Krnln uusi versio on valmis. Lataa uudelleen käyttääksesi sitä kaikissa avoimissa ikkunoissa.",
   "web.reload": "Lataa uudelleen",
   "web.reset.title": "Lataa palvelimelta uudelleen",
   "web.reset.description": "Tyhjennä sovelluksen tallennettu kopio ja lataa palvelimen nykyinen versio",

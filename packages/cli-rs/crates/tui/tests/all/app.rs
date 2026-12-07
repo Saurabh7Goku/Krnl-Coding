@@ -10,15 +10,15 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use base64::Engine;
-use opencode_api::generated::SessionID;
-use opencode_api::memory::{Memory, Route as MemoryRoute};
-use opencode_api::pty;
-use opencode_local::cli_config;
-use opencode_parity::Fixture;
-use opencode_parity::app::{self, Recording, Sent, Step};
-use opencode_plugin::abi::{self, Node, Placement, Render, Span};
-use opencode_plugin::slot;
-use opencode_tui::{Args, Deps, Route};
+use krnl_api::generated::SessionID;
+use krnl_api::memory::{Memory, Route as MemoryRoute};
+use krnl_api::pty;
+use krnl_local::cli_config;
+use krnl_parity::Fixture;
+use krnl_parity::app::{self, Recording, Sent, Step};
+use krnl_plugin::abi::{self, Node, Placement, Render, Span};
+use krnl_plugin::slot;
+use krnl_tui::{Args, Deps, Route};
 use opentui::prelude::*;
 use opentui::testing::TestApp;
 
@@ -39,8 +39,8 @@ fn scenarios() {
     let mut failed = Vec::new();
     for recording in &recordings {
         // An npm scenario runs its packages on the JS host, so without bun it is skipped, as the JS host's own rows are
-        // (`OPENCODE_RS_REQUIRE_TS=1` makes a missing bun fail instead).
-        let npm = recording.env.get("OPENCODE_PARITY_PLUGIN").is_some_and(|plugin| plugin == "npm");
+        // (`KRNL_RS_REQUIRE_TS=1` makes a missing bun fail instead).
+        let npm = recording.env.get("KRNL_PARITY_PLUGIN").is_some_and(|plugin| plugin == "npm");
         #[cfg(feature = "ts")]
         if npm && crate::plugin_pipe::bun().is_none() {
             eprintln!("skip {} (no bun)", recording.scenario);
@@ -66,7 +66,7 @@ fn run(recording: &Recording) -> (bool, String) {
     let memory = Memory::new(routes(recording));
     let app = TestApp::new(recording.width, recording.height);
     #[cfg(feature = "ts")]
-    let npm = recording.env.get("OPENCODE_PARITY_PLUGIN").is_some_and(|plugin| plugin == "npm");
+    let npm = recording.env.get("KRNL_PARITY_PLUGIN").is_some_and(|plugin| plugin == "npm");
     #[cfg(feature = "ts")]
     let config_text = match npm {
         true => npm_config(&recording.config),
@@ -78,7 +78,7 @@ fn run(recording: &Recording) -> (bool, String) {
     let config = cli_config::decode_text(&config_text).unwrap_or_default();
     let args = &recording.args;
     let session = args.session_id.clone().map(SessionID);
-    let tui = opencode_tui::mount_with(
+    let tui = krnl_tui::mount_with(
         &app,
         Deps {
             directory: recording.directory.clone(),
@@ -87,8 +87,8 @@ fn run(recording: &Recording) -> (bool, String) {
                 Some(id) if !args.fork => Route::Session { id: id.clone() },
                 _ => recording
                     .env
-                    .get("OPENCODE_ROUTE")
-                    .and_then(|value| opencode_tui::features::startup::env_route(value))
+                    .get("KRNL_ROUTE")
+                    .and_then(|value| krnl_tui::features::startup::env_route(value))
                     .unwrap_or(Route::Home),
             },
             continue_: args.continue_,
@@ -109,44 +109,44 @@ fn run(recording: &Recording) -> (bool, String) {
     );
     let still = std::time::Instant::now();
     tui.plugins.monitor().set_clock(move || still);
-    match recording.env.get("OPENCODE_PARITY_PLUGIN").map(String::as_str) {
-        Some("slot") => opencode_tui::plugins::host::add(&tui, slot_plugin().into()),
-        Some("app") => opencode_tui::plugins::host::add(&tui, app_plugin().into()),
-        Some("p0a") => opencode_tui::plugins::host::add(&tui, p0a_plugin().into()),
-        Some("p0b") => opencode_tui::plugins::host::add(&tui, p0b_plugin().into()),
-        Some("fence-margin") => opencode_tui::plugins::host::add(&tui, fence_margin_plugin().into()),
-        Some("fence") => opencode_tui::plugins::host::add(&tui, fence_plugin().into()),
+    match recording.env.get("KRNL_PARITY_PLUGIN").map(String::as_str) {
+        Some("slot") => krnl_tui::plugins::host::add(&tui, slot_plugin().into()),
+        Some("app") => krnl_tui::plugins::host::add(&tui, app_plugin().into()),
+        Some("p0a") => krnl_tui::plugins::host::add(&tui, p0a_plugin().into()),
+        Some("p0b") => krnl_tui::plugins::host::add(&tui, p0b_plugin().into()),
+        Some("fence-margin") => krnl_tui::plugins::host::add(&tui, fence_margin_plugin().into()),
+        Some("fence") => krnl_tui::plugins::host::add(&tui, fence_plugin().into()),
         _ => {}
     }
     #[cfg(feature = "ts")]
     let _plugins = npm.then(|| {
-        let bun = crate::plugin_pipe::bun().expect("an npm scenario needs bun (OPENCODE_BUN or bun on the path)");
-        let config = opencode_plugin::pipe::Config {
+        let bun = crate::plugin_pipe::bun().expect("an npm scenario needs bun (KRNL_BUN or bun on the path)");
+        let config = krnl_plugin::pipe::Config {
             version: "test".to_owned(),
             channel: "test".to_owned(),
             // Match the recorder's UTC time zone for plugin-local timestamps.
             env: vec![("TZ".to_owned(), "UTC".to_owned())],
-            ..opencode_plugin::pipe::Config::new(bun)
+            ..krnl_plugin::pipe::Config::new(bun)
         };
-        let root = opencode_util::temp::tempdir().expect("plugin root");
-        let external = opencode_tui::plugins::host::External {
+        let root = krnl_util::temp::tempdir().expect("plugin root");
+        let external = krnl_tui::plugins::host::External {
             config_dir: root.path().join("config"),
             cwd: root.path().to_path_buf(),
         };
-        opencode_tui::plugins::host::external_with(&tui, external, Some(config));
+        krnl_tui::plugins::host::external_with(&tui, external, Some(config));
         root
     });
     let ide = recording.ide.as_ref().map(|_| ide::Ide::start());
     let zed = recording.zed.as_ref().map(|zed| {
-        let directory = opencode_util::temp::tempdir().expect("zed directory");
+        let directory = krnl_util::temp::tempdir().expect("zed directory");
         let db = directory.path().join("db.sqlite");
-        opencode_tui::prompt::editor_context::zed::exec(&db, &zed.sql).expect("zed database");
+        krnl_tui::prompt::editor_context::zed::exec(&db, &zed.sql).expect("zed database");
         (directory, db)
     });
     if ide.is_some() || zed.is_some() {
-        opencode_tui::prompt::editor_context::start(
+        krnl_tui::prompt::editor_context::start(
             &tui,
-            opencode_tui::prompt::editor_context::Source {
+            krnl_tui::prompt::editor_context::Source {
                 port: ide.as_ref().map(|ide| ide.port),
                 zed_terminal: zed.is_some(),
                 zed_db: zed.iter().map(|(_, db)| db.clone()).collect(),
@@ -160,12 +160,12 @@ fn run(recording: &Recording) -> (bool, String) {
     // Wait for plugin registration before replaying keys. The recorder's first frame already has the plugin's commands.
     let starting = || {
         tui.plugins.entries().iter().any(|entry| match &entry.status {
-            opencode_plugin::Status::Skipped(reason) => {
+            krnl_plugin::Status::Skipped(reason) => {
                 #[cfg(script)]
-                let script = reason == opencode_plugin::script::STARTING;
+                let script = reason == krnl_plugin::script::STARTING;
                 #[cfg(not(script))]
                 let script = false;
-                script || reason == opencode_plugin::loader::STARTING
+                script || reason == krnl_plugin::loader::STARTING
             }
             _ => false,
         })
@@ -230,7 +230,7 @@ fn run(recording: &Recording) -> (bool, String) {
                     let _ = writeln!(report, "  checkpoint {}: {line}", checkpoint.checkpoint);
                     continue;
                 }
-                let path = std::env::temp_dir().join("opencode-parity").join(format!("{}.json", checkpoint.fixture));
+                let path = std::env::temp_dir().join("krnl-parity").join(format!("{}.json", checkpoint.fixture));
                 let written = path
                     .parent()
                     .map_or(Ok(()), std::fs::create_dir_all)
@@ -298,7 +298,7 @@ fn run(recording: &Recording) -> (bool, String) {
     }
     // A plugin that failed says why, which the frames only show as its toast.
     for entry in tui.plugins.entries() {
-        if let opencode_plugin::Status::Failed(error) = &entry.status {
+        if let krnl_plugin::Status::Failed(error) = &entry.status {
             let _ = writeln!(report, "  plugin {} failed: {error}", entry.id);
         }
     }
@@ -606,7 +606,7 @@ fn verdict(equal: bool, allowed: bool, deviation: &[String]) -> (bool, String) {
     }
 }
 
-fn sent(logged: &opencode_api::memory::Logged) -> Sent {
+fn sent(logged: &krnl_api::memory::Logged) -> Sent {
     Sent {
         method: logged.method.clone(),
         path: logged.path.clone(),

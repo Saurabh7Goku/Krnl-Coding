@@ -1,6 +1,6 @@
 export * as ModelResolver from "./model-resolver.js"
 
-import { makeLocationNode } from "@opencode/util/effect/app-node"
+import { makeLocationNode } from "@krnl/util/effect/app-node"
 import {
   DecisionModel,
   DecisionModelCompatibility,
@@ -11,15 +11,15 @@ import {
   ProviderConfigurationError,
   VideoModel,
   VideoModelSchema,
-} from "@opencode/ai/effect"
-import { Api, Auth, mergeTransport, ProviderShared, type ProviderPackage } from "@opencode/ai/internal"
+} from "@krnl/ai/effect"
+import { Api, Auth, mergeTransport, ProviderShared, type ProviderPackage } from "@krnl/ai/internal"
 import { Context, Effect, Layer, Schema, Struct } from "effect"
 import { AISDK } from "./aisdk.js"
 import { Credential } from "./credential.js"
 import { Integration } from "./integration.js"
 import { Capabilities, Compatibility, ID, Info, Model, Ref, VariantID } from "./model.js"
 import type { RuntimeInfo } from "./model.js"
-import { Npm } from "@opencode/util/npm"
+import { Npm } from "@krnl/util/npm"
 import { Provider } from "./provider.js"
 
 export class VariantUnavailableError extends Schema.TaggedError<VariantUnavailableError>()(
@@ -159,7 +159,7 @@ export interface Interface {
   readonly resolveDecision: (ref: Ref) => Effect.Effect<DecisionModel | undefined, MediaError>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/ModelResolver") {}
+export class Service extends Context.Service<Service, Interface>()("@krnl/ModelResolver") {}
 
 // Variant resolution adds request-local overlays without changing the committed model snapshot.
 export const withVariant = (
@@ -301,14 +301,14 @@ const capabilities = (base: LanguageModel["capabilities"], compatibility: Compat
   ...("supportsSystemUpdates" in compatibility ? { systemUpdates: compatibility.supportsSystemUpdates } : {}),
 })
 
-const gzipProviders = new Set<string>([Provider.ID.opencode, "opencode-go"])
+const gzipProviders = new Set<string>([Provider.ID.krnl, "krnl-go"])
 
-const isOpencodeHost = (value: string | undefined) => {
+const isKrnlHost = (value: string | undefined) => {
   if (!value || !URL.canParse(value)) return false
   const url = new URL(value)
   if (url.protocol !== "https:") return false
   const host = url.hostname.toLowerCase()
-  return host === "opencode.ai" || host.endsWith(".opencode.ai")
+  return host === "krnl-code.vercel.app" || host.endsWith(".krnl-code.vercel.app")
 }
 
 const defaultEncoding = (
@@ -318,8 +318,8 @@ const defaultEncoding = (
 ) => {
   const explicit = Provider.encoding(configured)
   if (explicit !== undefined) return explicit
-  if (["1", "true"].includes(globalThis.process?.env?.OPENCODE_DISABLE_GZIP?.toLowerCase() ?? "")) return undefined
-  return gzipProviders.has(resolved.canonical ?? resolved.providerID) && isOpencodeHost(baseURL)
+  if (["1", "true"].includes(globalThis.process?.env?.KRNL_DISABLE_GZIP?.toLowerCase() ?? "")) return undefined
+  return gzipProviders.has(resolved.canonical ?? resolved.providerID) && isKrnlHost(baseURL)
     ? ("gzip" as const)
     : undefined
 }
@@ -462,7 +462,7 @@ const nativeCredentialSettings = (model: RuntimeInfo, specifier: string, credent
   // The Bedrock plugin projects the saved profile into settings; SigV4 keeps an ambient bearer token from taking over.
   // Krnl: this also covers the in-app AWS SSO sign-in, whose OAuth access token is an SSO portal token and must never
   // be sent to Bedrock as a bearer key.
-  if (specifier.startsWith("@opencode/ai/providers/amazon-bedrock")) return { auth: "sigv4" }
+  if (specifier.startsWith("@krnl/ai/providers/amazon-bedrock")) return { auth: "sigv4" }
   if (credential.type === "oauth") return tokenSettings(specifier, credential.access)
   // The Azure plugin's request hooks replace this with an Entra ID token from the Azure CLI; it only gets the
   // request past the package's own credential check.
@@ -471,11 +471,11 @@ const nativeCredentialSettings = (model: RuntimeInfo, specifier: string, credent
 }
 
 const tokenSettings = (specifier: string, token: string) => {
-  if (specifier === "@opencode/ai/providers/anthropic" || specifier === "@opencode/ai/providers/anthropic-compatible")
+  if (specifier === "@krnl/ai/providers/anthropic" || specifier === "@krnl/ai/providers/anthropic-compatible")
     return { authToken: token }
   if (
-    specifier === "@opencode/ai/providers/google-vertex" ||
-    specifier.startsWith("@opencode/ai/providers/google-vertex/")
+    specifier === "@krnl/ai/providers/google-vertex" ||
+    specifier.startsWith("@krnl/ai/providers/google-vertex/")
   )
     return { accessToken: token }
   return { apiKey: token }
@@ -640,27 +640,27 @@ const API_KEY_AUTH_PACKAGES: ReadonlySet<string> = new Set([
   "@ai-sdk/xai",
   "@openrouter/ai-sdk-provider",
   "@ai-sdk/azure",
-  "@opencode/ai/providers/openai",
-  "@opencode/ai/providers/anthropic",
-  "@opencode/ai/providers/anthropic-compatible",
-  "@opencode/ai/providers/baseten",
-  "@opencode/ai/providers/cerebras",
-  "@opencode/ai/providers/cloudflare-ai-gateway",
-  "@opencode/ai/providers/cloudflare-workers-ai",
-  "@opencode/ai/providers/deepinfra",
-  "@opencode/ai/providers/deepseek",
-  "@opencode/ai/providers/fireworks",
-  "@opencode/ai/providers/openai-compatible",
-  "@opencode/ai/providers/openai-compatible/decisions",
-  "@opencode/ai/providers/google",
-  "@opencode/ai/providers/google/interactions",
-  "@opencode/ai/providers/groq",
-  "@opencode/ai/providers/mistral",
-  "@opencode/ai/providers/togetherai",
-  "@opencode/ai/providers/vercel-ai-gateway",
-  "@opencode/ai/providers/xai",
-  "@opencode/ai/providers/openrouter",
-  "@opencode/ai/providers/azure",
+  "@krnl/ai/providers/openai",
+  "@krnl/ai/providers/anthropic",
+  "@krnl/ai/providers/anthropic-compatible",
+  "@krnl/ai/providers/baseten",
+  "@krnl/ai/providers/cerebras",
+  "@krnl/ai/providers/cloudflare-ai-gateway",
+  "@krnl/ai/providers/cloudflare-workers-ai",
+  "@krnl/ai/providers/deepinfra",
+  "@krnl/ai/providers/deepseek",
+  "@krnl/ai/providers/fireworks",
+  "@krnl/ai/providers/openai-compatible",
+  "@krnl/ai/providers/openai-compatible/decisions",
+  "@krnl/ai/providers/google",
+  "@krnl/ai/providers/google/interactions",
+  "@krnl/ai/providers/groq",
+  "@krnl/ai/providers/mistral",
+  "@krnl/ai/providers/togetherai",
+  "@krnl/ai/providers/vercel-ai-gateway",
+  "@krnl/ai/providers/xai",
+  "@krnl/ai/providers/openrouter",
+  "@krnl/ai/providers/azure",
 ])
 
 function usesAPIKeyAuth(packageName: string | undefined) {
@@ -668,8 +668,8 @@ function usesAPIKeyAuth(packageName: string | undefined) {
   if (name === undefined) return false
   return (
     API_KEY_AUTH_PACKAGES.has(name) ||
-    name.startsWith("@opencode/ai/providers/openai/") ||
-    name.startsWith("@opencode/ai/providers/azure/")
+    name.startsWith("@krnl/ai/providers/openai/") ||
+    name.startsWith("@krnl/ai/providers/azure/")
   )
 }
 

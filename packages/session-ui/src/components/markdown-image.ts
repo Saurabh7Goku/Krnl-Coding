@@ -1,5 +1,5 @@
-import { abort } from "@opencode/util/abort"
-import { isLineRangeHash, isMachinePath, parsePathLineSuffix } from "@opencode/util/path"
+import { abort } from "@krnl/util/abort"
+import { isLineRangeHash, isMachinePath, parsePathLineSuffix } from "@krnl/util/path"
 import type { ReadMarkdownImage } from "../context/markdown"
 import {
   INITIAL_MARKDOWN_IMAGES_STATE,

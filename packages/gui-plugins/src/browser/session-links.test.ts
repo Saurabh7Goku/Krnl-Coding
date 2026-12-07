@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import type { SessionMessageAssistant, SessionMessageInfo, SessionMessageUser } from "@opencode/client/promise"
+import type { SessionMessageAssistant, SessionMessageInfo, SessionMessageUser } from "@krnl/client/promise"
 import type { Visit } from "./history/visits"
 import {
   cachedSessionLinks,
@@ -28,34 +28,34 @@ const assistantMessage = (
   type: "assistant",
   agent: "build",
   // SAFETY: test fixture constructs synthetic branded ModelRef values.
-  model: { providerID: "opencode", id: "test" } as SessionMessageAssistant["model"],
+  model: { providerID: "krnl", id: "test" } as SessionMessageAssistant["model"],
   content,
   time: { created: 2 },
 })
 
 describe("classifySessionLink", () => {
   test("classifies GitHub links with deterministic titles and ignores GitHub chrome", () => {
-    expect(classifySessionLink("https://github.com/anomalyco/opencode/pull/412")).toMatchObject({
+    expect(classifySessionLink("https://github.com/Saurabh7Goku/Krnl-Coding/pull/412")).toMatchObject({
       kind: "github",
-      title: "PR #412 · anomalyco/opencode",
-      detail: "github.com/anomalyco/opencode/pull/412",
+      title: "PR #412 · anomalyco/krnl",
+      detail: "github.com/Saurabh7Goku/Krnl-Coding/pull/412",
       fallbackIcon: "github",
     })
-    expect(classifySessionLink("https://github.com/anomalyco/opencode/issues/88")).toMatchObject({
+    expect(classifySessionLink("https://github.com/Saurabh7Goku/Krnl-Coding/issues/88")).toMatchObject({
       kind: "github",
-      title: "Issue #88 · anomalyco/opencode",
+      title: "Issue #88 · anomalyco/krnl",
     })
-    expect(classifySessionLink("https://github.com/anomalyco/opencode/actions/runs/9999")).toMatchObject({
+    expect(classifySessionLink("https://github.com/Saurabh7Goku/Krnl-Coding/actions/runs/9999")).toMatchObject({
       kind: "github",
-      title: "Actions run · anomalyco/opencode",
+      title: "Actions run · anomalyco/krnl",
     })
-    expect(classifySessionLink("https://github.com/anomalyco/opencode/commit/abcdef1234567890")).toMatchObject({
+    expect(classifySessionLink("https://github.com/Saurabh7Goku/Krnl-Coding/commit/abcdef1234567890")).toMatchObject({
       kind: "github",
-      title: "Commit abcdef1 · anomalyco/opencode",
+      title: "Commit abcdef1 · anomalyco/krnl",
     })
-    expect(classifySessionLink("https://github.com/anomalyco/opencode")).toMatchObject({
+    expect(classifySessionLink("https://github.com/Saurabh7Goku/Krnl-Coding")).toMatchObject({
       kind: "github",
-      title: "anomalyco/opencode",
+      title: "anomalyco/krnl",
     })
     expect(classifySessionLink("https://github.com/login")).toBeUndefined()
     expect(classifySessionLink("https://github.com/")).toBeUndefined()
@@ -131,7 +131,7 @@ describe("classifySessionLink", () => {
     for (const url of [
       "https://my-branch-123.trycloudflare.com",
       "https://tunnel-abc.cfargotunnel.com/preview",
-      "https://opencode-pr-42.vercel.app",
+      "https://krnl-pr-42.vercel.app",
       "https://feature-x.my-site.pages.dev",
       "https://deploy-preview-9--site.netlify.app",
       "https://abc123.ngrok-free.app/demo",
@@ -223,7 +223,7 @@ describe("sessionLinks", () => {
     const visits: Visit[] = [
       {
         url: "http://localhost:3000/",
-        title: "OpenCode App",
+        title: "Krnl App",
         icon: "data:image/png;base64,AAA",
       },
     ]

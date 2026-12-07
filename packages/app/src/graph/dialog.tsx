@@ -1,5 +1,5 @@
-import { Dialog, DialogTitle } from "@opencode/ui/dialog"
-import { useDialog } from "@opencode/ui/context/dialog"
+import { Dialog, DialogTitle } from "@krnl/ui/dialog"
+import { useDialog } from "@krnl/ui/context/dialog"
 import {
   createMemo,
   createResource,

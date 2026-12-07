@@ -1218,7 +1218,7 @@ mod tests {
                     command,
                 ],
             );
-            // The full environment, as OpenCode passes it to the shell.
+            // The full environment, as Krnl passes it to the shell.
             request.env = std::env::vars().collect();
             let OutputPipe { server, client } = output_pipe().unwrap();
             Guarded {

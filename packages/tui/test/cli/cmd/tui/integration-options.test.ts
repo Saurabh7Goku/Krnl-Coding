@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import type { IntegrationInfo } from "@opencode/client"
+import type { IntegrationInfo } from "@krnl/client"
 import {
   connectionSummary,
   connectMethods,
@@ -23,16 +23,16 @@ describe("integrationOptions", () => {
         integration({ id: "custom-z", name: "Zebra" }),
         integration({ id: "claude-agent", name: "Claude Agent" }),
         integration({ id: "anthropic", name: "Anthropic" }),
-        integration({ id: "opencode", name: "OpenCode Zen" }),
+        integration({ id: "krnl", name: "Krnl Zen" }),
         integration({
-          id: "opencode-go",
-          name: "OpenCode Go",
+          id: "krnl-go",
+          name: "Krnl Go",
           connections: [{ type: "credential", id: "go", label: "Go", method: "key" }],
         }),
       ]).map((item) => item.id),
     ).toEqual([
-      "opencode",
-      "opencode-go",
+      "krnl",
+      "krnl-go",
       "openai",
       "anthropic",
       "claude-agent",
@@ -42,17 +42,17 @@ describe("integrationOptions", () => {
     ])
   })
 
-  test("hides OpenCode Go until a Go key is saved", () => {
+  test("hides Krnl Go until a Go key is saved", () => {
     expect(
       integrationOptions([
-        integration({ id: "opencode", name: "OpenCode Zen" }),
+        integration({ id: "krnl", name: "Krnl Zen" }),
         integration({
-          id: "opencode-go",
-          name: "OpenCode Go",
-          connections: [{ type: "env", name: "OPENCODE_API_KEY" }],
+          id: "krnl-go",
+          name: "Krnl Go",
+          connections: [{ type: "env", name: "KRNL_API_KEY" }],
         }),
       ]).map((item) => item.id),
-    ).toEqual(["opencode"])
+    ).toEqual(["krnl"])
   })
 })
 

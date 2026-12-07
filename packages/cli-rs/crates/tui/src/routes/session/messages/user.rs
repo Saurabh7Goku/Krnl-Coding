@@ -2,8 +2,8 @@
 
 use std::sync::LazyLock;
 
-use opencode_api::generated::{PromptFileSource, SessionInboxDelivery, SessionMessageUser};
-use opencode_ui::theme::ThemeMode;
+use krnl_api::generated::{PromptFileSource, SessionInboxDelivery, SessionMessageUser};
+use krnl_ui::theme::ThemeMode;
 use regex::Regex;
 
 use super::super::find::{FindMatch, FindPartKey, find_ranges, paint_spans, wrapped_row};
@@ -218,7 +218,7 @@ fn linked(text: &str, link: Color) -> Vec<Span<'static>> {
     for found in URL.find_iter(text) {
         // Sentence punctuation and closing brackets after a URL are almost never part of it.
         let href = found.as_str().trim_end_matches([')', ',', '.', ';', ':', '!', '?', ']']);
-        if opencode_api::js::parse_url(href).is_err() {
+        if krnl_api::js::parse_url(href).is_err() {
             continue;
         }
         if found.start() > last {

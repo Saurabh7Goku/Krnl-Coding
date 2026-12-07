@@ -1,17 +1,17 @@
 import { describe, expect, test } from "bun:test"
 import path from "node:path"
 import { OAuthError, UnauthorizedError, type AuthProvider } from "@modelcontextprotocol/client"
-import { ConfigMCP } from "@opencode/schema/config/mcp"
-import { Credential } from "@opencode/core/credential"
-import { Database } from "@opencode/core/database/database"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { Integration } from "@opencode/core/integration"
-import { McpClient } from "@opencode/core/mcp/client"
-import { McpOAuth } from "@opencode/core/mcp/oauth"
-import { McpTarget } from "@opencode/core/mcp/target"
+import { ConfigMCP } from "@krnl/schema/config/mcp"
+import { Credential } from "@krnl/core/credential"
+import { Database } from "@krnl/core/database/database"
+import { AppNodeBuilder } from "@krnl/core/effect/app-node-builder"
+import { Integration } from "@krnl/core/integration"
+import { McpClient } from "@krnl/core/mcp/client"
+import { McpOAuth } from "@krnl/core/mcp/oauth"
+import { McpTarget } from "@krnl/core/mcp/target"
 import { absurd, Cause, Effect, Exit, ManagedRuntime, Result, type Scope } from "effect"
 import { TestClock } from "effect/testing"
-import { isRecord } from "@opencode/util/record"
+import { isRecord } from "@krnl/util/record"
 import { hostEnvironmentLayer } from "../fixture/environment"
 import { tmpdir } from "../fixture/tmpdir"
 
@@ -453,9 +453,9 @@ const signIns: ReadonlyArray<{
         const back = redirect()
         expect(server.state.registrations).toEqual([
           expect.objectContaining({
-            client_name: "opencode",
-            client_uri: "https://opencode.ai",
-            logo_uri: "https://opencode.ai/web-app-manifest-512x512.png",
+            client_name: "krnl",
+            client_uri: "https://krnl-code.vercel.app",
+            logo_uri: "https://krnl-code.vercel.app/web-app-manifest-512x512.png",
             redirect_uris: [`http://127.0.0.1:${back.port}/callback`, `http://localhost:${back.port}/callback`],
           }),
         ])
@@ -534,7 +534,7 @@ describe("MCP OAuth sign-in", () => {
 })
 
 // Two instances over one database file, each with its own connection, lock table and file lock client, like two
-// OpenCode processes sharing credentials.
+// Krnl processes sharing credentials.
 const instance = (file: string) =>
   ManagedRuntime.make(
     AppNodeBuilder.build(Credential.node, [Database.node.replace(Database.configured({ path: file }))]),
@@ -546,7 +546,7 @@ const processes = async (
   input: { expires?: number; metadata?: Record<string, unknown>; config?: ConfigMCP.Remote } = {},
 ) => {
   const tmp = await tmpdir()
-  const file = path.join(tmp.path, "opencode.db")
+  const file = path.join(tmp.path, "krnl.db")
   const first = instance(file)
   const second = instance(file)
   const row = credential({ url, expires: input.expires, metadata: input.metadata })

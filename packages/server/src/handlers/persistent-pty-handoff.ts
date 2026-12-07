@@ -1,5 +1,5 @@
-import { ServerHandoff } from "@opencode/core/codemode/handoff-signal"
-import { PersistentPty } from "@opencode/core/persistent-pty"
+import { ServerHandoff } from "@krnl/core/codemode/handoff-signal"
+import { PersistentPty } from "@krnl/core/persistent-pty"
 import { Duration, Effect, Exit } from "effect"
 
 /** Code Mode script saving takes part of the client's request budget, leaving the daemon one second. */

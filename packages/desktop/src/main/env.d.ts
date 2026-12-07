@@ -1,6 +1,6 @@
 interface ImportMetaEnv {
-  readonly OPENCODE_CHANNEL: string
-  readonly OPENCODE_VERSION?: string
+  readonly KRNL_CHANNEL: string
+  readonly KRNL_VERSION?: string
 }
 
 interface ImportMeta {

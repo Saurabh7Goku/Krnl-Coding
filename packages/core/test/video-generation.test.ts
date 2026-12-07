@@ -2,22 +2,22 @@ import path from "node:path"
 import { expect, test } from "bun:test"
 import { Effect, Fiber, Layer, Stream } from "effect"
 import { TestClock } from "effect/testing"
-import type { VideoStatus } from "@opencode/ai/effect"
-import { Database } from "@opencode/core/database/database"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { Watcher } from "@opencode/core/filesystem/watcher"
-import { Generate } from "@opencode/core/generate"
-import { BlobStore } from "@opencode/core/blob-store"
-import { KV } from "@opencode/core/kv"
-import { VideoGeneration } from "@opencode/core/video-generation"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
-import { SessionSchema } from "@opencode/core/session/schema"
-import { VideoID, type VideoJob } from "@opencode/schema/generate"
-import { Model } from "@opencode/schema/model"
-import { Provider } from "@opencode/schema/provider"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Global } from "@opencode/util/global"
+import type { VideoStatus } from "@krnl/ai/effect"
+import { Database } from "@krnl/core/database/database"
+import { AppNodeBuilder } from "@krnl/core/effect/app-node-builder"
+import { Watcher } from "@krnl/core/filesystem/watcher"
+import { Generate } from "@krnl/core/generate"
+import { BlobStore } from "@krnl/core/blob-store"
+import { KV } from "@krnl/core/kv"
+import { VideoGeneration } from "@krnl/core/video-generation"
+import { LocationServiceMap } from "@krnl/core/location-service-map"
+import { SessionSchema } from "@krnl/core/session/schema"
+import { VideoID, type VideoJob } from "@krnl/schema/generate"
+import { Model } from "@krnl/schema/model"
+import { Provider } from "@krnl/schema/provider"
+import { makeLocationNode } from "@krnl/util/effect/app-node"
+import { LayerNode } from "@krnl/util/effect/layer-node"
+import { Global } from "@krnl/util/global"
 import { offlineModels } from "./fixture/models"
 import { tmpdirScoped } from "./fixture/tmpdir"
 import { advance } from "./lib/clock"
@@ -42,7 +42,7 @@ const app = (dir: string, state: State) =>
     LayerNode.group([VideoGeneration.node, BlobStore.node, Database.node, KV.node, LocationServiceMap.node]),
     [
       Global.node.replace(Global.layerWith({ data: path.join(dir, "data"), config: path.join(dir, "config") })),
-      Database.node.replace(Database.configured({ path: "opencode.db" })),
+      Database.node.replace(Database.configured({ path: "krnl.db" })),
       offlineModels,
       Watcher.node.replace(Watcher.configured({ enabled: false })),
       Generate.node.replace(
@@ -85,7 +85,7 @@ const records = KV.Service.pipe(Effect.flatMap((kv) => kv.scan({ prefix: "video:
 
 it.effect("keeps video jobs across restarts and forgets them a day after they finish", () =>
   Effect.gen(function* () {
-    const dir = (yield* tmpdirScoped("opencode-generation-")).path
+    const dir = (yield* tmpdirScoped("krnl-generation-")).path
     const state = provider()
     const sessionID = SessionSchema.ID.create()
     const first = yield* Effect.gen(function* () {
@@ -130,7 +130,7 @@ it.effect("keeps video jobs across restarts and forgets them a day after they fi
 
 it.effect("waits for a job to finish and cancels a running one", () =>
   Effect.gen(function* () {
-    const dir = (yield* tmpdirScoped("opencode-generation-")).path
+    const dir = (yield* tmpdirScoped("krnl-generation-")).path
     const state = provider()
     yield* Effect.gen(function* () {
       const generations = yield* VideoGeneration.Service

@@ -1,6 +1,6 @@
-import { Button } from "@opencode/ui/button"
-import { useDialog } from "@opencode/ui/context/dialog"
-import { Dialog } from "@opencode/ui/dialog"
+import { Button } from "@krnl/ui/button"
+import { useDialog } from "@krnl/ui/context/dialog"
+import { Dialog } from "@krnl/ui/dialog"
 import { showToast } from "@/shell/notifications/toast"
 import { onMount } from "solid-js"
 import { ConnectedModelPicker } from "./connected-models"
@@ -25,12 +25,12 @@ const google: Groups = [
 
 const workspace: Groups = [
   {
-    provider: { id: "opencode-go", name: "Acme / OpenCode Go" },
-    models: models("opencode-go", ["GLM-5 Go", "Kimi K3", "DeepSeek V4 Pro", "Qwen 4 Coder"]),
+    provider: { id: "krnl-go", name: "Acme / Krnl Go" },
+    models: models("krnl-go", ["GLM-5 Go", "Kimi K3", "DeepSeek V4 Pro", "Qwen 4 Coder"]),
   },
   {
-    provider: { id: "opencode", name: "Acme / OpenCode Zen" },
-    models: models("opencode", ["Claude Opus 5.5", "Claude Sonnet 5", "GPT-5.6", "Gemini 3 Pro", "Big Pickle"]),
+    provider: { id: "krnl", name: "Acme / Krnl Zen" },
+    models: models("krnl", ["Claude Opus 5.5", "Claude Sonnet 5", "GPT-5.6", "Gemini 3 Pro", "Big Pickle"]),
   },
 ]
 
@@ -72,10 +72,10 @@ export const SingleProvider = { render: () => <PickerLab providerName="Google" g
 
 /** A Console workspace: one section per provider, named as the server sends it. */
 export const ConsoleWorkspace = {
-  render: () => <PickerLab providerName="OpenCode" groups={workspace} />,
+  render: () => <PickerLab providerName="Krnl" groups={workspace} />,
 }
 
 /** A Console sign-in through a remote server names the server it is stored on. */
 export const ConsoleRemote = {
-  render: () => <PickerLab providerName="OpenCode" groups={workspace} server="Dev box" />,
+  render: () => <PickerLab providerName="Krnl" groups={workspace} server="Dev box" />,
 }

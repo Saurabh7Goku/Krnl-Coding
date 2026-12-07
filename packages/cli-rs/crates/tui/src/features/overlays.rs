@@ -1,8 +1,8 @@
 //! Connection and data-migration overlays. Delay the first reconnect indication longer than subsequent ones to avoid
 //! flashing during startup.
 
-use opencode_api::events::{State, Status};
-use opencode_ui::motion::Spinner;
+use krnl_api::events::{State, Status};
+use krnl_ui::motion::Spinner;
 
 use crate::prelude::*;
 
@@ -60,7 +60,7 @@ pub fn connection_changed(tui: &Tui, state: &State) {
                 return;
             }
             let view = reconnecting(&tui);
-            opencode_ui::root::add(&tui.app, &view);
+            krnl_ui::root::add(&tui.app, &view);
             *tui.overlays.reconnecting.borrow_mut() = Some(view);
             tui.app.request_redraw();
         }),
@@ -150,10 +150,10 @@ fn poll_migration(weak: &Weak<Tui>) {
     );
 }
 
-fn transient(error: &opencode_api::error::Error) -> bool {
+fn transient(error: &krnl_api::error::Error) -> bool {
     match error {
-        opencode_api::error::Error::Transport(_) => true,
-        opencode_api::error::Error::UnexpectedStatus { status } | opencode_api::error::Error::Status { status, .. } => {
+        krnl_api::error::Error::Transport(_) => true,
+        krnl_api::error::Error::UnexpectedStatus { status } | krnl_api::error::Error::Status { status, .. } => {
             *status >= 500
         }
         _ => false,
@@ -202,7 +202,7 @@ fn set_migration(tui: &Tui, progress: Option<String>) {
         .padding_x(2)
         .padding_y(1)
         .child(&spinner);
-    opencode_ui::root::add(&tui.app, &view);
+    krnl_ui::root::add(&tui.app, &view);
     *tui.overlays.migration.borrow_mut() = Some(view);
     tui.app.request_redraw();
 }

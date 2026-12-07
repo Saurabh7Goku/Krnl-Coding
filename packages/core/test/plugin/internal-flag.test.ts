@@ -1,33 +1,33 @@
 import { describe, expect } from "bun:test"
 import { Duration, Effect, Layer, Stream } from "effect"
-import { Config } from "@opencode/core/config"
-import { Document, Event, Info } from "@opencode/schema/config"
-import { ConfigExperimental } from "@opencode/schema/config/experimental"
-import { PluginHost } from "@opencode/core/plugin/host"
-import { ArtifactTools } from "@opencode/core/tool/plugin/artifact"
-import { AutomationTools } from "@opencode/core/tool/plugin/automation"
-import { ImageGenerateTool } from "@opencode/core/tool/plugin/image-generate"
-import { VideoGenerateTool } from "@opencode/core/tool/plugin/video-generate"
-import { WebSearchTool } from "@opencode/core/tool/plugin/websearch"
-import { SessionInterruptTool } from "@opencode/core/tool/plugin/session-interrupt"
-import { CancelTool } from "@opencode/core/tool/plugin/cancel"
+import { Config } from "@krnl/core/config"
+import { Document, Event, Info } from "@krnl/schema/config"
+import { ConfigExperimental } from "@krnl/schema/config/experimental"
+import { PluginHost } from "@krnl/core/plugin/host"
+import { ArtifactTools } from "@krnl/core/tool/plugin/artifact"
+import { AutomationTools } from "@krnl/core/tool/plugin/automation"
+import { ImageGenerateTool } from "@krnl/core/tool/plugin/image-generate"
+import { VideoGenerateTool } from "@krnl/core/tool/plugin/video-generate"
+import { WebSearchTool } from "@krnl/core/tool/plugin/websearch"
+import { SessionInterruptTool } from "@krnl/core/tool/plugin/session-interrupt"
+import { CancelTool } from "@krnl/core/tool/plugin/cancel"
 import { PluginTestLayer } from "./fixture"
 import { drain } from "../lib/clock"
-import { App } from "@opencode/core/app"
-import { ConfigPluginSource } from "@opencode/core/config/plugin/source"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { Flag } from "@opencode/core/flag"
-import { Instance } from "@opencode/core/instance"
-import { Location } from "@opencode/core/location"
-import { LocationServiceMap } from "@opencode/core/location-services"
-import { Plugin } from "@opencode/core/plugin"
-import { SdkPlugins } from "@opencode/core/plugin/sdk"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Tool } from "@opencode/core/tool"
-import { TodoTool } from "@opencode/core/tool/plugin/todo"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Global } from "@opencode/util/global"
-import { Npm } from "@opencode/util/npm"
+import { App } from "@krnl/core/app"
+import { ConfigPluginSource } from "@krnl/core/config/plugin/source"
+import { AppNodeBuilder } from "@krnl/core/effect/app-node-builder"
+import { Flag } from "@krnl/core/flag"
+import { Instance } from "@krnl/core/instance"
+import { Location } from "@krnl/core/location"
+import { LocationServiceMap } from "@krnl/core/location-services"
+import { Plugin } from "@krnl/core/plugin"
+import { SdkPlugins } from "@krnl/core/plugin/sdk"
+import { AbsolutePath } from "@krnl/core/schema"
+import { Tool } from "@krnl/core/tool"
+import { TodoTool } from "@krnl/core/tool/plugin/todo"
+import { LayerNode } from "@krnl/util/effect/layer-node"
+import { Global } from "@krnl/util/global"
+import { Npm } from "@krnl/util/npm"
 import { Bus } from "../../src/bus"
 import { Database } from "../../src/database/database"
 import { tempGlobalLayer } from "../fixture/global"
@@ -106,7 +106,7 @@ describe("PluginInternal flags", () => {
         Effect.provide(locations.get(Location.Ref.make({ directory: AbsolutePath.make(directory.path) }))),
       )
 
-      expect(registered).toContain("opencode_artifact_create")
+      expect(registered).toContain("krnl_artifact_create")
       expect(registered).toContain("shell")
       expect(registered).not.toContain(TodoTool.name)
       expect(direct).not.toContain("shell")
@@ -159,7 +159,7 @@ describe("Flag-driven tool reloads", () => {
       yield* drain
       expect(builds.count).toBe(initial + 1)
       expect((yield* tools.list()).map((tool) => tool.id)).toContain(TodoTool.name)
-      expect((yield* tools.list()).map((tool) => tool.id)).toContain("opencode_artifact_create")
+      expect((yield* tools.list()).map((tool) => tool.id)).toContain("krnl_artifact_create")
       // A top-level tool even with full_codemode.
       expect((yield* toolDefinitions(tools)).map((tool) => tool.name)).toContain(CancelTool.name)
       expect((yield* toolDefinitions(tools)).map((tool) => tool.name)).not.toContain("websearch")

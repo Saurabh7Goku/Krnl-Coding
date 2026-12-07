@@ -16,12 +16,12 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use bytes::Bytes;
-use opencode_api::client::Client;
-use opencode_api::events::Event;
-use opencode_api::generated::{SessionID, V2Event};
-use opencode_api::transport::{BoxFuture, Request, Response, Transport};
-use opencode_store::{Data, LoadMore, Options as StoreOptions, Payload, Wanted};
-use opencode_tui::{Deps, Route, Tui};
+use krnl_api::client::Client;
+use krnl_api::events::Event;
+use krnl_api::generated::{SessionID, V2Event};
+use krnl_api::transport::{BoxFuture, Request, Response, Transport};
+use krnl_store::{Data, LoadMore, Options as StoreOptions, Payload, Wanted};
+use krnl_tui::{Deps, Route, Tui};
 use opentui::testing::TestApp;
 use serde_json::{Value, json};
 
@@ -217,7 +217,7 @@ fn resize() {
 #[test]
 #[ignore = "performance scenario; run with `bun run perf`"]
 fn find_long() {
-    let info = opencode_local::cli_config::Info {
+    let info = krnl_local::cli_config::Info {
         experimental: Some([("session-find".to_owned(), true)].into_iter().collect()),
         ..support::still()
     };
@@ -265,7 +265,7 @@ fn find_plugin_fences() {
     use std::collections::HashSet;
     use std::sync::Mutex;
 
-    use opencode_plugin_abi::{Fenced, Plugin, Setup, Span as AbiSpan};
+    use krnl_plugin_abi::{Fenced, Plugin, Setup, Span as AbiSpan};
 
     static LIVE: std::sync::OnceLock<Mutex<HashSet<u64>>> = std::sync::OnceLock::new();
     let live = LIVE.get_or_init(|| Mutex::new(HashSet::new()));
@@ -291,7 +291,7 @@ fn find_plugin_fences() {
         Ok(())
     }
 
-    let info = opencode_local::cli_config::Info {
+    let info = krnl_local::cli_config::Info {
         experimental: Some([("session-find".to_owned(), true)].into_iter().collect()),
         ..support::still()
     };
@@ -299,8 +299,8 @@ fn find_plugin_fences() {
         config: support::config(info),
         route: support::session_route(LONG),
         builtins: vec![
-            opencode_mermaid::plugin().into(),
-            opencode_latex::plugin().into(),
+            krnl_mermaid::plugin().into(),
+            krnl_latex::plugin().into(),
             Plugin { id: "perf.customfence", setup }.into(),
         ],
         ..support::deps(Arc::new(Server::new().plugin_fences()))
@@ -374,7 +374,7 @@ fn model_picker() {
     assert!(loaded, "the catalog never loaded:\n{}", h.app.text());
     settle(&h.app);
     let probe = Probe::start();
-    opencode_tui::dialogs::model::show(&local, None);
+    krnl_tui::dialogs::model::show(&local, None);
     settle(&h.app);
     let query = "model 4 7";
     for character in query.chars() {
@@ -395,7 +395,7 @@ fn model_picker() {
 fn store_open() {
     let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build_local(Default::default()).unwrap();
     let server = Arc::new(Server::new().long());
-    let client = Client::with_transport("http://opencode.local", server).unwrap();
+    let client = Client::with_transport("http://krnl.local", server).unwrap();
     let id = SessionID(LONG.into());
     let probe = Probe::start();
     let options = StoreOptions { directory: support::DIRECTORY.into(), ..StoreOptions::default() };
@@ -414,7 +414,7 @@ fn store_open() {
 #[ignore = "performance scenario; run with `bun run perf`"]
 fn store_stream() {
     let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build_local(Default::default()).unwrap();
-    let client = Client::with_transport("http://opencode.local", Arc::new(Server::new().short())).unwrap();
+    let client = Client::with_transport("http://krnl.local", Arc::new(Server::new().short())).unwrap();
     let id = SessionID(SHORT.into());
     let options = StoreOptions { directory: support::DIRECTORY.into(), ..StoreOptions::default() };
     let data = runtime.block_on(async { Data::local(client, options) });
@@ -448,7 +448,7 @@ fn decode_events() {
         body.chunks(16 * 1024).map(|chunk| Ok(Bytes::copy_from_slice(chunk))).collect();
     let probe = Probe::start();
     let decoded = runtime.block_on(async {
-        let stream = opencode_api::sse::events::<V2Event, _, _>(futures_util::stream::iter(chunks), || {});
+        let stream = krnl_api::sse::events::<V2Event, _, _>(futures_util::stream::iter(chunks), || {});
         stream.fold(0u64, |count, event| async move { count + u64::from(event.is_ok()) }).await
     });
     probe.finish("decode_events", decoded);
@@ -458,10 +458,10 @@ fn decode_events() {
 #[test]
 #[ignore = "performance scenario; run with `bun run perf`"]
 fn decode_responses() {
-    use opencode_api::generated::{MessageListInput, MessageListInputOrder, SessionListInput};
+    use krnl_api::generated::{MessageListInput, MessageListInputOrder, SessionListInput};
     let runtime = tokio::runtime::Builder::new_current_thread().build().unwrap();
     let server = Arc::new(Server::new().long().sessions(SESSIONS).models());
-    let client = Client::with_transport("http://opencode.local", server).unwrap();
+    let client = Client::with_transport("http://krnl.local", server).unwrap();
     let probe = Probe::start();
     let decoded = runtime.block_on(async {
         let input = MessageListInput {
@@ -486,7 +486,7 @@ fn decode_responses() {
 
 /// The config carries an `experimental` key, as users' configs do, so a per-frame copy of the config shows in the counts.
 fn mount(server: Server, route: Route, width: u16, height: u16) -> support::Harness {
-    let info = opencode_local::cli_config::Info {
+    let info = krnl_local::cli_config::Info {
         experimental: Some([("perf-probe".to_owned(), true)].into_iter().collect()),
         ..support::still()
     };
@@ -606,8 +606,8 @@ impl Server {
             "model": { "providerID": "provider-0", "id": "model-0-0" },
         });
         let integration = json!([{
-            "id": "opencode", "name": "OpenCode Console",
-            "methods": [{ "id": "device", "type": "oauth", "label": "Sign in with OpenCode" }],
+            "id": "krnl", "name": "Krnl Console",
+            "methods": [{ "id": "device", "type": "oauth", "label": "Sign in with Krnl" }],
             "connections": [{ "type": "credential", "id": "cred_1", "label": "Acme", "method": "oauth" }],
         }]);
         let mut server = Self::default();

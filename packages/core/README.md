@@ -1,3 +1,3 @@
-# @opencode/core
+# @krnl/core
 
-Core runtime services for OpenCode.
+Core runtime services for Krnl.

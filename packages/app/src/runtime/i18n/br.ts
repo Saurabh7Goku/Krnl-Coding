@@ -23,9 +23,9 @@ export const dict = {
   "server.connect.address.invalid": "Insira um endereço de servidor HTTP ou HTTPS válido.",
   "server.connect.failed": "Não foi possível conectar. Verifique o endereço e a senha do servidor e tente novamente.",
   "server.connect.scan": "Digitalize o código QR",
-  "server.connect.scan.description": "Aponte sua câmera para o código QR mostrado por opencode pair.",
+  "server.connect.scan.description": "Aponte sua câmera para o código QR mostrado por krnl pair.",
   "server.connect.scan.invalid":
-    "Este não é um código de emparelhamento Krnl. Digitalize o código mostrado por opencode pair.",
+    "Este não é um código de emparelhamento Krnl. Digitalize o código mostrado por krnl pair.",
   "server.connect.camera": "Câmera de emparelhamento",
   "server.connect.camera.starting": "Abrindo a câmera…",
   "server.connect.mixedContent":
@@ -66,8 +66,8 @@ export const dict = {
   "project.settings.color.description":
     "Usado para o ícone do projeto quando nenhuma imagem personalizada está definida",
   "project.settings.worktree.startup.description": "Executa uma vez após a criação de uma novo espaço de trabalho",
-  "project.settings.worktree.startup.hint.base": "Use $OPENCODE_WORKTREE_BASE para o espaço de trabalho base.",
-  "project.settings.worktree.startup.hint.new": "Use $OPENCODE_WORKTREE_PATH para o novo espaço de trabalho.",
+  "project.settings.worktree.startup.hint.base": "Use $KRNL_WORKTREE_BASE para o espaço de trabalho base.",
+  "project.settings.worktree.startup.hint.new": "Use $KRNL_WORKTREE_PATH para o novo espaço de trabalho.",
   "project.settings.extensions.empty.mcps.title": "Ainda não há MCPs",
   "project.settings.extensions.empty.mcps.description": "MCPs disponível para Krnl aparecerá aqui",
   "project.settings.extensions.empty.plugins.title": "Ainda não há plug-ins",
@@ -153,7 +153,7 @@ export const dict = {
   "settings.about.otherContributor.other": "{{count}} outros",
   "settings.about.firstPublished": "Publicado pela primeira vez no Missouri, EUA",
   "settings.about.firstIllustrated": "Ilustrado pela primeira vez em Londres, Inglaterra",
-  "settings.about.website": "www.opencode.ai",
+  "settings.about.website": "krnl-code.vercel.app",
   "settings.about.description": "Krnl, o agente de programação de código aberto",
   "settings.about.trademark": "Krnl é uma marca registrada da Anomaly Innovations, Inc.",
   "settings.about.typeset": "Composto em Inter e OpenMono",
@@ -347,9 +347,9 @@ export const dict = {
   "dialog.provider.empty": "Nenhum provedor encontrado",
   "dialog.provider.group.popular": "Popular",
   "dialog.provider.tag.recommended": "Recomendado",
-  "dialog.provider.opencode.note": "Modelos selecionados incluindo Claude, GPT, Gemini e mais",
-  "dialog.provider.opencode.tagline": "Modelos otimizados e confiáveis",
-  "dialog.provider.opencodeGo.tagline": "Assinatura de baixo custo para todos",
+  "dialog.provider.krnl.note": "Modelos selecionados incluindo Claude, GPT, Gemini e mais",
+  "dialog.provider.krnl.tagline": "Modelos otimizados e confiáveis",
+  "dialog.provider.krnlGo.tagline": "Assinatura de baixo custo para todos",
   "dialog.provider.copilot.note": "Modelos de IA para auxílio à programação pelo GitHub Copilot",
   "dialog.provider.openai.note": "Modelos GPT rápidos e avançados para tarefas gerais de IA",
   "dialog.provider.google.note": "Modelos Gemini para respostas rápidas e estruturadas",
@@ -497,7 +497,7 @@ export const dict = {
   "error.chain.responseBody": "Corpo da resposta:\n{{body}}",
   "error.chain.didYouMean": "Você quis dizer: {{suggestions}}",
   "error.chain.modelNotFound": "Modelo não encontrado: {{provider}}/{{model}}",
-  "error.chain.checkConfig": "Verifique os nomes de provedor/modelo na sua configuração (opencode.json)",
+  "error.chain.checkConfig": "Verifique os nomes de provedor/modelo na sua configuração (krnl.json)",
   "error.chain.mcpFailed": 'Servidor MCP "{{name}}" falhou. Nota: Krnl ainda não suporta autenticação MCP.',
   "error.chain.providerAuthFailed": "Autenticação do provedor falhou ({{provider}}): {{message}}",
   "error.chain.providerInitFailed":
@@ -790,7 +790,7 @@ export const dict = {
   "settings.extensions.tab.mcps": "MCP",
   "settings.extensions.tab.skills": "Habilidades",
   "settings.extensions.availableAll": "Disponível para todos os projetos",
-  "settings.extensions.manageConfig": "Gerenciar em opencode.json",
+  "settings.extensions.manageConfig": "Gerenciar em krnl.json",
   "settings.extensions.addSkills": "Como adicionar habilidades",
   "project.settings.extensions.description": "Ver extensões disponíveis para este projeto",
   "project.settings.extensions.tab.lsps": "LSPs",
@@ -830,7 +830,7 @@ export const dict = {
   "settings.workspaces.sessions.many": "{{count}} sessões em {{project}}",
   "desktop.menu.installCli": "Instalar CLI...",
   "desktop.cli.installed.title": "CLI instalada",
-  "desktop.cli.installed.message": "CLI instalada em {{path}}\n\nReinicie o terminal para usar o comando 'opencode2'.",
+  "desktop.cli.installed.message": "CLI instalada em {{path}}\n\nReinicie o terminal para usar o comando 'krnl2'.",
   "desktop.cli.failed.title": "Falha na instalação",
   "desktop.cli.failed.message": "Falha ao instalar a CLI: {{error}}",
   "command.project.copyID": "Copiar ID do projeto",
@@ -951,8 +951,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Conectar",
   "provider.connect.breadcrumb.label": "Etapas de conexão",
   "provider.connect.methods.description": "Escolha como conectar {{provider}}.",
-  "provider.connect.opencode.name": "Krnl",
-  "provider.connect.opencode.freeName": "Krnl Free",
+  "provider.connect.krnl.name": "Krnl",
+  "provider.connect.krnl.freeName": "Krnl Free",
   "provider.connect.console.retry": "Tentar novamente",
   "provider.connect.console.serviceKeyDescription":
     "Conecte usando uma chave de API de conta de serviço do Krnl Console.",
@@ -1096,10 +1096,10 @@ export const dict = {
   "server.connect.link": "Link de emparelhamento",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Cole o link de emparelhamento completo gerado por opencode pair ou em Configurações → Emparelhamento no computador do servidor.",
+    "Cole o link de emparelhamento completo gerado por krnl pair ou em Configurações → Emparelhamento no computador do servidor.",
   "server.connect.password.prompt": "Sem link de emparelhamento?",
   "server.connect.password.use": "Usar senha",
-  "server.connect.password.hint": "Para vê-la, execute opencode service get password no computador do servidor.",
+  "server.connect.password.hint": "Para vê-la, execute krnl service get password no computador do servidor.",
   "server.connect.link.prompt": "Tem um link de emparelhamento?",
   "server.connect.link.use": "Usar link de emparelhamento",
   "server.connect.pair.link":
@@ -1107,11 +1107,11 @@ export const dict = {
   "server.connect.scan.failed":
     "Este navegador não conseguiu ler o código QR. Insira os detalhes da conexão manualmente.",
   "server.connect.link.expired":
-    "Este link de emparelhamento expirou ou já foi usado. Execute opencode pair para obter um novo.",
+    "Este link de emparelhamento expirou ou já foi usado. Execute krnl pair para obter um novo.",
   "server.connect.link.unreachable":
     "Não foi possível acessar {{url}}. Verifique se este dispositivo consegue alcançar o servidor e tente novamente.",
   "server.connect.link.legacy":
-    "Este código de emparelhamento é de uma versão mais antiga do Krnl. Atualize o Krnl no servidor e execute opencode pair novamente.",
+    "Este código de emparelhamento é de uma versão mais antiga do Krnl. Atualize o Krnl no servidor e execute krnl pair novamente.",
   "server.connect.camera.native": "Esta página não pode usar a câmera via HTTP. Cole o link de emparelhamento acima.",
   "dialog.server.signedOut":
     "Seu login neste servidor não é mais válido. Cole um novo link de emparelhamento ou insira a senha do servidor.",
@@ -1325,7 +1325,7 @@ export const dict = {
   "settings.plugins.part.server": "Servidor",
   "settings.plugins.part.tui": "TUI",
   "settings.plugins.parts.note":
-    'Os botões de alternância desativam apenas a interface desktop de um plugin. Adicione "-<id>" a plugins no seu opencode.json global para desativar a parte do servidor, ou "-" seguido do ID do plugin da TUI a plugins no cli.json para desativar a parte da TUI.',
+    'Os botões de alternância desativam apenas a interface desktop de um plugin. Adicione "-<id>" a plugins no seu krnl.json global para desativar a parte do servidor, ou "-" seguido do ID do plugin da TUI a plugins no cli.json para desativar a parte da TUI.',
   "settings.about.copyVersionFailed": "Falha ao copiar a versão",
   "settings.about.notices.title": "Avisos de terceiros",
   "settings.about.notices.description": "O Krnl inclui os seguintes softwares de código aberto.",

@@ -15,7 +15,7 @@ mod wizard;
 #[cfg(test)]
 mod tests;
 
-use opencode_util::error;
+use krnl_util::error;
 use std::process::ExitCode;
 
 use parse::Outcome;
@@ -68,7 +68,7 @@ fn main() -> ExitCode {
         args = logged.as_str();
         "cli starting"
     );
-    if let Some(server) = opencode_util::bundle::server() {
+    if let Some(server) = krnl_util::bundle::server() {
         log::info!(path = server.display().to_string().as_str(); "bundled server");
     }
     let context = commands::Context { server: invocation.server.clone(), args };
@@ -101,5 +101,5 @@ fn exit(result: error::Result<()>) -> ExitCode {
 #[allow(unsafe_code)]
 fn set_print_logs() {
     // SAFETY: no other thread runs yet; handlers start their runtimes after this.
-    unsafe { std::env::set_var("OPENCODE_PRINT_LOGS", "1") };
+    unsafe { std::env::set_var("KRNL_PRINT_LOGS", "1") };
 }

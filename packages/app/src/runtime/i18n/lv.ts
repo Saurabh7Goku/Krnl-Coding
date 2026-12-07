@@ -128,9 +128,9 @@ export const dict = {
   "dialog.provider.empty": "Nodrošinātāji nav atrasti",
   "dialog.provider.group.popular": "Populāri",
   "dialog.provider.tag.recommended": "Ieteikts",
-  "dialog.provider.opencode.note": "Atlasīti modeļi, tostarp Claude, GPT, Gemini un citi",
-  "dialog.provider.opencode.tagline": "Uzticami optimizēti modeļi",
-  "dialog.provider.opencodeGo.tagline": "Zemas cenas abonements visiem",
+  "dialog.provider.krnl.note": "Atlasīti modeļi, tostarp Claude, GPT, Gemini un citi",
+  "dialog.provider.krnl.tagline": "Uzticami optimizēti modeļi",
+  "dialog.provider.krnlGo.tagline": "Zemas cenas abonements visiem",
   "dialog.provider.copilot.note": "AI modeļi programmēšanas atbalstam ar GitHub Copilot",
   "dialog.provider.openai.note": "GPT modeļi ātriem, spējīgiem vispārējiem AI uzdevumiem",
   "dialog.provider.google.note": "Gemini modeļi ātrām, strukturētām atbildēm",
@@ -286,7 +286,7 @@ export const dict = {
   "error.chain.responseBody": "Atbildes saturs:\n{{body}}",
   "error.chain.didYouMean": "Vai domājāt: {{suggestions}}",
   "error.chain.modelNotFound": "Modelis nav atrasts: {{provider}}/{{model}}",
-  "error.chain.checkConfig": "Pārbaudiet konfigurāciju (opencode.json) pakalpojuma/modela nosaukumus",
+  "error.chain.checkConfig": "Pārbaudiet konfigurāciju (krnl.json) pakalpojuma/modela nosaukumus",
   "error.chain.mcpFailed":
     'MCP serveris "{{name}}" neizdevās. Ņemiet vērā, Krnl vēl neatbalsta MCP autentifikāciju.',
   "error.chain.providerAuthFailed": "Pakalpojuma autentifikācija neizdevās ({{provider}}): {{message}}",
@@ -596,7 +596,7 @@ export const dict = {
   "settings.extensions.tab.mcps": "MCP",
   "settings.extensions.tab.skills": "Prasmes",
   "settings.extensions.availableAll": "Pieejams visiem projektiem",
-  "settings.extensions.manageConfig": "Pārvaldīt failā opencode.json",
+  "settings.extensions.manageConfig": "Pārvaldīt failā krnl.json",
   "settings.extensions.addSkills": "Kā pievienot prasmes",
   "project.settings.extensions.description": "Skatiet šim projektam pieejamos paplašinājumus",
   "project.settings.extensions.tab.lsps": "LSP",
@@ -607,7 +607,7 @@ export const dict = {
   "desktop.menu.installCli": "Instalēt CLI...",
   "desktop.cli.installed.title": "CLI ir instalēta",
   "desktop.cli.installed.message":
-    "CLI ir instalēta vietā {{path}}\n\nRestartējiet termināli, lai izmantotu komandu 'opencode2'.",
+    "CLI ir instalēta vietā {{path}}\n\nRestartējiet termināli, lai izmantotu komandu 'krnl2'.",
   "desktop.cli.failed.title": "Instalēšana neizdevās",
   "desktop.cli.failed.message": "Neizdevās instalēt CLI: {{error}}",
   "command.project.copyID": "Kopēt projekta ID",
@@ -678,7 +678,7 @@ export const dict = {
   "settings.about.otherContributor.other": "{{count}} citi",
   "settings.about.firstPublished": "Pirmo reizi publicēts Misūri štatā, ASV",
   "settings.about.firstIllustrated": "Pirmo reizi ilustrēts Londonā, Anglijā",
-  "settings.about.website": "www.opencode.ai",
+  "settings.about.website": "krnl-code.vercel.app",
   "settings.about.description": "Krnl, atvērtā koda kodēšanas aģents",
   "settings.about.trademark": "Krnl ir Anomaly Innovations, Inc. reģistrēta preču zīme.",
   "settings.about.typeset": "Salikums Inter un OpenMono",
@@ -725,8 +725,8 @@ export const dict = {
   "server.connect.failed":
     "Nevarēja izveidot savienojumu. Pārbaudiet servera adresi un paroli, pēc tam mēģiniet vēlreiz.",
   "server.connect.scan": "Skenējiet QR kodu",
-  "server.connect.scan.description": "Pavērsiet kameru pret QR kodu, ko parāda opencode pair.",
-  "server.connect.scan.invalid": "Šis nav kods Krnl savienošanai pārī. Skenējiet kodu, ko parāda opencode pair.",
+  "server.connect.scan.description": "Pavērsiet kameru pret QR kodu, ko parāda krnl pair.",
+  "server.connect.scan.invalid": "Šis nav kods Krnl savienošanai pārī. Skenējiet kodu, ko parāda krnl pair.",
   "server.connect.camera": "Kameras savienošana pārī",
   "server.connect.camera.starting": "Tiek atvērta kamera…",
   "server.connect.mixedContent":
@@ -767,8 +767,8 @@ export const dict = {
     "Ieteicamais: 128 × 128 pikseļi. Noklikšķiniet vai velciet, lai augšupielādētu attēlu.",
   "project.settings.color.description": "Izmanto projekta ikonai, ja nav iestatīts pielāgots attēls",
   "project.settings.worktree.startup.description": "Palaiž vienu reizi pēc jauna darbkoka izveides",
-  "project.settings.worktree.startup.hint.base": "Pamatdarba kokam izmantojiet $OPENCODE_WORKTREE_BASE.",
-  "project.settings.worktree.startup.hint.new": "Izmantojiet $OPENCODE_WORKTREE_PATH jaunajam darbkokam.",
+  "project.settings.worktree.startup.hint.base": "Pamatdarba kokam izmantojiet $KRNL_WORKTREE_BASE.",
+  "project.settings.worktree.startup.hint.new": "Izmantojiet $KRNL_WORKTREE_PATH jaunajam darbkokam.",
   "project.settings.extensions.empty.mcps.title": "MCPs vēl nav",
   "project.settings.extensions.empty.mcps.description": "MCPs, kas pieejams Krnl, tiks parādīts šeit",
   "project.settings.extensions.empty.plugins.title": "Vēl nav spraudņu",
@@ -935,8 +935,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Savienot",
   "provider.connect.breadcrumb.label": "Savienošanas soļi",
   "provider.connect.methods.description": "Izvēlieties, kā savienot {{provider}}.",
-  "provider.connect.opencode.name": "Krnl",
-  "provider.connect.opencode.freeName": "Krnl Free",
+  "provider.connect.krnl.name": "Krnl",
+  "provider.connect.krnl.freeName": "Krnl Free",
   "provider.connect.console.retry": "Mēģināt vēlreiz",
   "provider.connect.console.serviceKeyDescription":
     "Savienot, izmantojot pakalpojuma konta API atslēgu no Krnl Console.",
@@ -1080,21 +1080,21 @@ export const dict = {
   "server.connect.link": "Saite savienošanai pārī",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Ielīmējiet pilnu saiti savienošanai pārī no opencode pair vai no Iestatījumi → Savienošana pārī servera datorā.",
+    "Ielīmējiet pilnu saiti savienošanai pārī no krnl pair vai no Iestatījumi → Savienošana pārī servera datorā.",
   "server.connect.password.prompt": "Nav saites savienošanai pārī?",
   "server.connect.password.use": "Izmantot paroli",
-  "server.connect.password.hint": "Lai to redzētu, servera datorā izpildiet opencode service get password.",
+  "server.connect.password.hint": "Lai to redzētu, servera datorā izpildiet krnl service get password.",
   "server.connect.link.prompt": "Ir saite savienošanai pārī?",
   "server.connect.link.use": "Izmantot saiti savienošanai pārī",
   "server.connect.pair.link": "Izpildiet šo komandu servera datorā, lai iegūtu saiti savienošanai pārī un QR kodu.",
   "server.connect.scan.failed":
     "Šī pārlūkprogramma nevarēja nolasīt QR kodu. Ievadiet savienojuma informāciju manuāli.",
   "server.connect.link.expired":
-    "Šīs saites savienošanai pārī termiņš ir beidzies vai tā jau ir izmantota. Izpildiet opencode pair, lai iegūtu jaunu.",
+    "Šīs saites savienošanai pārī termiņš ir beidzies vai tā jau ir izmantota. Izpildiet krnl pair, lai iegūtu jaunu.",
   "server.connect.link.unreachable":
     "Nevarēja sasniegt {{url}}. Pārbaudiet, vai šī ierīce var sasniegt serveri, un mēģiniet vēlreiz.",
   "server.connect.link.legacy":
-    "Šis kods savienošanai pārī ir no vecākas Krnl versijas. Atjauniniet Krnl serverī un vēlreiz izpildiet opencode pair.",
+    "Šis kods savienošanai pārī ir no vecākas Krnl versijas. Atjauniniet Krnl serverī un vēlreiz izpildiet krnl pair.",
   "server.connect.camera.native":
     "Šī lapa nevar izmantot kameru caur HTTP. Ielīmējiet saiti savienošanai pārī augstāk.",
   "dialog.server.signedOut":
@@ -1310,7 +1310,7 @@ export const dict = {
   "settings.plugins.part.server": "Serveris",
   "settings.plugins.part.tui": "TUI",
   "settings.plugins.parts.note":
-    'Slēdži izslēdz tikai spraudņa darbvirsmas saskarni. Pievienojiet "-<id>" sadaļai plugins savā globālajā opencode.json, lai izslēgtu tā servera daļu, vai "-" un tā TUI spraudņa ID sadaļai plugins failā cli.json, lai izslēgtu tā TUI daļu.',
+    'Slēdži izslēdz tikai spraudņa darbvirsmas saskarni. Pievienojiet "-<id>" sadaļai plugins savā globālajā krnl.json, lai izslēgtu tā servera daļu, vai "-" un tā TUI spraudņa ID sadaļai plugins failā cli.json, lai izslēgtu tā TUI daļu.',
   "settings.about.copyVersionFailed": "Neizdevās kopēt versiju",
   "settings.about.notices.title": "Trešo pušu paziņojumi",
   "settings.about.notices.description": "Krnl ietver šādu atvērtā koda programmatūru.",

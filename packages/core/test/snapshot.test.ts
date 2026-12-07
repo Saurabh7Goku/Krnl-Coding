@@ -3,14 +3,14 @@ import { describe, expect } from "bun:test"
 import fs from "fs/promises"
 import path from "path"
 import { Deferred, Effect, Fiber, Layer, Logger } from "effect"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { Environment } from "@opencode/core/environment/index"
-import { Git } from "@opencode/core/git"
-import { Global } from "@opencode/util/global"
-import { Location } from "@opencode/core/location"
-import { AbsolutePath, RelativePath } from "@opencode/core/schema"
-import { Snapshot } from "@opencode/core/snapshot"
-import { Hash } from "@opencode/util/hash"
+import { AppNodeBuilder } from "@krnl/core/effect/app-node-builder"
+import { Environment } from "@krnl/core/environment/index"
+import { Git } from "@krnl/core/git"
+import { Global } from "@krnl/util/global"
+import { Location } from "@krnl/core/location"
+import { AbsolutePath, RelativePath } from "@krnl/core/schema"
+import { Snapshot } from "@krnl/core/snapshot"
+import { Hash } from "@krnl/util/hash"
 import { withTempDir } from "./fixture/tmpdir"
 import { testEffect } from "./lib/effect"
 
@@ -520,5 +520,5 @@ async function initGit(directory: string, commit = false) {
   await $`git init`.cwd(directory).quiet()
   await $`git -c core.fsmonitor=false add .`.cwd(directory).quiet()
   if (!commit) return
-  await $`git -c user.email=test@opencode.test -c user.name=Test commit --no-gpg-sign -m initial`.cwd(directory).quiet()
+  await $`git -c user.email=test@krnl.test -c user.name=Test commit --no-gpg-sign -m initial`.cwd(directory).quiet()
 }

@@ -163,8 +163,8 @@ export const clientSettings: Entry<SettingsRootTab>[] = [
   },
   // Matches newNavigationAvailable in settings/model.tsx (local and dev builds, and any dev server); that module is
   // too heavy to import here.
-  ...(import.meta.env?.VITE_OPENCODE_CHANNEL === "local" ||
-  import.meta.env?.VITE_OPENCODE_CHANNEL === "dev" ||
+  ...(import.meta.env?.VITE_KRNL_CHANNEL === "local" ||
+  import.meta.env?.VITE_KRNL_CHANNEL === "dev" ||
   import.meta.env?.DEV
     ? [
         {

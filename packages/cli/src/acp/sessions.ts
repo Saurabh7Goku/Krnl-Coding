@@ -1,10 +1,10 @@
 import { isDeepStrictEqual } from "node:util"
 import type { McpServer, SessionConfigOption } from "@agentclientprotocol/sdk"
-import type { OpenCodeClient, OpenCodeEvent } from "@opencode/client/effect"
-import { Mcp } from "@opencode/schema/mcp"
-import type { Model } from "@opencode/schema/model"
-import type { Session } from "@opencode/schema/session"
-import { FSUtil } from "@opencode/util/fs-util"
+import type { KrnlClient, KrnlEvent } from "@krnl/client/effect"
+import { Mcp } from "@krnl/schema/mcp"
+import type { Model } from "@krnl/schema/model"
+import type { Session } from "@krnl/schema/session"
+import { FSUtil } from "@krnl/util/fs-util"
 import { Cause, Deferred, Effect, Exit, Queue, Ref, Scope, Stream } from "effect"
 import type { ACPCatalog, Catalog } from "./catalog"
 import { ACPClient } from "./client"
@@ -50,11 +50,11 @@ type McpState = {
   readonly registered: Map<string, Mcp.ServerConfig>
 }
 
-type SelectedEvent = Extract<OpenCodeEvent, { type: "session.model.selected" | "session.agent.selected" }>
-type ForwardedEvent = Extract<OpenCodeEvent, { type: "session.renamed" | "location.shutdown" }> | SelectedEvent
+type SelectedEvent = Extract<KrnlEvent, { type: "session.model.selected" | "session.agent.selected" }>
+type ForwardedEvent = Extract<KrnlEvent, { type: "session.renamed" | "location.shutdown" }> | SelectedEvent
 
 export const make = Effect.fnUntraced(function* (input: {
-  readonly client: OpenCodeClient
+  readonly client: KrnlClient
   readonly connection: ACPConnection.Interface
   readonly catalog: ACPCatalog.Interface
 }) {

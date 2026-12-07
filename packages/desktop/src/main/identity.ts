@@ -1,5 +1,5 @@
 import path from "node:path"
-import { Brand } from "@opencode/util/brand"
+import { Brand } from "@krnl/util/brand"
 
 export type Channel = "local" | "dev" | "beta" | "prod"
 

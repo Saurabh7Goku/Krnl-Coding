@@ -1,8 +1,8 @@
 //! Select a skill to insert it into the prompt.
 
-use opencode_api::generated::{SkillID, SkillInfo};
-use opencode_store::{Catalog, Location};
-use opencode_ui::dialog::DIALOG_LIST_INSET;
+use krnl_api::generated::{SkillID, SkillInfo};
+use krnl_store::{Catalog, Location};
+use krnl_ui::dialog::DIALOG_LIST_INSET;
 
 use crate::prelude::*;
 

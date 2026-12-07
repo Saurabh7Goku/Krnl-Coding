@@ -1,9 +1,9 @@
-import { Button } from "@opencode/ui/button"
-import { useDialog } from "@opencode/ui/context/dialog"
-import { useFilteredList } from "@opencode/ui/hooks"
-import { Icon } from "@opencode/ui/icon"
-import { Slash } from "@opencode/ui/slash"
-import { Switch } from "@opencode/ui/switch"
+import { Button } from "@krnl/ui/button"
+import { useDialog } from "@krnl/ui/context/dialog"
+import { useFilteredList } from "@krnl/ui/hooks"
+import { Icon } from "@krnl/ui/icon"
+import { Slash } from "@krnl/ui/slash"
+import { Switch } from "@krnl/ui/switch"
 import {
   batch,
   type Component,

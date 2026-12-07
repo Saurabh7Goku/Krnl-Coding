@@ -3,11 +3,11 @@ export * as BlobStore from "./blob-store.js"
 import { createHash } from "node:crypto"
 import path from "path"
 import { and, asc, desc, eq, gt, lt, or, sql } from "drizzle-orm"
-import { Media } from "@opencode/ai/effect"
-import { BlobStore } from "@opencode/schema/blob-store"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
-import { FSUtil } from "@opencode/util/fs-util"
-import { Global } from "@opencode/util/global"
+import { Media } from "@krnl/ai/effect"
+import { BlobStore } from "@krnl/schema/blob-store"
+import { makeGlobalNode } from "@krnl/util/effect/app-node"
+import { FSUtil } from "@krnl/util/fs-util"
+import { Global } from "@krnl/util/global"
 import { Context, Effect, Layer, Schema, Stream } from "effect"
 import { Database } from "./database/database.js"
 import type { SessionSchema } from "./session/schema.js"
@@ -78,7 +78,7 @@ export interface Interface {
   readonly remove: (id: ID) => Effect.Effect<void, NotFoundError>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/BlobStore") {}
+export class Service extends Context.Service<Service, Interface>()("@krnl/BlobStore") {}
 
 const layer = Layer.effect(
   Service,

@@ -1,16 +1,16 @@
 import { describe, expect } from "bun:test"
-import { SystemPart } from "@opencode/ai/effect"
-import { Agent } from "@opencode/core/agent"
-import { Plugin } from "@opencode/core/plugin"
-import { PluginHooks } from "@opencode/core/plugin/hooks"
-import { PluginHost } from "@opencode/core/plugin/host"
-import { IdentityPlugin } from "@opencode/core/plugin/identity"
-import { OptimizePlugin } from "@opencode/core/plugin/optimize"
-import { Session } from "@opencode/core/session"
-import { SessionSystemPrompt } from "@opencode/core/session/system-prompt"
-import type { SessionHooks } from "@opencode/plugin/effect/session"
-import { Model } from "@opencode/schema/model"
-import { Provider } from "@opencode/core/provider"
+import { SystemPart } from "@krnl/ai/effect"
+import { Agent } from "@krnl/core/agent"
+import { Plugin } from "@krnl/core/plugin"
+import { PluginHooks } from "@krnl/core/plugin/hooks"
+import { PluginHost } from "@krnl/core/plugin/host"
+import { IdentityPlugin } from "@krnl/core/plugin/identity"
+import { OptimizePlugin } from "@krnl/core/plugin/optimize"
+import { Session } from "@krnl/core/session"
+import { SessionSystemPrompt } from "@krnl/core/session/system-prompt"
+import type { SessionHooks } from "@krnl/plugin/effect/session"
+import { Model } from "@krnl/schema/model"
+import { Provider } from "@krnl/core/provider"
 import { Effect } from "effect"
 import { testEffect } from "../lib/effect"
 import { PluginTestLayer } from "./fixture"
@@ -153,7 +153,7 @@ describe("OptimizePlugin", () => {
         SessionSystemPrompt.render(PROMPT_GPT, Object.keys(event.tools)),
         "Project instructions",
       ])
-      expect(event.system[0]?.text).not.toContain("${OPENCODE_TOOL_GUIDANCE}")
+      expect(event.system[0]?.text).not.toContain("${KRNL_TOOL_GUIDANCE}")
       expect(Object.keys(event.tools).sort()).toEqual(["edit", "glob", "grep", "patch", "read", "shell", "write"])
     }),
   )

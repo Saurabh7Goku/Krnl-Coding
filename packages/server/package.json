@@ -1,12 +1,12 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@opencode/server",
+  "name": "@krnl/server",
   "version": "2.4.5",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/anomalyco/opencode.git",
+    "url": "git+https://github.com/Saurabh7Goku/Krnl-Coding.git",
     "directory": "packages/server"
   },
   "publishConfig": {
@@ -30,19 +30,19 @@
   "dependencies": {
     "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",
-    "@opencode/codegraph": "workspace:*",
-    "@opencode/lsp": "workspace:*",
-    "@opencode/core": "workspace:*",
-    "@opencode/protocol": "workspace:*",
-    "@opencode/schema": "workspace:*",
-    "@opencode/simulation": "workspace:*",
-    "@opencode/util": "workspace:*",
+    "@krnl/codegraph": "workspace:*",
+    "@krnl/lsp": "workspace:*",
+    "@krnl/core": "workspace:*",
+    "@krnl/protocol": "workspace:*",
+    "@krnl/schema": "workspace:*",
+    "@krnl/simulation": "workspace:*",
+    "@krnl/util": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
     "@opencode/pty": "0.6.0",
-    "@opencode/client": "workspace:*",
-    "@opencode/plugin": "workspace:*",
+    "@krnl/client": "workspace:*",
+    "@krnl/plugin": "workspace:*",
     "@tsconfig/bun": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",

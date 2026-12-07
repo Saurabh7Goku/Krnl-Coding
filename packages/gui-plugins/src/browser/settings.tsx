@@ -1,4 +1,4 @@
-import { Badge } from "@opencode/ui/badge"
+import { Badge } from "@krnl/ui/badge"
 import {
   children,
   createMemo,
@@ -12,7 +12,7 @@ import {
   type JSX,
 } from "solid-js"
 import { createStore } from "solid-js/store"
-import { createLatest, usePlugin, type IconName } from "@opencode/plugin/gui"
+import { createLatest, usePlugin, type IconName } from "@krnl/plugin/gui"
 import { choiceLabel, choiceValue, Glyph, profileChoices, type Choice } from "./choices"
 import { advancedOpen, unvettedSource, verdict } from "./settings-view"
 import { SiteChooser } from "./site-chooser"
@@ -21,11 +21,11 @@ import { createProfileJobs, type JobMessage } from "./jobs"
 import type { ExtensionCompatibility, InstallResult, ProfileExtension, ProfileSource } from "./profile/ipc"
 import { displayHost } from "./host-display"
 import { BrowserSites } from "./site-permissions"
-import { Button } from "@opencode/ui/button"
-import { Spinner } from "@opencode/ui/spinner"
-import { Dialog, DialogBody, DialogFooter, DialogHeader, DialogTitleGroup } from "@opencode/ui/dialog"
-import { MenuScroll } from "@opencode/ui/menu-scroll"
-import { showToast } from "@opencode/ui/toast"
+import { Button } from "@krnl/ui/button"
+import { Spinner } from "@krnl/ui/spinner"
+import { Dialog, DialogBody, DialogFooter, DialogHeader, DialogTitleGroup } from "@krnl/ui/dialog"
+import { MenuScroll } from "@krnl/ui/menu-scroll"
+import { showToast } from "@krnl/ui/toast"
 import type { Job } from "./jobs-machine"
 
 /**

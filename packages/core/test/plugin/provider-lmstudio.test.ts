@@ -1,14 +1,14 @@
-import { Bus } from "@opencode/core/bus"
-import { Config } from "@opencode/core/config"
-import { Credential } from "@opencode/core/credential"
-import { Integration } from "@opencode/core/integration"
-import { Model } from "@opencode/core/model"
-import { Plugin } from "@opencode/core/plugin"
-import { PluginHost } from "@opencode/core/plugin/host"
-import { LMStudioPlugin, make } from "@opencode/core/plugin/provider/lmstudio"
-import { ProviderPlugins } from "@opencode/core/plugin/provider"
-import { Provider } from "@opencode/core/provider"
-import { Document, Event, Info } from "@opencode/schema/config"
+import { Bus } from "@krnl/core/bus"
+import { Config } from "@krnl/core/config"
+import { Credential } from "@krnl/core/credential"
+import { Integration } from "@krnl/core/integration"
+import { Model } from "@krnl/core/model"
+import { Plugin } from "@krnl/core/plugin"
+import { PluginHost } from "@krnl/core/plugin/host"
+import { LMStudioPlugin, make } from "@krnl/core/plugin/provider/lmstudio"
+import { ProviderPlugins } from "@krnl/core/plugin/provider"
+import { Provider } from "@krnl/core/provider"
+import { Document, Event, Info } from "@krnl/schema/config"
 import { describe, expect, test } from "bun:test"
 import { Duration, Effect, Layer, Schema } from "effect"
 import { eventually } from "../lib/eventually"
@@ -26,8 +26,8 @@ const addPlugin = Effect.fn(function* (origin: string, interval: Duration.Input 
 
 describe("LMStudioPlugin", () => {
   test("is registered as a built-in provider plugin", () => {
-    expect(LMStudioPlugin.id).toBe("opencode.provider.lmstudio")
-    expect(ProviderPlugins.map((item) => item.id)).toContain("opencode.provider.lmstudio")
+    expect(LMStudioPlugin.id).toBe("krnl.provider.lmstudio")
+    expect(ProviderPlugins.map((item) => item.id)).toContain("krnl.provider.lmstudio")
   })
 
   it.live("discovers local language models with their capabilities and effective context", () =>
@@ -97,7 +97,7 @@ describe("LMStudioPlugin", () => {
             id: providerID,
             name: "LM Studio",
             activation: "enabled",
-            package: "@opencode/ai/providers/openai-compatible",
+            package: "@krnl/ai/providers/openai-compatible",
             settings: { baseURL: `${server.url.origin}/v1`, provider: "lmstudio", apiKey: "" },
           })
           expect((yield* providers.available()).map((provider) => provider.id)).toContain(providerID)
@@ -122,7 +122,7 @@ describe("LMStudioPlugin", () => {
             id: "clef-flash",
             type: "decision",
             name: "Clef Flash",
-            package: "@opencode/ai/providers/openai-compatible/decisions",
+            package: "@krnl/ai/providers/openai-compatible/decisions",
             capabilities: { tools: false, input: ["text", "image"], output: ["decision"] },
             limit: { context: 200_000 },
           })
@@ -308,7 +308,7 @@ describe("LMStudioPlugin", () => {
   it.live("keeps sending the integration's env key after models load", () =>
     Effect.acquireUseRelease(
       Effect.sync(() => {
-        process.env.OPENCODE_TEST_LMSTUDIO_KEY = "env-key"
+        process.env.KRNL_TEST_LMSTUDIO_KEY = "env-key"
         const requests: Array<string | null> = []
         return {
           requests,
@@ -343,7 +343,7 @@ describe("LMStudioPlugin", () => {
             })
             editor.method.update({
               integrationID: Integration.ID.make("lmstudio"),
-              method: { type: "env", names: ["OPENCODE_TEST_LMSTUDIO_KEY"] },
+              method: { type: "env", names: ["KRNL_TEST_LMSTUDIO_KEY"] },
             })
           })
           yield* addPlugin(server.url.origin, "5 millis")
@@ -361,7 +361,7 @@ describe("LMStudioPlugin", () => {
         }),
       ({ server }) =>
         Effect.promise(() => server.stop(true)).pipe(
-          Effect.ensuring(Effect.sync(() => delete process.env.OPENCODE_TEST_LMSTUDIO_KEY)),
+          Effect.ensuring(Effect.sync(() => delete process.env.KRNL_TEST_LMSTUDIO_KEY)),
         ),
     ),
   )
@@ -438,7 +438,7 @@ describe("LMStudioPlugin", () => {
           yield* providers.transform((editor) => {
             editor.update(providerID, (provider) => {
               provider.name = "LMStudio"
-              provider.package = "@opencode/ai/providers/openai-compatible"
+              provider.package = "@krnl/ai/providers/openai-compatible"
               provider.integrationID = Integration.ID.make("lmstudio")
             })
             editor.models.update(providerID, Model.ID.make("static-model"), () => {})

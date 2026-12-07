@@ -33,9 +33,9 @@ Bun.plugin({
 
 const { MemoryRouter, Route } = await import("@solidjs/router")
 
-const { DialogProvider, useDialog } = await import("@opencode/ui/context/dialog")
+const { DialogProvider, useDialog } = await import("@krnl/ui/context/dialog")
 
-const { ThemeProvider } = await import("@opencode/ui/theme/context")
+const { ThemeProvider } = await import("@krnl/ui/theme/context")
 
 const { createMemoryStorage, DialogLabRuntime } = await import("@/lab/dialog-runtime")
 
@@ -70,7 +70,7 @@ function makeModel(input: {
     api: {
       id: input.id,
       url: `https://api.${input.providerID}.example/v1`,
-      npm: `@opencode/ai/providers/${input.providerID}`,
+      npm: `@krnl/ai/providers/${input.providerID}`,
     },
     name: input.name,
     family: input.id,
@@ -256,24 +256,24 @@ describe("DialogSelectModel visibility filtering", () => {
 })
 
 describe("ProviderModelSections direct provider visibility menu", () => {
-  test("lists every provider flat under its name as sent, with Enable all / Disable all, and OpenCode Free last", () => {
+  test("lists every provider flat under its name as sent, with Enable all / Disable all, and Krnl Free last", () => {
     const sonnet = makeModel({ id: "sonnet", name: "Sonnet", providerID: "anthropic", providerName: "Qux" })
 
     const paid = makeModel({
       id: "opus",
       name: "Opus",
-      providerID: "opencode",
-      providerName: "Foo / OpenCode",
-      integrationID: "opencode",
+      providerID: "krnl",
+      providerName: "Foo / Krnl",
+      integrationID: "krnl",
       inputCost: 5,
     })
 
     const free = makeModel({
       id: "big-pickle",
       name: "Big Pickle",
-      providerID: "opencode",
-      providerName: "Foo / OpenCode",
-      integrationID: "opencode",
+      providerID: "krnl",
+      providerName: "Foo / Krnl",
+      integrationID: "krnl",
       inputCost: 0,
     })
 
@@ -282,12 +282,12 @@ describe("ProviderModelSections direct provider visibility menu", () => {
       name: "Gemini",
       providerID: "console-google",
       providerName: "Foo / Bar",
-      integrationID: "opencode",
+      integrationID: "krnl",
       inputCost: 2,
     })
 
     const groups = [
-      { category: "opencode", items: [paid, free] },
+      { category: "krnl", items: [paid, free] },
       { category: "console-google", items: [managedGoogle] },
       { category: "anthropic", items: [sonnet] },
     ]
@@ -317,10 +317,10 @@ describe("ProviderModelSections direct provider visibility menu", () => {
     const sections = [...container.querySelectorAll<HTMLElement>('[data-component="settings-models-provider"]')]
     expect(container.querySelector('[data-component="provider-model-group"]')).toBeNull()
     expect(sections.map((section) => section.querySelector(".settings-models-group-title")?.textContent)).toEqual([
-      "Foo / OpenCode",
+      "Foo / Krnl",
       "Foo / Bar",
       "Qux",
-      "OpenCode Free",
+      "Krnl Free",
     ])
 
     clickMenuAction(sections[2], "Enable all models")
@@ -332,20 +332,20 @@ describe("ProviderModelSections direct provider visibility menu", () => {
     expect(calls).toEqual([
       { providerID: "anthropic", visible: true, free: false },
       { providerID: "anthropic", visible: false, free: false },
-      { providerID: "opencode", visible: false, free: true },
-      { providerID: "opencode", visible: true, free: true },
+      { providerID: "krnl", visible: false, free: true },
+      { providerID: "krnl", visible: true, free: true },
       { providerID: "console-google", visible: false, free: false },
     ])
   })
 
-  test("separates paid OpenCode from OpenCode Free", () => {
-    const paid = makeModel({ id: "opus", name: "Opus", providerID: "opencode", providerName: "OpenCode", inputCost: 5 })
+  test("separates paid Krnl from Krnl Free", () => {
+    const paid = makeModel({ id: "opus", name: "Opus", providerID: "krnl", providerName: "Krnl", inputCost: 5 })
 
     const free = makeModel({
       id: "big-pickle",
       name: "Big Pickle",
-      providerID: "opencode",
-      providerName: "OpenCode",
+      providerID: "krnl",
+      providerName: "Krnl",
       inputCost: 0,
     })
 
@@ -353,7 +353,7 @@ describe("ProviderModelSections direct provider visibility menu", () => {
 
     const container = mount(() =>
       createComponent(ProviderModelSections, {
-        groups: [{ category: "opencode", items: [paid, free] }],
+        groups: [{ category: "krnl", items: [paid, free] }],
         expanded: () => true,
         disabled: false,
         onExpandedChange: () => {},
@@ -369,8 +369,8 @@ describe("ProviderModelSections direct provider visibility menu", () => {
     clickMenuAction(sections[1], "Disable all models")
 
     expect(calls).toEqual([
-      { providerID: "opencode", visible: false, free: false },
-      { providerID: "opencode", visible: false, free: true },
+      { providerID: "krnl", visible: false, free: false },
+      { providerID: "krnl", visible: false, free: true },
     ])
   })
 

@@ -5,10 +5,10 @@ pub mod resize;
 
 use std::sync::OnceLock;
 
-use opencode_local::cli_config::TabsLayout;
-use opencode_local::serial::Serial;
-use opencode_local::storage::Storage;
-use opencode_plugin::{SlotInput, SlotMount, slot};
+use krnl_local::cli_config::TabsLayout;
+use krnl_local::serial::Serial;
+use krnl_local::storage::Storage;
+use krnl_plugin::{SlotInput, SlotMount, slot};
 
 use crate::panel::{Host, Presentation};
 use crate::prelude::*;
@@ -163,7 +163,7 @@ pub fn mount_app(tui: &Tui, remount: bool) {
     let slot = crate::plugins::host::slot(tui, &holder, slot::APP, &SlotInput::default());
     tui.frame.column.add(&holder);
     *tui.frame.app.borrow_mut() = Some((holder, Rc::new(slot)));
-    sync_app(tui, &opencode_store::Changes::everything(&tui.data));
+    sync_app(tui, &krnl_store::Changes::everything(&tui.data));
 }
 
 /// Restyles the `app` slot's claims in place, or mounts the slot again when one cannot.
@@ -174,7 +174,7 @@ pub fn restyle_app(tui: &Tui) {
     }
 }
 
-pub fn sync_app(tui: &Tui, changes: &opencode_store::Changes) {
+pub fn sync_app(tui: &Tui, changes: &krnl_store::Changes) {
     // A claim's handler may remount the slot while it syncs.
     let slot = tui.frame.app.borrow().as_ref().map(|(_, slot)| slot.clone());
     if let Some(slot) = slot {

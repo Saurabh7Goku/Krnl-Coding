@@ -1,6 +1,6 @@
 import { Effect, JsonSchema, Schema, SchemaIssue } from "effect"
 import type { StandardJSONSchemaV1, StandardSchemaV1 } from "effect/StandardSchema"
-import type { Content } from "@opencode/schema/tool"
+import type { Content } from "@krnl/schema/tool"
 import { ToolFailure } from "./schema/errors.js"
 // Importing the schema barrel here would load events.ts, which needs messages.ts, before messages.ts (which imports
 // this module) finishes evaluating.

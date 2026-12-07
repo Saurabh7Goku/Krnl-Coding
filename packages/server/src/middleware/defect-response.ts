@@ -1,5 +1,5 @@
-import { StorageFailure } from "@opencode/core/database/storage-failure"
-import { UnknownError } from "@opencode/protocol/errors"
+import { StorageFailure } from "@krnl/core/database/storage-failure"
+import { UnknownError } from "@krnl/protocol/errors"
 import { Cause, Effect } from "effect"
 import { HttpRouter, HttpServerError, HttpServerRequest, HttpServerResponse, UrlParams } from "effect/http"
 
