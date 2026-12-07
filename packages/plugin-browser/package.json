@@ -23,7 +23,8 @@
     "./preview-path": "./src/preview-path.ts",
     "./proxy": "./src/proxy.ts",
     "./experimental/stream": "./src/stream.ts",
-    "./experimental/tunnel-host": "./src/tunnel-host.ts"
+    "./experimental/tunnel-host": "./src/tunnel-host.ts",
+    "./preview-host": "./src/preview-host.ts"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
