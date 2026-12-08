@@ -357,8 +357,8 @@ export const node = makeLocationNode({
   deps: [Provider.node, Bus.node, Location.node, Database.node],
 })
 
-// Signed out, only free Krnl models are enabled. Clients default to the first available model, so keep
-// these free models ahead of each new free launch instead of letting release order pick the default.
+// When only free Krnl models are available, clients default to the first one, so keep
+// these ahead of each new free launch instead of letting release order pick the default.
 const PREFERRED_FREE = [
   "big-pickle",
   "deepseek-v4.1-flash-free",

@@ -192,7 +192,6 @@ export const KrnlPlugin = define<
 >({
   id: "krnl.provider.krnl",
   effect: Effect.fn(function* (ctx) {
-    const disableFree = ["1", "true"].includes(process.env.KRNL_DISABLE_FREE_MODELS?.toLowerCase() ?? "")
     const client = yield* HttpClient.HttpClient
     // Every request here goes to the Console, which reads the User-Agent to tell which Krnl a member runs
     // and whether it evaluates the policies it is being sent.
@@ -475,33 +474,8 @@ export const KrnlPlugin = define<
     yield* ctx.provider.transform((providers) => {
       if (integrated) ConfigProviderPlugin.integrate(providers, integrated)
     })
-    yield* ctx.provider.transform((providers) => {
-      const item = providers.get(Provider.ID.krnl)
-      if (!item) return
-      const hasKey = Boolean(process.env.KRNL_API_KEY || snapshot.connection || item.provider.settings?.apiKey)
-      providers.update(item.provider.id, (provider) => {
-        if (!hasKey && !disableFree) {
-          provider.activation = "enabled"
-          provider.settings = { ...provider.settings, apiKey: "public" }
-        }
-      })
-    })
-    yield* ctx.model.transform((models) => {
-      const item = models.provider.get(Provider.ID.krnl)
-      if (!item) return
-      const hasKey = Boolean(
-        process.env.KRNL_API_KEY ||
-          snapshot.connection ||
-          (item.provider.settings?.apiKey && item.provider.settings.apiKey !== "public"),
-      )
-      if (hasKey) return
-      for (const model of models.list(item.provider.id)) {
-        if (!model.cost.some((cost) => cost.input > 0)) continue
-        models.update(item.provider.id, model.id, (draft) => {
-          draft.enabled = false
-        })
-      }
-    })
+    // OpenCode's hosted service serves its free models only to OpenCode's own app, so without a key Krnl offers none of
+    // this provider's models: the provider stays unavailable until you connect it.
     // The Console's config selects its provider only when the workspace enabled hosted search and the member's policy
     // allows it; otherwise its searches fail, so the provider is offered only then. The selection still merges as
     // config, where the user's own choice wins.

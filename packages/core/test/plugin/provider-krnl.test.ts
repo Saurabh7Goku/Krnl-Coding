@@ -2232,25 +2232,7 @@ describe("KrnlPlugin", () => {
     }),
   )
 
-  it.effect("uses a public key and disables paid models without credentials", () =>
-    withEnv({ KRNL_API_KEY: undefined }, () =>
-      Effect.gen(function* () {
-        const catalog = yield* Provider.Service
-        const models = yield* Model.Service
-        yield* catalog.transform((catalog) => {
-          catalog.update(Provider.ID.krnl, () => {})
-          catalog.models.update(Provider.ID.krnl, Model.ID.make("paid"), (draft) => {
-            draft.cost = cost(1)
-          })
-        })
-        yield* addPlugin()
-        expect(required(yield* catalog.get(Provider.ID.krnl)).settings?.apiKey).toBe("public")
-        expect(required(yield* models.get(Provider.ID.krnl, Model.ID.make("paid"))).enabled).toBe(false)
-      }),
-    ),
-  )
-
-  it.effect("keeps free models without credentials", () =>
+  it.effect("offers no OpenCode models, free ones included, without credentials", () =>
     withEnv({ KRNL_API_KEY: undefined }, () =>
       Effect.gen(function* () {
         const catalog = yield* Provider.Service
@@ -2262,28 +2244,9 @@ describe("KrnlPlugin", () => {
           })
         })
         yield* addPlugin()
-        expect(required(yield* catalog.get(Provider.ID.krnl)).settings?.apiKey).toBe("public")
-        expect(required(yield* catalog.get(Provider.ID.krnl)).activation).toBe("enabled")
-        expect((yield* catalog.available()).map((provider) => provider.id)).toContain(Provider.ID.krnl)
-        expect(required(yield* models.get(Provider.ID.krnl, Model.ID.make("free"))).enabled).toBe(true)
-      }),
-    ),
-  )
-
-  it.effect("treats output-only cost as free without credentials", () =>
-    withEnv({ KRNL_API_KEY: undefined }, () =>
-      Effect.gen(function* () {
-        const catalog = yield* Provider.Service
-        const models = yield* Model.Service
-        yield* catalog.transform((catalog) => {
-          catalog.update(Provider.ID.krnl, () => {})
-          catalog.models.update(Provider.ID.krnl, Model.ID.make("output-only"), (draft) => {
-            draft.cost = cost(0, 1)
-          })
-        })
-        yield* addPlugin()
-        expect(required(yield* catalog.get(Provider.ID.krnl)).settings?.apiKey).toBe("public")
-        expect(required(yield* models.get(Provider.ID.krnl, Model.ID.make("output-only"))).enabled).toBe(true)
+        expect(required(yield* catalog.get(Provider.ID.krnl)).settings?.apiKey).toBeUndefined()
+        expect((yield* catalog.available()).map((provider) => provider.id)).not.toContain(Provider.ID.krnl)
+        expect((yield* models.all()).filter((model) => model.providerID === Provider.ID.krnl)).toEqual([])
       }),
     ),
   )
