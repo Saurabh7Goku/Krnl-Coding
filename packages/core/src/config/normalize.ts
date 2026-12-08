@@ -238,6 +238,7 @@ export function normalize(input: unknown): Result {
     warming: Info.fields.warming,
     hooks: Info.fields.hooks,
     checks: Info.fields.checks,
+    preview: Info.fields.preview,
   }
   Object.entries(nativeAtomic).forEach(([key, schema]) => {
     if (!own(input, key)) return

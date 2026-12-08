@@ -153,3 +153,43 @@
     opacity: 0.35;
   }
 }
+
+/* The running dev server: a quiet tag, not a button; the agent already opened it in Krnl's browser. */
+[data-component="krnl-preview-chip"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  height: 22px;
+  margin-bottom: 6px;
+  padding: 0 8px;
+  background: #111314;
+  border: 1px solid #23272a;
+  border-radius: 2px;
+  color: #7d8580;
+  font-family: "JetBrains Mono Variable", "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  font-size: 11px;
+  line-height: 1;
+}
+
+[data-slot="krnl-preview-dot"] {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: var(--krnl-accent, #c6f432);
+  border-radius: 50%;
+}
+
+[data-slot="krnl-preview-name"] {
+  color: #e6e8e6;
+}
+
+[data-slot="krnl-preview-host"] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-slot="krnl-preview-host"]::before {
+  content: "· ";
+}

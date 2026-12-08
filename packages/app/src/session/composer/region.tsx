@@ -38,8 +38,8 @@ import { useSessionFork } from "../fork"
 import { SessionComposerRegion } from "./session-composer-region"
 import { createSessionComposerController, type SessionComposerController } from "./controller"
 import { SessionQueuePanel } from "./queue-panel"
-import { describeActivity } from "./working"
-import { WorkingBar } from "./working-bar"
+import { describeActivity, describePreview } from "./working"
+import { PreviewChip, WorkingBar } from "./working-bar"
 import { SessionGoLimitTray } from "./go-limit-tray"
 import { SessionFreeLimitPanel, useFreeLimit } from "./free-limit-panel"
 import { reuseActivityItems, SessionActivityChips, type SessionActivityItem } from "./activity-chips"
@@ -451,6 +451,11 @@ export function ActiveSessionComposerRegion(props: {
       : undefined,
   )
 
+  // Krnl: the dev server the agent started, kept on screen while it runs, idle or not.
+  const preview = createMemo(() =>
+    props.session.data.isChild() ? undefined : describePreview(props.session.history.messages()),
+  )
+
   // Only the server's LocationNotFoundError for the session's own Location replaces the composer.
   // A refetched session info (on reconnect) must not remount the keyed view and close its open menu.
   const missing = createMemo(
@@ -633,6 +638,7 @@ export function ActiveSessionComposerRegion(props: {
           <Show when={activity()}>
             {(current) => <WorkingBar activity={current()} onStop={() => command.trigger("prompt.stop")} />}
           </Show>
+          <Show when={preview()}>{(current) => <PreviewChip preview={current()} />}</Show>
           <SessionComposerLane>
             <SessionActivityChips
               subagents={subagents()}

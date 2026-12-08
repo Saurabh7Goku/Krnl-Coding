@@ -50,6 +50,36 @@ Make the agent pass your project's checks before it finishes. Add to `krnl.json`
 | `KRNL_TOOL`, `KRNL_TOOL_INPUT` | The tool name and its input as JSON (`before_tool`) |
 | `KRNL_FILE`, `KRNL_SESSION_ID`, `KRNL_PROJECT_DIR` | The edited file, the session, the project folder |
 
+## App preview
+
+The agent can start your app, open it in Krnl's browser beside the conversation, and look at it.
+
+```json
+{
+  "preview": {
+    "servers": [{ "name": "web", "command": "bun run dev", "port": 5173 }],
+    "check": true
+  }
+}
+```
+
+- `preview_start` starts a server (or reuses it), waits until its port answers (up to 60 s), and opens it in a tab. With no `name`, it uses the first configured server, else the project's `dev` (or `start`) script. Before Krnl spawns a server, its command is checked exactly like a shell call from the same agent (each subcommand against the `shell` rules, its folder against `external_directory`); reusing a running server runs nothing. Without `preview.servers`, Krnl will not use a port another program already holds, since it cannot tell whether that is your app.
+- `preview_list`, `preview_logs` (last 100 lines by default, at most 500) and `preview_stop` manage servers. A server that was already running when Krnl looked is used but never stopped.
+- Servers belong to the project, are shared between sessions, and keep the project open while they run. They stop when Krnl quits or the project closes; one that exits on its own drops out of `preview_list`.
+- After the agent changes UI files (`.tsx .jsx .css .scss .sass .less .html .vue .svelte .astro`), Krnl reloads its preview before the agent finishes and sends back any console errors, for up to 3 rounds per message. `"check": false` turns this off.
+- Each server also takes `url` (the page to open; `http://localhost:<port>` by default) and `cwd` (relative to the project).
+
+Without `preview.servers`, Krnl reads the port from `--port N` or `-p N` in the script, else from the tool it starts:
+
+| Script runs | Port |
+| --- | --- |
+| `vite`, `remix vite`, `svelte-kit` | 5173 |
+| `next`, `nuxt`, `react-scripts` | 3000 |
+| `astro` | 4321 |
+| `ng serve` | 4200 |
+| `webpack serve` | 8080 |
+| anything else | 3000 |
+
 ## Development
 
 Requires [Bun](https://bun.sh) 1.4.4.

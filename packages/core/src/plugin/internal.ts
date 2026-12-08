@@ -106,6 +106,11 @@ import { WriteTool } from "../tool/plugin/write.js"
 import { AgentPlugin } from "./agent.js"
 import BrowserPlugin from "@krnl/plugin-browser"
 import { BrowserTunnelHost } from "@krnl/plugin-browser/experimental/tunnel-host"
+import { PreviewHost } from "@krnl/plugin-browser/preview-host"
+import { PreviewDetect } from "../preview/detect.js"
+import { PreviewAuthorize } from "../preview/authorize.js"
+import { PreviewServers } from "../preview/servers.js"
+import { LocationLifecycle } from "../location-lifecycle.js"
 import { BrowserTunnelGateway } from "../experimental/browser-tunnel.js"
 import { CommandPlugin } from "./command.js"
 import { IdentityPlugin } from "./identity.js"
@@ -184,6 +189,7 @@ const nodes = [
   SubagentJob.node,
   SharedCache.node,
   Shell.node,
+  LocationLifecycle.node,
   ShellSelect.node,
   Snapshot.node,
   Skill.node,
@@ -289,10 +295,24 @@ export const list = Effect.fn("PluginInternal.list")(function* () {
   const context = Context.pick(...nodes.map((node) => node.service))(yield* Effect.context<Requirements>())
   const gateway = Context.get(context, BrowserTunnelGateway.Service)
   const flags = Context.get(context, Flag.Service)
+  const location = Context.get(context, Location.Service)
+  const config = Context.get(context, Config.Service)
+  // Dev servers belong to the project and stop with this scope (the project closes or Krnl quits).
+  const preview = yield* PreviewServers.make({
+    servers: () => config.entries().pipe(Effect.map((entries) => Config.latest(entries, "preview")?.servers ?? [])),
+    checkEnabled: () => config.entries().pipe(Effect.map((entries) => Config.latest(entries, "preview")?.check !== false)),
+    detect: () => PreviewDetect.detect(location.project.directory).pipe(Effect.provideContext(context)),
+    spawn: yield* PreviewServers.spawnWithShell.pipe(Effect.provideContext(context)),
+    directory: location.project.directory,
+    portOpen: PreviewServers.portOpen,
+    authorize: yield* PreviewAuthorize.make.pipe(Effect.provideContext(context)),
+    // Like an open terminal, a running dev server keeps the idle sweep from closing the project under the user.
+    retain: Context.get(context, LocationLifecycle.Service).retain,
+  })
   const browserContext = Context.add(
-    context,
-    BrowserTunnelHost.Reference,
-    gateway.hostForLocation(flags.enabled("browser_stream_tunnel")),
+    Context.add(context, BrowserTunnelHost.Reference, gateway.hostForLocation(flags.enabled("browser_stream_tunnel"))),
+    PreviewHost.Reference,
+    preview,
   )
   const resolve = (plugins: readonly InternalPlugin[]) =>
     plugins.map(

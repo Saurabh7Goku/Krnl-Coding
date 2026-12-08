@@ -13,6 +13,7 @@ import { ConfigFormatter } from "./config/formatter.js"
 import { ConfigLSP } from "./config/lsp.js"
 import { ConfigHooks } from "./config/hooks.js"
 import { ConfigChecks } from "./config/checks.js"
+import { ConfigPreview } from "./config/preview.js"
 import { ConfigMCP } from "./config/mcp.js"
 import { ConfigModel } from "./config/model.js"
 import { ConfigPlugin } from "./config/plugin.js"
@@ -88,6 +89,10 @@ export class Info extends Schema.Class<Info>("Config.Info")({
   checks: ConfigChecks.Info.pipe(optional).annotate({
     description:
       'Lint, typecheck, test and security commands the agent must pass; "auto" detects them from the project',
+  }),
+  preview: ConfigPreview.Info.pipe(optional).annotate({
+    description:
+      "Dev servers the agent can start and open in Krnl's browser, and whether it checks the page for console errors before finishing",
   }),
   media: ConfigMedia.Info.pipe(optional).annotate({
     description: "Media processing configuration",

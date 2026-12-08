@@ -20,13 +20,7 @@ export const detect = Effect.fn("CheckDetect.detect")(function* (directory: stri
 
   if (pkg !== undefined) {
     const scripts = scriptNames(pkg)
-    const run = (yield* has("bun.lock")) || (yield* has("bun.lockb"))
-      ? "bun run"
-      : (yield* has("pnpm-lock.yaml"))
-        ? "pnpm run"
-        : (yield* has("yarn.lock"))
-          ? "yarn"
-          : "npm run"
+    const run = yield* scriptRunner(directory)
     const result: Commands = {}
     const typecheck = TYPECHECK_SCRIPTS.find((name) => scripts.has(name))
 
@@ -60,6 +54,20 @@ export const detect = Effect.fn("CheckDetect.detect")(function* (directory: stri
   if (yield* has("go.mod")) return { lint: "go vet ./...", typecheck: "go build ./...", test: "go test ./..." }
 
   return {}
+})
+
+/** How to run a package.json script in `directory`, from its lockfile: `bun run`, `pnpm run`, `yarn` or `npm run`. */
+export const scriptRunner = Effect.fn("CheckDetect.scriptRunner")(function* (directory: string) {
+  const fs = yield* FSUtil.Service
+  const has = (name: string) => fs.existsSafe(path.join(directory, name))
+
+  if ((yield* has("bun.lock")) || (yield* has("bun.lockb"))) return "bun run"
+
+  if (yield* has("pnpm-lock.yaml")) return "pnpm run"
+
+  if (yield* has("yarn.lock")) return "yarn"
+
+  return "npm run"
 })
 
 /** Script names from package.json text; none when it is not valid JSON. */

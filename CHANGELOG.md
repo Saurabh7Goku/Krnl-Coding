@@ -6,6 +6,7 @@ Release notes for Krnl, newest first.
 
 - Hooks and checks in `krnl.json`: lint after every edit, and lint, typecheck, test and security checks the agent must pass before it finishes (up to 3 rounds). `"checks": "auto"` detects them from the project. `$TESTS` runs only the tests the code graph links to the changed files.
 - `before_tool` hooks can reject a tool call (exit code 2), and `after_edit` / `before_done` hooks run any command you choose.
+- App preview: the agent starts your dev server (`preview.servers` in `krnl.json`, or the project's `dev` script), opens it in Krnl's browser, and reads its logs. After it changes UI files, Krnl reloads the page and sends console errors back before it finishes. A chip above the composer shows the running server.
 
 ## v0.1.1 — 2026-12-07
 
