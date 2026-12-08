@@ -8,7 +8,7 @@ Release notes for Krnl, newest first.
 - `before_tool` hooks can reject a tool call (exit code 2), and `after_edit` / `before_done` hooks run any command you choose.
 - App preview: the agent starts your dev server (`preview.servers` in `krnl.json`, or the project's `dev` script), opens it in Krnl's browser, and reads its logs. After it changes UI files, Krnl reloads the page and sends console errors back before it finishes. A chip above the composer shows the running server.
 - Fixed the model list after it refreshes online: OpenCode's provider is recognized again, and image, video, voice and other models that had stopped working can be used.
-- OpenCode's models, including its free ones, now appear only after you connect an OpenCode key. OpenCode's service serves its free models only to its own app, so they always failed in Krnl.
+- OpenCode's models, including its free ones, now appear only after you connect an OpenCode key (in Krnl, or with `KRNL_API_KEY`). OpenCode's service serves its free models only to its own app, so they always failed in Krnl.
 
 ## v0.1.1 — 2026-12-07
 

@@ -158,6 +158,10 @@ const UPSTREAM_PACKAGE = "@opencode/ai/"
 
 const providerFromUpstream = (id: string) => UPSTREAM_PROVIDERS[id] ?? id
 
+// OpenCode's providers name only OPENCODE_API_KEY; Krnl's own KRNL_API_KEY connects them too, and comes first.
+const environmentFromUpstream = (names: readonly string[]) =>
+  names.includes("OPENCODE_API_KEY") ? [...new Set(["KRNL_API_KEY", ...names])] : [...names]
+
 const packageFromUpstream = (name: string | undefined) =>
   name?.startsWith(UPSTREAM_PACKAGE) ? `@krnl/ai/${name.slice(UPSTREAM_PACKAGE.length)}` : name
 
@@ -354,7 +358,7 @@ const normalize = Effect.fnUntraced(function* (
         info,
         models,
         ...(voices.length > 0 ? { voices } : {}),
-        environment: [...item.env],
+        environment: environmentFromUpstream(item.env),
         ...(providerID === Provider.ID.openai && Object.keys(subscriptions).length > 0 ? { subscriptions } : {}),
       },
     ]

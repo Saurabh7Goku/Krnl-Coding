@@ -526,6 +526,9 @@ describe("ModelsDev Service", () => {
 
       expect([...byID.keys()].sort()).toEqual([Provider.ID.krnl, Provider.ID.make("krnl-go")])
       expect(byID.get(Provider.ID.krnl)?.models.map((item) => item.id)).toEqual([Model.ID.make("big-pickle")])
+      // Krnl's own variable connects it, and an OpenCode key already in the environment still works.
+      expect(byID.get(Provider.ID.krnl)?.environment).toEqual(["KRNL_API_KEY", "OPENCODE_API_KEY"])
+      expect(byID.get(Provider.ID.make("krnl-go"))?.environment).toEqual(["KRNL_API_KEY", "OPENCODE_API_KEY"])
       expect(byID.get(Provider.ID.krnl)?.info).toMatchObject({ package: "@krnl/ai/providers/openai-compatible" })
       expect(byID.get(Provider.ID.make("krnl-go"))?.info).toMatchObject({ package: "@krnl/ai/providers/anthropic" })
     }),
