@@ -494,6 +494,43 @@ describe("ModelsDev Service", () => {
     }),
   )
 
+  it.effect("reads OpenCode's hosted catalog names as Krnl's provider and entrypoints", () =>
+    Effect.gen(function* () {
+      // The live catalog keeps OpenCode's own names: provider `opencode`, `opencode-go`, and `sdk.opencodeai`.
+      const upstream = (id: string, path: string) =>
+        sourceModel(id, {
+          api: {
+            "chat-completions": {
+              base_url: "https://opencode.ai/inference/v1",
+              sdk: { aisdk: "@ai-sdk/openai-compatible", opencodeai: `@opencode/ai/providers/${path}` },
+            },
+          },
+        })
+      const snapshots = yield* ModelsDev.decodeSnapshot(
+        JSON.stringify({
+          opencode: {
+            id: "opencode",
+            name: "OpenCode",
+            env: ["OPENCODE_API_KEY"],
+            models: { "big-pickle": upstream("big-pickle", "openai-compatible") },
+          },
+          "opencode-go": {
+            id: "opencode-go",
+            name: "OpenCode Go",
+            env: ["OPENCODE_API_KEY"],
+            models: { "glm-5": upstream("glm-5", "anthropic") },
+          },
+        }),
+      )
+      const byID = new Map(snapshots.map((item) => [item.info.id, item]))
+
+      expect([...byID.keys()].sort()).toEqual([Provider.ID.krnl, Provider.ID.make("krnl-go")])
+      expect(byID.get(Provider.ID.krnl)?.models.map((item) => item.id)).toEqual([Model.ID.make("big-pickle")])
+      expect(byID.get(Provider.ID.krnl)?.info).toMatchObject({ package: "@krnl/ai/providers/openai-compatible" })
+      expect(byID.get(Provider.ID.make("krnl-go"))?.info).toMatchObject({ package: "@krnl/ai/providers/anthropic" })
+    }),
+  )
+
   it.effect("skips APIs whose krnl entrypoint this build doesn't have", () =>
     Effect.gen(function* () {
       const unknown = (path: string) => ({

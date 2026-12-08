@@ -80,7 +80,11 @@ const SourceApi = Schema.Struct({
     }),
   ),
   sdk: Schema.optional(
-    Schema.Struct({ aisdk: Schema.optional(Schema.String), krnlai: Schema.optional(Schema.String) }),
+    Schema.Struct({
+      aisdk: Schema.optional(Schema.String),
+      krnlai: Schema.optional(Schema.String),
+      opencodeai: Schema.optional(Schema.String),
+    }),
   ),
   compatibility: Schema.optional(
     Schema.Struct({
@@ -144,7 +148,25 @@ const TYPES: readonly string[] = ["chat", "decision", "image", "video", "realtim
 
 const ContextCondition = Schema.Struct({ gt: Schema.optional(Schema.Finite), gte: Schema.optional(Schema.Finite) })
 const decodeModel = Schema.decodeUnknownResult(SourceModel)
-const decodeApi = Schema.decodeUnknownOption(SourceApi)
+const decodeSourceApi = Schema.decodeUnknownOption(SourceApi)
+
+// The hosted catalog keeps OpenCode's own names: its provider (`opencode`, `opencode-go`) and the entrypoint field
+// `sdk.opencodeai`, whose `@opencode/ai/…` packages ship in this build as `@krnl/ai/…`. Krnl's bundled snapshot and
+// its tests already use Krnl's names, which pass through unchanged.
+const UPSTREAM_PROVIDERS: Readonly<Record<string, string>> = { opencode: "krnl", "opencode-go": "krnl-go" }
+const UPSTREAM_PACKAGE = "@opencode/ai/"
+
+const providerFromUpstream = (id: string) => UPSTREAM_PROVIDERS[id] ?? id
+
+const packageFromUpstream = (name: string | undefined) =>
+  name?.startsWith(UPSTREAM_PACKAGE) ? `@krnl/ai/${name.slice(UPSTREAM_PACKAGE.length)}` : name
+
+const decodeApi = (input: unknown) =>
+  Option.map(decodeSourceApi(input), (api) => {
+    const krnlai = api.sdk?.krnlai ?? packageFromUpstream(api.sdk?.opencodeai)
+
+    return api.sdk && krnlai ? { ...api, sdk: { ...api.sdk, krnlai } } : api
+  })
 const decodeMode = Schema.decodeUnknownOption(SourceMode)
 const decodeProvider = Schema.decodeUnknownOption(SourceProvider)
 const decodeContext = Schema.decodeUnknownOption(ContextCondition)
@@ -240,7 +262,7 @@ const normalize = Effect.fnUntraced(function* (
   const snapshots = Object.values(source).flatMap((value) => {
     const item = Option.getOrUndefined(decodeProvider(value))
     if (!item || OPENAI_SUBSCRIPTIONS.includes(item.id)) return []
-    const providerID = Provider.ID.make(item.id)
+    const providerID = Provider.ID.make(providerFromUpstream(item.id))
     // Vertex needs separate handling for location and Express Mode.
     const prefer = providerID !== Provider.ID.googleVertex
     const voices: VoiceModel[] = []
