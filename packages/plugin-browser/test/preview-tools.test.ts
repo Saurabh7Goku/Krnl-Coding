@@ -17,7 +17,6 @@ const server = (overrides: Partial<PreviewHost.Server> = {}): PreviewHost.Server
 const tool = { sessionID: "ses_1", agent: "build", messageID: "msg_1", id: "call_1" } as unknown as Tool.Context
 
 const fakeHost = (start: PreviewHost.Interface["start"], running: readonly PreviewHost.Server[] = []): PreviewHost.Interface => ({
-  resolve: () => Effect.succeed({ name: "web", command: "bun run dev", port: 5173, url: "http://localhost:5173" }),
   start,
   list: () => Effect.succeed(running),
   logs: () => Effect.succeed("one\ntwo"),
@@ -26,11 +25,9 @@ const fakeHost = (start: PreviewHost.Interface["start"], running: readonly Previ
 })
 
 const setup = (host: PreviewHost.Interface | undefined) => {
-  const authorized: string[] = []
   const opened: string[] = []
   const tools = PreviewTools.make({
     host: () => host,
-    authorizeCommand: (_tool, command) => Effect.sync(() => void authorized.push(command)),
     pages: {
       open: (_tool, url) =>
         Effect.sync(() => {
@@ -42,7 +39,7 @@ const setup = (host: PreviewHost.Interface | undefined) => {
     },
   })
 
-  return { tools, authorized, opened }
+  return { tools, opened }
 }
 
 const failure = async (effect: Effect.Effect<unknown, unknown>) => {
@@ -72,24 +69,32 @@ describe("PreviewTools", () => {
     )
   })
 
-  test("preview_start authorizes the command, starts, opens a tab and remembers it", async () => {
-    const { tools, authorized, opened } = setup(fakeHost(() => Effect.succeed({ ...server(), reused: false })))
+  test("preview_start passes its call to the host, which authorizes the spawn, then opens and remembers a tab", async () => {
+    const callers: unknown[] = []
+    const { tools, opened } = setup(
+      fakeHost((_name, caller) =>
+        Effect.sync(() => {
+          callers.push(caller)
+
+          return { ...server(), reused: false }
+        }),
+      ),
+    )
 
     const text = await Effect.runPromise(tools.start(undefined, tool))
 
-    expect(authorized).toEqual(["bun run dev"])
+    expect(callers).toEqual([tool])
     expect(opened).toEqual(["http://localhost:5173"])
     expect(text).toStartWith("Started web at http://localhost:5173")
     expect(tools.tabsFor("ses_1").map((entry) => entry.name)).toEqual(["web"])
   })
 
-  test("a server that is already running is not authorized as a new command, and its tab is reused", async () => {
-    const { tools, authorized, opened } = setup(fakeHost(() => Effect.succeed({ ...server(), reused: true }), [server()]))
+  test("a server that is already running reuses the session's tab", async () => {
+    const { tools, opened } = setup(fakeHost(() => Effect.succeed({ ...server(), reused: true }), [server()]))
 
     await Effect.runPromise(tools.start("web", tool))
     const second = await Effect.runPromise(tools.start("web", tool))
 
-    expect(authorized).toEqual([])
     expect(opened).toHaveLength(1)
     expect(second).toContain("already running")
   })

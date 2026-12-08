@@ -17,8 +17,6 @@ export type Pages = {
 
 export type Deps = {
   readonly host: () => PreviewHost.Interface | undefined
-  /** The same permission a shell call running `command` needs. */
-  readonly authorizeCommand: (tool: Tool.Context, command: string) => Effect.Effect<void, Tool.Error>
   readonly pages: Pages
 }
 
@@ -89,13 +87,8 @@ export function make(deps: Deps) {
   })
 
   const start = Effect.fnUntraced(function* (name: string | undefined, tool: Tool.Context) {
-    const preview = yield* host
-    const target = yield* preview.resolve(name).pipe(Effect.mapError(failed))
-    const running = (yield* preview.list()).some((server) => server.name === target.name)
-
-    // Starting runs the server's command, so it needs what a shell call running it needs.
-    if (!running) yield* deps.authorizeCommand(tool, target.command)
-    const server = yield* preview.start(target.name).pipe(Effect.mapError(failed))
+    // The host checks the command it is about to spawn as this call's shell command, so nothing runs unchecked.
+    const server = yield* (yield* host).start(name, tool).pipe(Effect.mapError(failed))
     const tab = yield* show(tool, server.name, server.url).pipe(Effect.result)
 
     return Result.isSuccess(tab) ? startMessage(server, tab.success) : withoutTab(server, tab.failure.message)
@@ -132,22 +125,12 @@ const text = (output: string) => ({ output, content: output })
 
 /** Registers preview_start, preview_list, preview_logs and preview_stop as top-level tools. */
 export const register = Effect.fn("PreviewTools.register")(function* (
-  ctx: Pick<Context, "tool" | "permission">,
+  ctx: Pick<Context, "tool">,
   pages: Pages,
 ) {
   const preview = yield* PreviewHost.Reference
   const tools = make({
     host: () => preview,
-    authorizeCommand: (tool, command) =>
-      ctx.permission
-        .assert({
-          sessionID: tool.sessionID,
-          agent: tool.agent,
-          action: "shell",
-          resources: [command],
-          source: { type: "tool", messageID: tool.messageID, id: tool.id },
-        })
-        .pipe(Effect.mapError((error) => new Tool.Error({ message: `Not allowed to run ${command}: ${String(error)}`, error }))),
     pages,
   })
   const name = Schema.String.annotate({ description: 'A server name from krnl.json preview.servers, or "dev" for the detected one.' })

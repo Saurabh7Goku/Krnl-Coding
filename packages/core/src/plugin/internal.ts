@@ -108,7 +108,9 @@ import BrowserPlugin from "@krnl/plugin-browser"
 import { BrowserTunnelHost } from "@krnl/plugin-browser/experimental/tunnel-host"
 import { PreviewHost } from "@krnl/plugin-browser/preview-host"
 import { PreviewDetect } from "../preview/detect.js"
+import { PreviewAuthorize } from "../preview/authorize.js"
 import { PreviewServers } from "../preview/servers.js"
+import { LocationLifecycle } from "../location-lifecycle.js"
 import { BrowserTunnelGateway } from "../experimental/browser-tunnel.js"
 import { CommandPlugin } from "./command.js"
 import { IdentityPlugin } from "./identity.js"
@@ -187,6 +189,7 @@ const nodes = [
   SubagentJob.node,
   SharedCache.node,
   Shell.node,
+  LocationLifecycle.node,
   ShellSelect.node,
   Snapshot.node,
   Skill.node,
@@ -302,6 +305,9 @@ export const list = Effect.fn("PluginInternal.list")(function* () {
     spawn: yield* PreviewServers.spawnWithShell.pipe(Effect.provideContext(context)),
     directory: location.project.directory,
     portOpen: PreviewServers.portOpen,
+    authorize: yield* PreviewAuthorize.make.pipe(Effect.provideContext(context)),
+    // Like an open terminal, a running dev server keeps the idle sweep from closing the project under the user.
+    retain: Context.get(context, LocationLifecycle.Service).retain,
   })
   const browserContext = Context.add(
     Context.add(context, BrowserTunnelHost.Reference, gateway.hostForLocation(flags.enabled("browser_stream_tunnel"))),

@@ -63,9 +63,9 @@ The agent can start your app, open it in Krnl's browser beside the conversation,
 }
 ```
 
-- `preview_start` starts a server (or reuses it), waits until its port answers (up to 60 s), and opens it in a tab. With no `name`, it uses the first configured server, else the project's `dev` (or `start`) script. Starting a server needs the same permission as running its command in the shell.
+- `preview_start` starts a server (or reuses it), waits until its port answers (up to 60 s), and opens it in a tab. With no `name`, it uses the first configured server, else the project's `dev` (or `start`) script. Before Krnl spawns a server, its command is checked exactly like a shell call from the same agent (each subcommand against the `shell` rules, its folder against `external_directory`); reusing a running server runs nothing. Without `preview.servers`, Krnl will not use a port another program already holds, since it cannot tell whether that is your app.
 - `preview_list`, `preview_logs` (last 100 lines by default, at most 500) and `preview_stop` manage servers. A server that was already running when Krnl looked is used but never stopped.
-- Servers belong to the project, are shared between sessions, and stop when Krnl quits or the project closes.
+- Servers belong to the project, are shared between sessions, and keep the project open while they run. They stop when Krnl quits or the project closes; one that exits on its own drops out of `preview_list`.
 - After the agent changes UI files (`.tsx .jsx .css .scss .sass .less .html .vue .svelte .astro`), Krnl reloads its preview before the agent finishes and sends back any console errors, for up to 3 rounds per message. `"check": false` turns this off.
 - Each server also takes `url` (the page to open; `http://localhost:<port>` by default) and `cwd` (relative to the project).
 

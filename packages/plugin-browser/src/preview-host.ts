@@ -1,5 +1,6 @@
 export * as PreviewHost from "./preview-host.js"
 
+import type { Tool } from "@krnl/schema/tool"
 import { Context, Schema, type Effect } from "effect"
 
 /** A dev server of the project: started by Krnl, or found already listening on its port. */
@@ -17,14 +18,16 @@ export class PreviewError extends Schema.TaggedError<PreviewError>("PreviewError
   logs: Schema.optional(Schema.String),
 }) {}
 
+/** The tool call asking to start a server; its command is authorized as that call's shell command. */
+export type Caller = Pick<Tool.Context, "sessionID" | "agent" | "messageID" | "id">
+
 /** Starts, lists and stops the project's dev servers. The server implements it; the browser plugin only calls it. */
 export interface Interface {
-  /** Which server `start(name)` would use and the command it would run, without running it (for permission checks). */
-  readonly resolve: (
-    name?: string,
-  ) => Effect.Effect<{ readonly name: string; readonly command: string; readonly port: number; readonly url: string }, PreviewError>
-  /** The named server, else the first configured one, else the detected one. Reuses a running server. */
-  readonly start: (name?: string) => Effect.Effect<Server & { readonly reused: boolean }, PreviewError>
+  /**
+   * The named server, else the first configured one, else the detected one. Reuses a running server. Before a command
+   * spawns, it is checked like a shell call from `caller`.
+   */
+  readonly start: (name?: string, caller?: Caller) => Effect.Effect<Server & { readonly reused: boolean }, PreviewError>
   readonly list: () => Effect.Effect<readonly Server[]>
   /** The server's last `lines` output lines. */
   readonly logs: (name: string, lines?: number) => Effect.Effect<string, PreviewError>

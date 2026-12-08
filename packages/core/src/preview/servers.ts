@@ -2,7 +2,7 @@ export * as PreviewServers from "./servers.js"
 
 import { PreviewHost } from "@krnl/plugin-browser/preview-host"
 import type { ConfigPreview } from "@krnl/schema/config/preview"
-import { Deferred, Duration, Effect, type Scope } from "effect"
+import { Deferred, Duration, Effect, Exit, Scope } from "effect"
 import net from "node:net"
 import path from "path"
 import { Shell } from "../shell.js"
@@ -28,11 +28,18 @@ export type Input = {
   readonly directory: string
   readonly portOpen: (port: number) => Effect.Effect<boolean>
   readonly readyTimeoutMs?: number
+  /**
+   * The permission a shell call running `command` in `cwd` needs, asked for the exact command right before it spawns.
+   * Starts without a caller (tests, Krnl itself) skip it.
+   */
+  readonly authorize?: (caller: PreviewHost.Caller, command: string, cwd: string) => Effect.Effect<void, PreviewHost.PreviewError>
+  /** Held while a server Krnl started runs, so an idle project is not closed (and its server killed) under the user. */
+  readonly retain?: Effect.Effect<void, never, Scope.Scope>
 }
 
 type Started = PreviewHost.Server & { readonly reused: boolean }
 
-type Running = { readonly server: PreviewHost.Server; readonly process?: Process }
+type Running = { readonly server: PreviewHost.Server; readonly process?: Process; readonly scope?: Scope.Closeable }
 
 const READY_TIMEOUT_MS = 60_000
 const POLL = Duration.millis(250)
@@ -47,6 +54,7 @@ export const make = Effect.fnUntraced(function* (input: Input) {
   const running = new Map<string, Running>()
   const starting = new Map<string, Deferred.Deferred<Started, PreviewHost.PreviewError>>()
   const readyTimeout = input.readyTimeoutMs ?? READY_TIMEOUT_MS
+  const hostScope = yield* Scope.Scope
 
   yield* Effect.addFinalizer(() =>
     Effect.forEach([...running.values()], (entry) => entry.process?.stop ?? Effect.void, {
@@ -55,14 +63,25 @@ export const make = Effect.fnUntraced(function* (input: Input) {
     }),
   )
 
+  // Forgets a server and lets the project close again; only the entry for this very process, so a restart is kept.
+  const forget = (name: string, process?: Process) =>
+    Effect.suspend(() => {
+      const entry = running.get(name)
+
+      if (!entry || (process && entry.process !== process)) return Effect.void
+      running.delete(name)
+
+      return entry.scope ? Scope.close(entry.scope, Exit.void) : Effect.void
+    })
+
   const pick = Effect.fnUntraced(function* (name?: string) {
     const servers = yield* input.servers()
     const configured = name === undefined ? servers[0] : servers.find((server) => server.name === name)
 
-    if (configured) return configured
+    if (configured) return { config: configured, detected: false }
     const detected = yield* input.detect()
 
-    if (detected && (name === undefined || detected.name === name)) return detected
+    if (detected && (name === undefined || detected.name === name)) return { config: detected, detected: true }
 
     return yield* new PreviewHost.PreviewError({
       message:
@@ -72,7 +91,7 @@ export const make = Effect.fnUntraced(function* (input: Input) {
     })
   })
 
-  const launch = Effect.fnUntraced(function* (config: ConfigPreview.Server) {
+  const launch = Effect.fnUntraced(function* (config: ConfigPreview.Server, detected: boolean, caller?: PreviewHost.Caller) {
     const existing = running.get(config.name)
 
     if (existing && (yield* input.portOpen(existing.server.port))) return { ...existing.server, reused: true }
@@ -80,7 +99,7 @@ export const make = Effect.fnUntraced(function* (input: Input) {
     if (existing) {
       // It stopped listening (crashed or still restarting); start it again rather than hand out a dead URL.
       yield* existing.process?.stop ?? Effect.void
-      running.delete(config.name)
+      yield* forget(config.name)
     }
     const server: PreviewHost.Server = {
       name: config.name,
@@ -91,16 +110,28 @@ export const make = Effect.fnUntraced(function* (input: Input) {
     }
 
     if (yield* input.portOpen(config.port)) {
-      // Something else already serves this port: use it, never stop it.
+      // A guessed port proves nothing: another project's dev server often holds the same default.
+      if (detected)
+        return yield* new PreviewHost.PreviewError({
+          message: `Port ${config.port} is already in use by another program, and Krnl cannot tell whether it is this project's app. Stop that program, or add preview.servers to krnl.json with this project's port.`,
+        })
+      // The configured port already answers: use that server, never stop it.
       const external = { ...server, startedByKrnl: false }
 
       running.set(config.name, { server: external })
 
       return { ...external, reused: true }
     }
-    const process = yield* input.spawn({ command: config.command, cwd: path.resolve(input.directory, config.cwd ?? ".") })
+    const cwd = path.resolve(input.directory, config.cwd ?? ".")
 
-    running.set(config.name, { server, process })
+    if (caller && input.authorize) yield* input.authorize(caller, config.command, cwd)
+    const process = yield* input.spawn({ command: config.command, cwd })
+    const scope = yield* Scope.fork(hostScope)
+
+    if (input.retain) yield* input.retain.pipe(Scope.provide(scope))
+    running.set(config.name, { server, process, scope })
+    // Whenever it ends (crash, stop, Ctrl+C in its own terminal), drop it so the project may close.
+    yield* process.exited.pipe(Effect.andThen(forget(config.name, process)), Effect.forkIn(hostScope))
     const ready = Effect.gen(function* () {
       while (!(yield* input.portOpen(config.port))) yield* Effect.sleep(POLL)
 
@@ -116,7 +147,7 @@ export const make = Effect.fnUntraced(function* (input: Input) {
     const logs = tail(yield* process.output(), FAILURE_LINES)
 
     if (outcome.type === "exited") {
-      running.delete(config.name)
+      yield* forget(config.name, process)
 
       return yield* new PreviewHost.PreviewError({
         message: `${config.name} (${config.command}) exited with code ${outcome.code} before it opened port ${config.port}.`,
@@ -130,8 +161,8 @@ export const make = Effect.fnUntraced(function* (input: Input) {
     })
   })
 
-  const start = Effect.fnUntraced(function* (name?: string) {
-    const config = yield* pick(name)
+  const start = Effect.fnUntraced(function* (name?: string, caller?: PreviewHost.Caller) {
+    const { config, detected } = yield* pick(name)
     const pending = starting.get(config.name)
 
     // A start already in flight for this server: share its result instead of launching a second process.
@@ -139,12 +170,22 @@ export const make = Effect.fnUntraced(function* (input: Input) {
     const deferred = yield* Deferred.make<Started, PreviewHost.PreviewError>()
 
     starting.set(config.name, deferred)
-    const exit = yield* Effect.exit(launch(config))
 
-    starting.delete(config.name)
-    yield* Deferred.done(deferred, exit)
+    // Settled however the launch ends, interruption included, so a cancelled start never blocks the next one.
+    return yield* launch(config, detected, caller).pipe(
+      Effect.onExit((exit) =>
+        Effect.suspend(() => {
+          starting.delete(config.name)
 
-    return yield* exit
+          return Deferred.done(
+            deferred,
+            Exit.hasInterrupts(exit)
+              ? Exit.fail(new PreviewHost.PreviewError({ message: `Starting ${config.name} was cancelled; start it again.` }))
+              : exit,
+          )
+        }),
+      ),
+    )
   })
 
   const find = (name: string) => {
@@ -157,15 +198,6 @@ export const make = Effect.fnUntraced(function* (input: Input) {
 
   return {
     checkEnabled: input.checkEnabled ?? (() => Effect.succeed(true)),
-    resolve: (name?: string) =>
-      pick(name).pipe(
-        Effect.map((config) => ({
-          name: config.name,
-          command: config.command,
-          port: config.port,
-          url: config.url ?? `http://localhost:${config.port}`,
-        })),
-      ),
     start,
     list: () => Effect.sync(() => [...running.values()].map((entry) => entry.server)),
     logs: (name: string, lines = DEFAULT_LOG_LINES) =>
@@ -184,7 +216,7 @@ export const make = Effect.fnUntraced(function* (input: Input) {
         if (!entry.process)
           return yield* new PreviewHost.PreviewError({ message: `${name} was not started by Krnl; stop it where it runs.` })
         yield* entry.process.stop
-        running.delete(name)
+        yield* forget(name)
       }),
   } satisfies PreviewHost.Interface
 }) satisfies (input: Input) => Effect.Effect<PreviewHost.Interface, never, Scope.Scope>
